@@ -1,0 +1,113 @@
+{
+  "task": "angles",
+  "promptVersion": "notes-v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "basis": "notes",
+    "notes": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.",
+    "frames": [
+      {
+        "assetId": "rec-1",
+        "atMs": 0
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 1000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 2000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 4000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 6000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 8000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 10000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 12000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 13040
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 14000
+      }
+    ],
+    "logo": false,
+    "locale": "en"
+  },
+  "response": {
+    "audience": {
+      "kind": "existing_users",
+      "note": "People who already build and save reports and need to get that data into spreadsheets.",
+      "evidence": [
+        "Reports now have an Export menu in the top-right corner.",
+        "New Export button on every saved report",
+        "Recording 1.0 s: the Reports screen lists saved reports with an Export button marked NEW"
+      ]
+    },
+    "competitorPhrases": [],
+    "angles": [
+      {
+        "claim": "Export any report to CSV in one click",
+        "hook": "Your report, ready for a spreadsheet in one click. Meet the new Export menu.",
+        "tone": "Clear, confident, practical",
+        "suggestedRatios": [
+          "16:9",
+          "4:5"
+        ],
+        "evidence": [
+          "## Export any report to CSV in one click",
+          "Recording 12.0 s: the export button turns green and reads a download button for the CSV file"
+        ]
+      },
+      {
+        "claim": "Your filters come along with the file",
+        "hook": "Filter your report, export it, and get exactly what you were looking at.",
+        "tone": "Reassuring, precise, helpful",
+        "suggestedRatios": [
+          "9:16",
+          "4:5"
+        ],
+        "evidence": [
+          "CSV export keeps the filters you are looking at",
+          "Recording 8.0 s: the export dialog shows a checked option to include current filters"
+        ]
+      },
+      {
+        "claim": "Skip the copy-paste and open clean files in Excel",
+        "hook": "Stop copying tables by hand. Column names become headers, and the file just opens.",
+        "tone": "Playful, relieved, workflow-focused",
+        "suggestedRatios": [
+          "9:16",
+          "16:9"
+        ],
+        "evidence": [
+          "Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.",
+          "Recording 8.0 s: the export dialog shows a checked option to use column names as headers"
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 6556,
+    "outputTokens": 553,
+    "costUsd": 0.018642,
+    "latencyMs": 11297
+  }
+}

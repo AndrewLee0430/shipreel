@@ -1,0 +1,22 @@
+{
+  "task": "shorten",
+  "promptVersion": "v1",
+  "role": "cheap",
+  "model": "openai/gpt-6-luna",
+  "fingerprint": {
+    "text": "Export reports to CSV that open cleanly in Excel.",
+    "target": 28,
+    "unit": "characters",
+    "locale": "en",
+    "line": "scene-line"
+  },
+  "response": {
+    "text": "Export reports to CSV for Excel."
+  },
+  "usage": {
+    "inputTokens": 133,
+    "outputTokens": 327,
+    "costUsd": 0.000177,
+    "latencyMs": 5048
+  }
+}

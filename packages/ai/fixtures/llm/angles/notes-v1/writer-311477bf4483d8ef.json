@@ -1,0 +1,108 @@
+{
+  "task": "angles",
+  "promptVersion": "notes-v1",
+  "role": "writer",
+  "model": "handwritten/angles-notes-fixture",
+  "fingerprint": {
+    "basis": "notes",
+    "notes": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.",
+    "frames": [
+      {
+        "assetId": "rec-1",
+        "atMs": 0
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 1000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 2000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 4000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 6000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 8000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 10000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 12000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 13033
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 14000
+      }
+    ],
+    "logo": false,
+    "locale": "en"
+  },
+  "response": {
+    "audience": {
+      "kind": "existing_users",
+      "note": "Analysts who share saved reports with their team",
+      "evidence": [
+        "Reports now have an Export menu in the top-right corner."
+      ]
+    },
+    "competitorPhrases": [],
+    "angles": [
+      {
+        "claim": "Export any saved report to CSV",
+        "hook": "Your filtered report, straight into a spreadsheet.",
+        "tone": "plain and practical",
+        "suggestedRatios": [
+          "16:9",
+          "4:5"
+        ],
+        "evidence": [
+          "Pick \"Export as CSV\", keep your current filters, and the file downloads right away."
+        ]
+      },
+      {
+        "claim": "Exports keep the filters you are looking at",
+        "hook": "What you see on screen is what lands in the file.",
+        "tone": "calm and precise",
+        "suggestedRatios": [
+          "16:9"
+        ],
+        "evidence": [
+          "CSV export keeps the filters you are looking at"
+        ]
+      },
+      {
+        "claim": "Every export lives in one menu",
+        "hook": "CSV and PDF, side by side in the Export menu.",
+        "tone": "friendly",
+        "suggestedRatios": [
+          "9:16",
+          "4:5"
+        ],
+        "evidence": [
+          "PDF export moved into the same menu",
+          "Recording 1.0 s: the Export menu is open on a saved report"
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0,
+    "latencyMs": 0
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "@shipreel/capture",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@shipreel/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run --passWithNoTests",
+    "test:unit": "vitest run --passWithNoTests",
+    "check:logo": "node --env-file-if-exists=../../.env dist/scripts/check-logo.js"
+  },
+  "dependencies": {
+    "@shipreel/media": "workspace:*",
+    "@shipreel/schema": "workspace:*",
+    "playwright": "catalog:",
+    "robots-parser": "catalog:"
+  },
+  "devDependencies": {
+    "@shipreel/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "sharp": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

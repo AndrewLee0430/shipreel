@@ -1,0 +1,20 @@
+{
+  "task": "judge-C02",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "hook": "Dashboards now have a dark theme. Open the Appearance menu and choose Dark."
+  },
+  "response": {
+    "reason": "The first sentence announces a dark-theme feature but does not state what the reader gets or can now do.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 291,
+    "outputTokens": 79,
+    "costUsd": 0.001372,
+    "latencyMs": 4067
+  }
+}

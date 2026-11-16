@@ -1,0 +1,20 @@
+{
+  "task": "judge-C06",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "linkedin",
+    "text": "If you spend your day in dashboards, you can now switch them to a dark theme.\nCharts, sparklines and tables keep readable contrast on the dark background, so data stays easy to read.\n\n• Appearance menu in the top bar of every dashboard\n• Light, Dark and Match system options\n• Charts and tables tuned for the dark background\n\nTry dark mode from the Appearance menu."
+  },
+  "response": {
+    "reason": "The opening two lines clearly explain the new dark theme and its readability benefits for dashboard users before providing professional, practical details.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 444,
+    "outputTokens": 41,
+    "costUsd": 0.001298,
+    "latencyMs": 7354
+  }
+}

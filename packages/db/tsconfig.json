@@ -1,0 +1,7 @@
+{
+  "extends": "@shipreel/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src", "drizzle.config.ts", "vitest.config.ts", "vitest.services.config.ts"]
+}

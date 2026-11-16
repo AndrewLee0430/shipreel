@@ -1,0 +1,66 @@
+{
+  "task": "brief",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "understanding": {
+      "summary": "Vela 新增自然語言查詢醫療文獻功能，使用者能直接輸入醫療相關問題，系統會自動檢索 FDA 與 DailyMed 資料並生成解答與可驗證的參考來源。",
+      "audienceGuess": "new_users",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 0,
+          "box": [
+            0.05,
+            0.3,
+            0.53,
+            0.58
+          ],
+          "reason": "以自然語言輸入醫療問題，系統開始檢索並準備生成回覆。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 4000,
+          "box": [
+            0.04,
+            0.26,
+            0.54,
+            0.72
+          ],
+          "reason": "系統依據檢索資料自動產出結構化的臨床摘要與副作用說明。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 10000,
+          "box": [
+            0.62,
+            0.26,
+            0.33,
+            0.65
+          ],
+          "reason": "右側面板提供對應解答的 DailyMed 與 PubMed 等可驗證文獻資料來源。"
+        }
+      ]
+    },
+    "updateText": "# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "hookPlatforms": [],
+    "locale": "zh-TW",
+    "facts": [],
+    "mode": "close"
+  },
+  "response": {
+    "audience": "existing_users",
+    "audienceNote": null,
+    "claim": "用自然語言查醫療資料並附來源",
+    "proofMomentIndex": 2,
+    "ctaLabel": "試用自然語言查詢",
+    "hooks": []
+  },
+  "usage": {
+    "inputTokens": 1506,
+    "outputTokens": 610,
+    "costUsd": 0.009112,
+    "latencyMs": 7386
+  }
+}

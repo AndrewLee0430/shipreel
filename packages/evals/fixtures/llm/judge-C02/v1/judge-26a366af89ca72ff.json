@@ -1,0 +1,20 @@
+{
+  "task": "judge-C02",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "linkedin",
+    "hook": "When you need a medical answer, you can now ask Vela in plain language."
+  },
+  "response": {
+    "reason": "The first sentence tells readers they can now ask Vela medical questions in plain language, a user-facing capability.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 292,
+    "outputTokens": 39,
+    "costUsd": 0.000974,
+    "latencyMs": 2360
+  }
+}

@@ -1,0 +1,1 @@
+Instagram (social, platform "instagram"): a caption that goes with the image or video. Start with the opening line given for instagram, word for word. Two to four short sentences, under 1,500 characters. Never include a URL; code adds the "link in bio" line.

@@ -1,0 +1,157 @@
+{
+  "task": "storyboard",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "new_users",
+      "claim": "用提問查醫療文獻並附來源",
+      "proofMoment": {
+        "assetId": "rec-1",
+        "atMs": 10000,
+        "box": [
+          0.62,
+          0.26,
+          0.33,
+          0.68
+        ],
+        "reason": "右側呈現來自 DailyMed 等官方資料庫的可驗證來源清單。"
+      },
+      "cta": {
+        "label": "試用文獻查詢",
+        "url": "https://vela.an-tho.com"
+      },
+      "hooks": {},
+      "userProvidedFacts": [
+        "用自然語言查詢最新的醫療臨床文獻",
+        "Vela 會自動檢索FDA, dailyMed 的資料"
+      ],
+      "flags": []
+    },
+    "understanding": {
+      "summary": "Vela 推出自然語言醫療文獻查詢功能，使用者能直接提問並自動檢索 FDA 與 DailyMed 資料，快速獲得摘要解答與可驗證的參考來源。",
+      "audienceGuess": "new_users",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 0,
+          "box": [
+            0.04,
+            0.25,
+            0.54,
+            0.63
+          ],
+          "reason": "以自然語言輸入欲查詢的藥物副作用問題並開始檢索。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 4000,
+          "box": [
+            0.04,
+            0.26,
+            0.53,
+            0.7
+          ],
+          "reason": "系統根據文獻資料自動生成包含臨床說明的詳細回覆。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 10000,
+          "box": [
+            0.62,
+            0.26,
+            0.33,
+            0.68
+          ],
+          "reason": "右側呈現來自 DailyMed 等官方資料庫的可驗證來源清單。"
+        }
+      ]
+    },
+    "updateText": "# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "templateId": "feature-drop",
+    "locales": [
+      "zh-TW"
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "hook": [
+      {
+        "locale": "en",
+        "text": "Ask Medical Questions Naturally"
+      },
+      {
+        "locale": "zh-TW",
+        "text": "用自然語言查醫療文獻"
+      }
+    ],
+    "showcases": [
+      {
+        "momentIndex": 0,
+        "captions": [
+          {
+            "locale": "en",
+            "text": "Type a drug side-effect question in plain language"
+          },
+          {
+            "locale": "zh-TW",
+            "text": "輸入藥物副作用問題並檢索"
+          }
+        ]
+      },
+      {
+        "momentIndex": 1,
+        "captions": [
+          {
+            "locale": "en",
+            "text": "A detailed answer with clinical explanation"
+          },
+          {
+            "locale": "zh-TW",
+            "text": "自動生成含臨床說明的回覆"
+          }
+        ]
+      },
+      {
+        "momentIndex": 2,
+        "captions": [
+          {
+            "locale": "en",
+            "text": "Verifiable sources from DailyMed and more"
+          },
+          {
+            "locale": "zh-TW",
+            "text": "右側列出可驗證的資料來源"
+          }
+        ]
+      }
+    ],
+    "claim": [
+      {
+        "locale": "en",
+        "text": "Ask, get answers with sources"
+      },
+      {
+        "locale": "zh-TW",
+        "text": "用提問查醫療文獻並附來源"
+      }
+    ],
+    "cta": [
+      {
+        "locale": "en",
+        "text": "Try Literature Search"
+      },
+      {
+        "locale": "zh-TW",
+        "text": "試用文獻查詢"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 1856,
+    "outputTokens": 408,
+    "costUsd": 0.007792,
+    "latencyMs": 3655
+  }
+}

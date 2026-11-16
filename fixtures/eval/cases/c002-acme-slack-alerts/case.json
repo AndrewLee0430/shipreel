@@ -1,0 +1,38 @@
+{
+  "id": "c002-acme-slack-alerts",
+  "datasetVersion": "2026-10-19",
+  "consent": "self",
+  "tags": [
+    "b2b-dashboard",
+    "no-url"
+  ],
+  "note": "S5 demo fixture: scheduled reports posted to Slack (integration update).",
+  "input": {
+    "updateText": "## Send scheduled reports to Slack\n\nAcme Analytics now connects to Slack. Open Settings, then Integrations, click Connect on the Slack card, pick a channel and allow access. From then on every scheduled report is posted to that channel with a chart preview and a link back to the full report.\n\n- New Slack card under Settings, Integrations\n- Pick any channel your workspace can see\n- Each post includes a chart preview and a link to the report\n- Microsoft Teams support is coming next",
+    "recording": "../../../media/acme-slack-alerts.webm",
+    "selection": {
+      "videoRatios": [
+        "16:9"
+      ],
+      "carousel": true,
+      "imageCardRatios": [],
+      "gif": false,
+      "copyPlatforms": [
+        "x",
+        "linkedin"
+      ],
+      "changelog": false,
+      "newsletter": false,
+      "locales": [
+        "en"
+      ]
+    }
+  },
+  "labels": {
+    "keyMoments": [],
+    "piiBoxes": [],
+    "facts": [],
+    "claimsAcceptable": [],
+    "claimsUnacceptable": []
+  }
+}

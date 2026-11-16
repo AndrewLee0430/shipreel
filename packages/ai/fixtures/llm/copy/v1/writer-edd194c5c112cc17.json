@@ -1,0 +1,71 @@
+{
+  "task": "copy",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "existing_users",
+      "claim": "Export any saved report to CSV with your filters intact.",
+      "proofMoment": {
+        "assetId": "rec-1",
+        "atMs": 12000,
+        "box": [
+          0.33,
+          0.35,
+          0.34,
+          0.32
+        ],
+        "reason": "The report finishes processing and presents a one-click download button for the CSV file."
+      },
+      "cta": {
+        "label": "Try the new export"
+      },
+      "hooks": {
+        "x": {
+          "options": [
+            "Saved reports now export to CSV from a new Export menu, with your current filters kept.",
+            "Reports have an Export menu in the top-right corner. Pick CSV and the file downloads right away.",
+            "CSV export is now on every saved report. It keeps your filters and handles up to 100,000 rows."
+          ]
+        },
+        "linkedin": {
+          "options": [
+            "Getting report data into a spreadsheet now takes one menu and one click, with your filters kept.",
+            "If you share report data with your team, CSV export now keeps the filters you are looking at.",
+            "Column names become CSV headers, so exported reports open cleanly in your spreadsheet tool."
+          ]
+        }
+      },
+      "userProvidedFacts": [
+        "Exports handle up to 100,000 rows per report."
+      ],
+      "flags": []
+    },
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.",
+    "platforms": [
+      "shorts"
+    ],
+    "changelog": false,
+    "newsletter": false,
+    "locale": "en",
+    "primary": true,
+    "mode": "close"
+  },
+  "response": {
+    "social": [
+      {
+        "platform": "shorts",
+        "text": "Reports: export saved reports to CSV with filters kept, up to 100,000 rows"
+      }
+    ],
+    "changelog": null,
+    "newsletter": null
+  },
+  "usage": {
+    "inputTokens": 1218,
+    "outputTokens": 66,
+    "costUsd": 0.003096,
+    "latencyMs": 3674
+  }
+}

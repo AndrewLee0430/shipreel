@@ -1,0 +1,188 @@
+{
+  "task": "storyboard",
+  "promptVersion": "v2",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "existing_users",
+      "claim": "Dashboards now offer a dark theme with readable charts.",
+      "proofMoment": {
+        "assetId": "shot-3",
+        "atMs": 0,
+        "box": [
+          0.17,
+          0.23,
+          0.54,
+          0.74
+        ],
+        "reason": "The dashboard displays in dark mode with charts tuned for high contrast against the dark background."
+      },
+      "cta": {
+        "label": "Try dark mode"
+      },
+      "hooks": {
+        "x": {
+          "options": [
+            "Dashboards now have a dark theme. Open the Appearance menu and choose Dark.",
+            "Dark mode is available for dashboards. Choose Light, Dark or Match system.",
+            "Dashboards support a dark theme. Charts and tables keep readable contrast."
+          ]
+        },
+        "linkedin": {
+          "options": [
+            "If you spend your day in dashboards, you can now switch them to a dark theme.",
+            "Dashboards now follow your preference: Light, Dark, or Match system from the top bar.",
+            "Charts, sparklines and tables stay readable in the new dashboard dark theme."
+          ]
+        }
+      },
+      "userProvidedFacts": [],
+      "flags": []
+    },
+    "understanding": {
+      "summary": "Dashboards now support a dark theme accessible through a new Appearance menu, with Light, Dark, and Match system options. Charts, sparklines, and tables are optimized to maintain clear readability on the dark background.",
+      "audienceGuess": "existing_users",
+      "keyMoments": [
+        {
+          "assetId": "shot-1",
+          "atMs": 0,
+          "box": [
+            0.7,
+            0.01,
+            0.28,
+            0.15
+          ],
+          "reason": "The Appearance menu button is visible in the top bar of the light dashboard."
+        },
+        {
+          "assetId": "shot-2",
+          "atMs": 0,
+          "box": [
+            0.68,
+            0.01,
+            0.22,
+            0.22
+          ],
+          "reason": "The Appearance dropdown menu opens showing Light, Dark, and Match system options."
+        },
+        {
+          "assetId": "shot-3",
+          "atMs": 0,
+          "box": [
+            0.17,
+            0.23,
+            0.54,
+            0.74
+          ],
+          "reason": "The dashboard displays in dark mode with charts tuned for high contrast against the dark background."
+        }
+      ]
+    },
+    "updateText": "## Dark mode for dashboards\n\nDashboards now come in a dark theme. Open the Appearance menu in the top bar and choose Dark, or pick Match system to follow your operating system setting. Charts, sparklines and tables keep readable contrast on the dark background.\n\n- Appearance menu in the top bar of every dashboard\n- Light, Dark and Match system options\n- Charts and tables are tuned for the dark background",
+    "templateId": "changelog",
+    "locales": [
+      "en"
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "title": [
+      {
+        "locale": "en",
+        "text": "What's new"
+      }
+    ],
+    "subtitle": [
+      {
+        "locale": "en",
+        "text": "Dashboards now offer a dark theme with readable charts."
+      }
+    ],
+    "chapters": [
+      {
+        "title": [
+          {
+            "locale": "en",
+            "text": "Appearance menu"
+          }
+        ],
+        "description": [
+          {
+            "locale": "en",
+            "text": "Pick Light, Dark or Match system."
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "en",
+            "text": "Appearance"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 0,
+            "caption": [
+              {
+                "locale": "en",
+                "text": "Appearance menu in the top bar"
+              }
+            ]
+          },
+          {
+            "momentIndex": 1,
+            "caption": [
+              {
+                "locale": "en",
+                "text": "Light, Dark and Match system options"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": [
+          {
+            "locale": "en",
+            "text": "Dark theme"
+          }
+        ],
+        "description": [
+          {
+            "locale": "en",
+            "text": "Charts stay readable on dark."
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "en",
+            "text": "Dark mode"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 2,
+            "caption": [
+              {
+                "locale": "en",
+                "text": "Charts tuned for the dark background"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cta": [
+      {
+        "locale": "en",
+        "text": "Try dark mode"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 5860,
+    "outputTokens": 1017,
+    "costUsd": 0.02189,
+    "latencyMs": 8372
+  }
+}

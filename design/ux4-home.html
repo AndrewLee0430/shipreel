@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShipReel — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9;font-family:Manrope,system-ui,sans-serif;color:#15181E}
+a{color:#3F3AD6}
+textarea::placeholder,input::placeholder{color:#8A93A1}
+.page{min-height:100%;display:flex;flex-direction:column;background:#F6F7F9;font-family:Manrope,system-ui,sans-serif;color:#15181E}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 32px;background:#fff;border-bottom:1px solid #E6E8EC}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.2px}
+.nav{display:flex;gap:18px;font-size:14px;color:#5B6472;align-items:center}
+.avatar{width:30px;height:30px;border-radius:50%;background:#EEF0FF;color:#2C28A6;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 32px;background:#fff;border-bottom:1px solid #E6E8EC;font-size:13px}
+.field{display:flex;align-items:center;gap:8px}
+.field b{font-weight:700;color:#5B6472;white-space:nowrap}
+.inp{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1.5px solid #D5D9E0;border-radius:10px;background:#fff;font-size:14px;color:#15181E;min-width:170px;box-sizing:border-box}
+.inp.ok{border-color:#B8BEF7}
+.ph{color:#8A93A1}
+.sw{width:16px;height:16px;border-radius:5px;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+.logo{width:28px;height:28px;border-radius:7px;background:#5850EC;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.muted{color:#5B6472}
+.small{font-size:12px}
+.card{background:#fff;border:1px solid #E6E8EC;border-radius:16px;box-shadow:0 1px 2px rgba(21,24,30,.04)}
+.chip{font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1.5px solid #D5D9E0;background:#fff;color:#15181E;min-height:36px;display:inline-flex;align-items:center;gap:6px;box-sizing:border-box}
+.chip.on{border-color:#3F3AD6;background:#EEF0FF;color:#2C28A6;font-weight:700}
+.chip.lock{border-style:dashed;color:#8A93A1;background:#F6F7F9}
+.btn{font:inherit;font-weight:700;font-size:15px;border-radius:12px;padding:12px 20px;min-height:46px;display:inline-flex;align-items:center;gap:10px;border:1.5px solid #3F3AD6;background:#fff;color:#3F3AD6;box-sizing:border-box}
+.btn.pri{background:#3F3AD6;color:#fff;border-color:#3F3AD6}
+.btn.sm{font-size:13px;padding:7px 12px;min-height:34px;border-radius:9px}
+.btn.quiet{border-color:#D5D9E0;color:#15181E;font-weight:600}
+.lab{font-size:13px;font-weight:700;color:#5B6472}
+.note{position:relative;background:#FFF8DB;border:1px solid #F1DE8A;color:#5A4A00;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.45}
+.tag{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#EEF0FF;color:#2C28A6}
+.tag.g{background:#E7F6EC;color:#1C6B3A}
+.tag.gr{background:#F1F2F4;color:#5B6472}
+.shot{border-radius:10px;overflow:hidden;background:#fff;border:1px solid #E6E8EC;position:relative}
+.ui{background:#FAFAFC;padding:10px}
+.uirow{display:flex;gap:6px;margin-bottom:6px}
+.k{flex:1;height:22px;border-radius:5px;background:#fff;border:1px solid #ECEDF1}
+.chart{height:70px;border-radius:6px;background:linear-gradient(180deg,rgba(88,80,236,.18),rgba(88,80,236,.02));position:relative;border:1px solid #ECEDF1}
+.chart:after{content:"";position:absolute;left:6%;right:6%;top:30%;height:2px;background:#5850EC;transform:skewY(-6deg);border-radius:2px}
+.tbl{height:9px;border-radius:3px;background:#ECEDF1;margin:5px 0}
+.toggle{width:40px;height:24px;border-radius:999px;background:#D5D9E0;position:relative;flex:none}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle.on{background:#3F3AD6}
+.toggle.on:after{left:19px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #F0F1F4}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.dot.done{background:#E7F6EC;color:#1C6B3A}
+.dot.run{background:#3F3AD6;color:#fff}
+.dot.todo{background:#F1F2F4;color:#8A93A1}
+.skel{background:linear-gradient(90deg,#F1F2F4,#E9EBEF,#F1F2F4);border-radius:8px}
+.tab{font:inherit;font-size:14px;font-weight:700;padding:10px 14px;border:0;border-bottom:2.5px solid transparent;background:transparent;color:#5B6472;display:inline-flex;gap:8px;align-items:center}
+.tab.on{color:#15181E;border-bottom-color:#3F3AD6}
+.seg{display:flex;border:1.5px solid #D5D9E0;border-radius:10px;overflow:hidden}
+.seg span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:8px 6px;border-right:1px solid #D5D9E0}
+.seg span:last-child{border-right:0}
+.seg span.on{background:#EEF0FF;color:#2C28A6;font-weight:800}
+.inp .tag{align-self:center}
+.inp span{white-space:nowrap;flex:none}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="hdr">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="2" width="22" height="22" rx="6" fill="#3F3AD6"></rect><path d="M7 16.5 12 8l3.5 6 2.5-3 3 5.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>ShipReel</div>
+  <nav class="nav"><span>Kits</span><span>Help</span><span class="avatar">A</span></nav>
+</header>
+<div class="bar">
+  <div class="field"><b>Your website</b><span class="inp ok">acme-demo.test <span class="tag g">✓ Captured</span></span></div>
+  <div class="field"><b>Logo</b><span class="logo">P</span><span class="muted small">Captured</span><button class="btn sm quiet" type="button">Upload to override</button></div>
+  <div class="field"><b>Colors</b><span class="sw" style="background:#5850EC"></span><span class="sw" style="background:#15181E"></span><span class="sw" style="background:#F6F7F9"></span></div>
+  <div class="field"><b>Style like</b><span class="inp"><span class="ph">linear.app (optional)</span></span></div>
+</div>
+<main style="width:100%;max-width:960px;margin:0 auto;box-sizing:border-box;padding:36px 24px 56px;display:flex;flex-direction:column;gap:18px">
+  <div>
+    <h1 style="margin:0;font-size:36px;line-height:1.1;font-weight:800;letter-spacing:-.6px">What did you ship?</h1>
+    <p class="muted" style="margin:8px 0 0;font-size:16px">Drop your recording, say what changed, and get videos, a carousel and posts in about three minutes.</p>
+  </div>
+
+  <section class="card" style="padding:22px;display:flex;flex-direction:column;gap:18px">
+    <!-- layer 1: media dropzone -->
+    <div style="border:2px dashed #B8BEF7;background:#F8F8FF;border-radius:14px;padding:22px;display:flex;gap:22px;align-items:center">
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3F3AD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+          Drop a screen recording or screenshots here
+        </div>
+        <div class="muted" style="font-size:14px">Real product footage makes the best motion. MP4, MOV or WebM up to 90 s · up to 10 screenshots.</div>
+        <div><button class="btn sm quiet" type="button">Browse files</button></div>
+      </div>
+      <!-- uploaded state -->
+      <div class="card" style="width:300px;padding:10px;display:flex;gap:10px;align-items:center">
+        <div class="shot" style="width:110px;flex:none"><div class="ui"><div class="uirow"><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div></div><div class="chart"></div><div class="uirow" style="margin-top:6px"><div style="flex:1"><div class="tbl" style="width:90%"></div><div class="tbl" style="width:70%"></div><div class="tbl" style="width:50%"></div></div><div style="flex:1"><div class="tbl" style="width:85%"></div><div class="tbl" style="width:60%"></div><div class="tbl" style="width:40%"></div></div></div></div></div>
+        <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+          <div style="font-weight:700;font-size:14px">acme-demo.mp4</div>
+          <div class="muted small">54.7 s · 1898 × 1248</div>
+          <div style="display:flex;gap:6px;align-items:center"><span class="tag">Recording</span><button type="button" aria-label="Remove" style="border:0;background:transparent;color:#5B6472;font-size:16px">×</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="muted small" style="margin-top:-8px">Under 1920 px wide: zoomed shots may look a little soft.</div>
+
+    <!-- layer 2: text + formats -->
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span class="lab">What did you ship?</span>
+      <div style="border:1.5px solid #D5D9E0;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.55;min-height:92px">Stack filters and drill down in one click. Every report on your dashboard now works as a filter: click a country and the whole dashboard narrows to that audience, then go from country to region to city…</div>
+      <div class="muted small">💡 Want a number in the video, like “exports 3× faster”? Write it here. Numbers only ever come from your text.</div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="lab" style="min-width:76px">You'll get</span>
+      <span class="chip on">16:9 video</span>
+      <span class="chip">9:16 video</span>
+      <span class="chip">4:5 video</span>
+      <span class="chip on">Carousel PDF</span>
+      <span class="chip on">Posts · X + LinkedIn</span>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;border-top:1px solid #E6E8EC;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:10px;position:relative">
+        <span class="toggle"></span>
+        <span style="font-weight:700;font-size:14px">✨ Find angles first</span>
+        <span class="muted small">(research)</span>
+        <span title="info" style="width:18px;height:18px;border-radius:50%;border:1.5px solid #8A93A1;color:#5B6472;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">i</span>
+        <div class="note" style="position:absolute;left:0;top:34px;width:380px;z-index:2;background:#15181E;color:#fff;border-color:#15181E">Reads your site and up to 3 competitor pages, skips the phrases everyone already uses, and gives you 3 angles to pick from before anything renders. About 30 s.</div>
+      </div>
+      <button class="btn pri" type="button">Create kit <span style="font-size:12px;font-weight:600;opacity:.85">~3 min</span></button>
+    </div>
+  </section>
+
+  <!-- state variants -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px">
+    <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+      <span class="tag gr">State · research on</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px"><span class="toggle on"></span><span style="font-weight:700;font-size:14px">✨ Find angles first</span></div>
+        <button class="btn pri" type="button">Find 3 angles first <span style="font-size:12px;font-weight:600;opacity:.85">~30 s</span></button>
+      </div>
+      <div class="muted small">The main button changes with the toggle. Angles open on their own page; rendering starts only after “Use this angle”.</div>
+    </div>
+    <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+      <span class="tag gr">State · text only (L0)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="chip lock">🔒 16:9 video</span><span class="chip lock">🔒 Carousel PDF</span><span class="chip on">Posts · X + LinkedIn</span>
+      </div>
+      <div class="note">Add a recording, screenshots or your website to unlock video and carousel.</div>
+    </div>
+  </div>
+  <div class="note">Design notes · Website captures on blur or Enter (no Set button). Logo upload moved to the brand bar. Music is not asked here: default Upbeat, change it after the first render (polish bar). Transitions likewise.</div>
+</main>
+</div>
+</body>
+</html>

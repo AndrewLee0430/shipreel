@@ -1,0 +1,21 @@
+{
+  "task": "judge-C03",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "claim": "用自然語言查醫療資料並附來源",
+    "sceneId": "showcase-3",
+    "frame": 315
+  },
+  "response": {
+    "reason": "The frame shows a natural-language medical answer alongside a readable references panel with DailyMed and PubMed sources and a “View source” link.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 2771,
+    "outputTokens": 45,
+    "costUsd": 0.007376,
+    "latencyMs": 6256
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "task": "judge-C06",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "text": "Reports now export to CSV in one click, with your current filters kept. Exports handle up to 100,000 rows per report. Try the new export.\n\nhttps://acme-demo.test/reports?utm_source=x&utm_medium=social&utm_campaign=c001-acme-export-csv&utm_content=post"
+  },
+  "response": {
+    "reason": "The first sentence immediately states the change and user benefit: one-click CSV exports that preserve current filters.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 428,
+    "outputTokens": 37,
+    "costUsd": 0.001226,
+    "latencyMs": 2330
+  }
+}

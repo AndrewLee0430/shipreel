@@ -1,0 +1,105 @@
+{
+  "task": "analyze",
+  "promptVersion": "v1",
+  "role": "vision",
+  "model": "google/gemini-3.8-flash",
+  "fingerprint": {
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.\n",
+    "pageText": null,
+    "frames": [
+      {
+        "assetId": "demo-rec",
+        "atMs": 0
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 1000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 2000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 4000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 6000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 8000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 10000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 12000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 13033
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 14000
+      }
+    ],
+    "locale": "en"
+  },
+  "response": {
+    "summary": "Users can now export any report directly to CSV from a new Export menu, keeping their active filters and table headers intact. This makes it quick to take report data into spreadsheet tools like Excel or Google Sheets.",
+    "audienceGuess": "existing_users",
+    "keyMoments": [
+      {
+        "frameIndex": 4,
+        "box": {
+          "x": 0.78,
+          "y": 0.12,
+          "w": 0.2,
+          "h": 0.28
+        },
+        "reason": "The new Export dropdown menu opens on the report, presenting the Export as CSV option."
+      },
+      {
+        "frameIndex": 5,
+        "box": {
+          "x": 0.33,
+          "y": 0.34,
+          "w": 0.34,
+          "h": 0.32
+        },
+        "reason": "The export dialog lets users keep current filters and use column names as headers."
+      },
+      {
+        "frameIndex": 7,
+        "box": {
+          "x": 0.33,
+          "y": 0.34,
+          "w": 0.34,
+          "h": 0.34
+        },
+        "reason": "The progress bar finishes and provides a direct button to download the generated CSV."
+      },
+      {
+        "frameIndex": 9,
+        "box": {
+          "x": 0.74,
+          "y": 0.82,
+          "w": 0.24,
+          "h": 0.16
+        },
+        "reason": "A confirmation toast notification confirms the CSV file has downloaded."
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 11878,
+    "outputTokens": 1648,
+    "costUsd": 0.015089,
+    "latencyMs": 16475
+  }
+}

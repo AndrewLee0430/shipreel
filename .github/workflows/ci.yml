@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      render_repeat:
+        description: 'Run the "plan 1" shot-library render test this many times (0 = off; BACKLOG B2)'
+        required: false
+        default: '0'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: typecheck, lint, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - name: Install ffmpeg (media, audio and CLI tests encode real files)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pnpm install --frozen-lockfile
+      - name: Install Playwright Chromium (capture tests run against local fixture sites)
+        run: pnpm --filter @shipreel/capture exec playwright install --with-deps chromium
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - name: Unit tests (everything except the real Remotion renders)
+        run: pnpm test:unit
+        env:
+          MOCK_LLM: 'true'
+
+  renders:
+    name: real Remotion renders (optional)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pnpm install --frozen-lockfile
+      - name: Build the packages the renderer imports
+        run: pnpm build
+      - name: Render tests (downloads Chrome Headless Shell on first use)
+        run: pnpm --filter @shipreel/compositions exec vitest run src/render.test.ts
+      - name: Upload mismatched renders
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: render-diffs
+          path: packages/compositions/render-diffs/
+          if-no-files-found: ignore
+
+  render-repeat:
+    name: render determinism repeat (manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.render_repeat != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Repeat the shot-library plan 1 test
+        working-directory: packages/compositions
+        run: |
+          failed=0
+          for i in $(seq 1 "${{ inputs.render_repeat }}"); do
+            echo "::group::run $i"
+            if ! pnpm exec vitest run src/render.test.ts -t "plan 1:"; then
+              failed=$((failed + 1))
+              mkdir -p render-diffs && for f in render-diffs/shots-*.png; do [ -e "$f" ] && mv "$f" "render-diffs/run$i-$(basename "$f")"; done
+            fi
+            echo "::endgroup::"
+          done
+          echo "### plan 1 repeat: $failed of ${{ inputs.render_repeat }} runs failed" >> "$GITHUB_STEP_SUMMARY"
+          echo "$failed of ${{ inputs.render_repeat }} runs failed"
+          test "$failed" -eq 0
+      - name: Upload mismatched renders
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: render-repeat-diffs
+          path: packages/compositions/render-diffs/
+          if-no-files-found: ignore

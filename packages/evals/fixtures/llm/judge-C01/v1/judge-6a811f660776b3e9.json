@@ -1,0 +1,21 @@
+{
+  "task": "judge-C01",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "updateText": "## Dark mode for dashboards\n\nDashboards now come in a dark theme. Open the Appearance menu in the top bar and choose Dark, or pick Match system to follow your operating system setting. Charts, sparklines and tables keep readable contrast on the dark background.\n\n- Appearance menu in the top bar of every dashboard\n- Light, Dark and Match system options\n- Charts and tables are tuned for the dark background",
+    "facts": [],
+    "claim": "Dashboards now offer a dark theme with readable charts."
+  },
+  "response": {
+    "reason": "The claim names the update’s dark dashboard theme and readable charts, rather than a generic product benefit.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 406,
+    "outputTokens": 37,
+    "costUsd": 0.001182,
+    "latencyMs": 2962
+  }
+}

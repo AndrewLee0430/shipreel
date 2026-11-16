@@ -1,0 +1,20 @@
+{
+  "task": "judge-C04",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "label": "試用自然語言查詢",
+    "url": "https://vela.an-tho.com"
+  },
+  "response": {
+    "reason": "「試用自然語言查詢」是一個可立即採取的具體行動，且提供的網站連結沒有明顯與該行動不符。",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 314,
+    "outputTokens": 83,
+    "costUsd": 0.001458,
+    "latencyMs": 4195
+  }
+}

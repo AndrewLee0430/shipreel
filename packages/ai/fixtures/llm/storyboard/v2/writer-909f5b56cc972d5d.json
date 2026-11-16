@@ -1,0 +1,190 @@
+{
+  "task": "storyboard",
+  "promptVersion": "v2",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "existing_users",
+      "claim": "Scheduled reports now post to Slack with chart previews.",
+      "proofMoment": {
+        "assetId": "rec-1",
+        "atMs": 10000,
+        "box": [
+          0.7,
+          0.17,
+          0.27,
+          0.26
+        ],
+        "reason": "The Slack preview pane shows the scheduled report message with a chart preview and report link."
+      },
+      "cta": {
+        "label": "Connect Slack"
+      },
+      "hooks": {
+        "x": {
+          "options": [
+            "Acme Analytics now connects to Slack.",
+            "Scheduled reports can now post to a Slack channel you choose.",
+            "Each scheduled report in Slack includes a chart preview and a link."
+          ]
+        },
+        "linkedin": {
+          "options": [
+            "Your team can now receive scheduled reports in the Slack channel where it already works.",
+            "Acme Analytics now posts scheduled reports to Slack, with a chart preview and a link to the full report.",
+            "Connect Slack under Settings, then Integrations, and pick the channel that should receive your reports."
+          ]
+        }
+      },
+      "userProvidedFacts": [
+        "Acme Analytics now connects to Slack."
+      ],
+      "flags": []
+    },
+    "understanding": {
+      "summary": "Acme Analytics now connects directly to Slack, allowing teams to deliver scheduled reports with chart previews and report links straight to their chosen channel.",
+      "audienceGuess": "existing_users",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 2000,
+          "box": [
+            0.19,
+            0.21,
+            0.24,
+            0.22
+          ],
+          "reason": "The user clicks Connect on the new Slack integration card."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 6000,
+          "box": [
+            0.32,
+            0.22,
+            0.35,
+            0.55
+          ],
+          "reason": "A channel picker dropdown displays available workspace channels to receive reports."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 10000,
+          "box": [
+            0.7,
+            0.17,
+            0.27,
+            0.26
+          ],
+          "reason": "The Slack preview pane shows the scheduled report message with a chart preview and report link."
+        }
+      ]
+    },
+    "updateText": "## Send scheduled reports to Slack\n\nAcme Analytics now connects to Slack. Open Settings, then Integrations, click Connect on the Slack card, pick a channel and allow access. From then on every scheduled report is posted to that channel with a chart preview and a link back to the full report.\n\n- New Slack card under Settings, Integrations\n- Pick any channel your workspace can see\n- Each post includes a chart preview and a link to the report\n- Microsoft Teams support is coming next",
+    "templateId": "changelog",
+    "locales": [
+      "en"
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "title": [
+      {
+        "locale": "en",
+        "text": "What's new"
+      }
+    ],
+    "subtitle": [
+      {
+        "locale": "en",
+        "text": "Scheduled reports now post to Slack with chart previews"
+      }
+    ],
+    "chapters": [
+      {
+        "title": [
+          {
+            "locale": "en",
+            "text": "Connect Slack"
+          }
+        ],
+        "description": [
+          {
+            "locale": "en",
+            "text": "Link Slack from Settings and pick a channel."
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "en",
+            "text": "Setup"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 0,
+            "caption": [
+              {
+                "locale": "en",
+                "text": "Click Connect on the Slack card"
+              }
+            ]
+          },
+          {
+            "momentIndex": 1,
+            "caption": [
+              {
+                "locale": "en",
+                "text": "Choose from your workspace's channels"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": [
+          {
+            "locale": "en",
+            "text": "Slack reports"
+          }
+        ],
+        "description": [
+          {
+            "locale": "en",
+            "text": "Reports post with a chart preview."
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "en",
+            "text": "Preview"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 2,
+            "caption": [
+              {
+                "locale": "en",
+                "text": "Report message with chart preview and link"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cta": [
+      {
+        "locale": "en",
+        "text": "Connect Slack"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 5837,
+    "outputTokens": 1375,
+    "costUsd": 0.025424,
+    "latencyMs": 11565
+  }
+}

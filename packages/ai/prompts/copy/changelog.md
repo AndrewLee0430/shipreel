@@ -1,0 +1,1 @@
+Changelog entry ("changelog"): a title of at most 55 characters naming the change, and 1 to 3 short paragraphs (plain sentences, no headings, no lists) explaining what changed and how to use it. Written for existing users of the product.

@@ -1,0 +1,53 @@
+{
+  "kind": "product",
+  "url": "https://vela.an-tho.com",
+  "capturedAt": "2026-10-19T09:03:11.051Z",
+  "result": {
+    "status": "ok",
+    "url": "https://vela.an-tho.com",
+    "pages": [
+      {
+        "url": "https://vela.an-tho.com/",
+        "title": "Vela — Privacy-first AI medical search for healthcare professionals",
+        "text": "Vela\nResearch\nFAQ\nTry Vela\nAsk in any language. Answered in yours with sources you can check.\nThe AI medical search for healthcare professionals who work beyond English.\nワルファリンの副作用は何ですか？\nMetformin in CKD (eGFR ≥30)\nIs it safe to use antibiotics during pregnancy?\n· No identity or license verification required\n· Anonymous by default — no real name required\n· Your data is never shared, sold, or used to train AI ·\nAsk in your language. Answers grounded in evidence.\nSearch peer-reviewed literature and official drug labels in any language. Vela cites every source and flags where local guidance may differ.\nTry Research\n© 2026 Vela. All rights reserved. · an-tho.com\nVela is a research tool, not a medical device. It does not provide medical advice.\nFAQ\nTerms of Service\nPrivacy Policy\nAbout the project\nsupport@an-tho.com\nWhere do you work?\n🏥\nCommunity\n🏩\nHospital\n🎓\nStudent\n🔬\nResearch\nSkip\nNext",
+        "screenshots": {
+          "desktop": "snapshot:page-1/desktop.png",
+          "mobile": "snapshot:page-1/mobile.png",
+          "fullPage": "snapshot:page-1/full-page.png"
+        }
+      },
+      {
+        "url": "https://vela.an-tho.com/research",
+        "title": "",
+        "text": "Homepage\nResearch\nFAQ\nMedical Research\nEvidence-based answers from PubMed 40M+ and official FDA drug data.\nAsk in any language\nTRY THESE\nAsk one question at a time for the most accurate, evidence-based results.\n小孩發燒幾度需要看醫生？\nWhat are the common side effects of Metformin?\nワルファリンの副作用は何ですか？\n老人血壓藥可以跟鈣片一起吃嗎？\n¿Es seguro usar antibióticos durante el embarazo?\nDOACs vs Warfarin — key differences?\n高齢者の骨粗しょう症に最も効果的な治療法は？\n糖尿病老人的降血糖藥物選擇？\nما هي التفاعلات الدوائية للميتفورمين؟\n심부전에서 베타차단제는 언제 사용하나요?\nSearch\nReferences will appear here after your search.\nData Sources & Attribution\nResearch results powered by PubMed® (National Library of Medicine).\nDrug label data from DailyMed (FDA/NLM official drug labels).\nVela is not affiliated with or endorsed by NLM, FDA, or any U.S. government agency.\nTaiwan drug licence data from the TFDA (Ministry of Health and Welfare, Food and Drug Administration), used under the Open Government Data License v1.0.",
+        "screenshots": {
+          "desktop": "snapshot:page-2/desktop.png",
+          "mobile": "snapshot:page-2/mobile.png",
+          "fullPage": "snapshot:page-2/full-page.png"
+        }
+      },
+      {
+        "url": "https://vela.an-tho.com/faq",
+        "title": "FAQ — Vela | Clinical AI for Healthcare Professionals",
+        "text": "Try Vela\nFrequently Asked Questions\nEverything you need to know about Vela.\nVela is archived\nWhat is Vela now?\nVela was a multilingual medical search tool for healthcare professionals, built and run from February to October 2026. It is now an archived project: this site is a demo of Research only and is no longer maintained. About the project\nIs it free?\nYes. There are no accounts and no payments. The demo runs on a small daily usage budget, so it may pause until the next day once the budget is used up.\nWhat happened to Verify and Explain?\nBoth were retired when Vela was archived. How they worked is described on the project page. About the project\nIs this medical advice?\nVela is a research tool, not a medical device. It does not provide medical advice.\nWhat happens to my questions?\nQuestions asked in the demo are not saved to a database, and Vela no longer has accounts. To answer a question, Vela sends it to OpenAI's language model and sends search terms derived from it to PubMed and openFDA. Vela's server logs record a question's length, not its text. To enforce the daily budget, Vela keeps a usage count under a one-way hashed identifier made from your IP address and browser session; the count holds no question text. Usage analytics record events, such as how many sources were cited, not the text you type.\nI had a subscription.\nAll subscriptions have ended. For questions about a past payment, write to support@an-tho.com.\nIs the code available?\nYes. The source code is on GitHub. github.com/AndrewLee0430/Vela\nStill have questions? Contact us at support@an-tho.com\n© 2026 Vela. All rights reserved.\nTerms of Service\nPrivacy Policy\nAbout the project\nsupport@an-tho.com",
+        "screenshots": {
+          "desktop": "snapshot:page-3/desktop.png",
+          "mobile": "snapshot:page-3/mobile.png",
+          "fullPage": "snapshot:page-3/full-page.png"
+        }
+      }
+    ],
+    "brand": {
+      "logoUrl": "snapshot:url:logo.png",
+      "colors": [
+        "#ff8e6e"
+      ],
+      "font": {
+        "family": "Noto Sans",
+        "source": "google"
+      },
+      "origin": "url"
+    },
+    "skipped": []
+  }
+}

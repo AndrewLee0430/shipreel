@@ -1,0 +1,44 @@
+{
+  "id": "c003-acme-dark-mode",
+  "datasetVersion": "2026-10-19",
+  "consent": "self",
+  "tags": [
+    "b2b-dashboard",
+    "dark-ui",
+    "screenshots-only",
+    "no-url"
+  ],
+  "note": "S5 demo fixture: dark mode for dashboards, three screenshots and no recording.",
+  "input": {
+    "updateText": "## Dark mode for dashboards\n\nDashboards now come in a dark theme. Open the Appearance menu in the top bar and choose Dark, or pick Match system to follow your operating system setting. Charts, sparklines and tables keep readable contrast on the dark background.\n\n- Appearance menu in the top bar of every dashboard\n- Light, Dark and Match system options\n- Charts and tables are tuned for the dark background",
+    "screenshots": [
+      "../../../media/acme-dark-mode-1.png",
+      "../../../media/acme-dark-mode-2.png",
+      "../../../media/acme-dark-mode-3.png"
+    ],
+    "selection": {
+      "videoRatios": [
+        "16:9"
+      ],
+      "carousel": true,
+      "imageCardRatios": [],
+      "gif": false,
+      "copyPlatforms": [
+        "x",
+        "linkedin"
+      ],
+      "changelog": false,
+      "newsletter": false,
+      "locales": [
+        "en"
+      ]
+    }
+  },
+  "labels": {
+    "keyMoments": [],
+    "piiBoxes": [],
+    "facts": [],
+    "claimsAcceptable": [],
+    "claimsUnacceptable": []
+  }
+}

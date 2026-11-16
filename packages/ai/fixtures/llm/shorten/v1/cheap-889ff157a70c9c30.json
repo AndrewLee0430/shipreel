@@ -1,0 +1,22 @@
+{
+  "task": "shorten",
+  "promptVersion": "v1",
+  "role": "cheap",
+  "model": "openai/gpt-6-luna",
+  "fingerprint": {
+    "text": "Link your workspace from Settings, then Integrations, in a few clicks.",
+    "target": 43,
+    "unit": "characters",
+    "locale": "en",
+    "line": "scene-line"
+  },
+  "response": {
+    "text": "Link workspace in Settings, then Integrations."
+  },
+  "usage": {
+    "inputTokens": 137,
+    "outputTokens": 155,
+    "costUsd": 0.000091,
+    "latencyMs": 4813
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "task": "storyboard",
+  "promptVersion": "v2",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "existing_users",
+      "claim": "報表可一鍵匯出為 CSV",
+      "proofMoment": {
+        "assetId": "rec-1",
+        "atMs": 12000,
+        "box": [
+          0.33,
+          0.35,
+          0.34,
+          0.31
+        ],
+        "reason": "報表處理完畢後，彈窗出現綠色按鈕供使用者立即下載 CSV 檔案。"
+      },
+      "cta": {
+        "label": "試用新的匯出功能"
+      },
+      "hooks": {
+        "x": {
+          "options": [
+            "報表右上角新增匯出選單，選擇「匯出為 CSV」，檔案隨即下載。",
+            "匯出 CSV 時，會保留你目前套用的篩選條件。",
+            "每份報表最多可匯出 100,000 列資料。"
+          ]
+        },
+        "linkedin": {
+          "options": [
+            "要把報表資料交給同事，現在可從右上角的匯出選單直接下載 CSV。",
+            "匯出的 CSV 會保留目前的篩選條件，欄位名稱成為標題，可直接在 Excel 或 Google 試算表開啟。",
+            "每份報表最多可匯出 100,000 列，PDF 匯出也已移到同一個選單。"
+          ]
+        }
+      },
+      "userProvidedFacts": [
+        "Exports handle up to 100,000 rows per report."
+      ],
+      "flags": []
+    },
+    "understanding": {
+      "summary": "報表右上角新增匯出選單，使用者可一鍵將報表資料匯出為 CSV 檔案並保留目前的篩選條件，方便於 Excel 或 Google 試算表檢視。",
+      "audienceGuess": "existing_users",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 6000,
+          "box": [
+            0.76,
+            0.12,
+            0.22,
+            0.28
+          ],
+          "reason": "點擊報表右上角的匯出按鈕，展開包含匯出為 CSV 與 PDF 的選單。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 8000,
+          "box": [
+            0.33,
+            0.35,
+            0.34,
+            0.31
+          ],
+          "reason": "開啟匯出設定彈窗，勾選包含當前篩選條件與將欄位名稱作為標題。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 12000,
+          "box": [
+            0.33,
+            0.35,
+            0.34,
+            0.31
+          ],
+          "reason": "報表處理完畢後，彈窗出現綠色按鈕供使用者立即下載 CSV 檔案。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 14000,
+          "box": [
+            0.75,
+            0.82,
+            0.24,
+            0.16
+          ],
+          "reason": "畫面右下角顯示 CSV 檔案已成功下載的完成提示。"
+        }
+      ]
+    },
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.",
+    "templateId": "changelog",
+    "locales": [
+      "zh-TW"
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "title": [
+      {
+        "locale": "zh-TW",
+        "text": "本次更新"
+      }
+    ],
+    "subtitle": [
+      {
+        "locale": "zh-TW",
+        "text": "報表可一鍵匯出為 CSV"
+      }
+    ],
+    "chapters": [
+      {
+        "title": [
+          {
+            "locale": "zh-TW",
+            "text": "匯出選單"
+          }
+        ],
+        "description": [
+          {
+            "locale": "zh-TW",
+            "text": "從報表右上角選擇匯出為 CSV"
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "zh-TW",
+            "text": "匯出"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 0,
+            "caption": [
+              {
+                "locale": "zh-TW",
+                "text": "右上角匯出選單展開"
+              }
+            ]
+          },
+          {
+            "momentIndex": 1,
+            "caption": [
+              {
+                "locale": "zh-TW",
+                "text": "勾選包含篩選條件與欄位標題"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": [
+          {
+            "locale": "zh-TW",
+            "text": "下載 CSV"
+          }
+        ],
+        "description": [
+          {
+            "locale": "zh-TW",
+            "text": "報表處理完成後，立即下載檔案"
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "zh-TW",
+            "text": "下載"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 2,
+            "caption": [
+              {
+                "locale": "zh-TW",
+                "text": "綠色按鈕可立即下載 CSV"
+              }
+            ]
+          },
+          {
+            "momentIndex": 3,
+            "caption": [
+              {
+                "locale": "zh-TW",
+                "text": "右下角提示下載完成"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cta": [
+      {
+        "locale": "zh-TW",
+        "text": "試用新的匯出功能"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 2856,
+    "outputTokens": 1122,
+    "costUsd": 0.016932,
+    "latencyMs": 8398
+  }
+}

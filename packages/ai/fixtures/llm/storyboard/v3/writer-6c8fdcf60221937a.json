@@ -1,0 +1,197 @@
+{
+  "task": "storyboard",
+  "promptVersion": "v3",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "existing_users",
+      "claim": "用自然語言查醫療資料並附來源",
+      "proofMoment": {
+        "assetId": "rec-1",
+        "atMs": 10000,
+        "box": [
+          0.62,
+          0.26,
+          0.33,
+          0.65
+        ],
+        "reason": "右側面板提供對應解答的 DailyMed 與 PubMed 等可驗證文獻資料來源。"
+      },
+      "cta": {
+        "label": "試用自然語言查詢",
+        "url": "https://vela.an-tho.com"
+      },
+      "hooks": {},
+      "userProvidedFacts": [],
+      "flags": []
+    },
+    "understanding": {
+      "summary": "Vela 新增自然語言查詢醫療文獻功能，使用者能直接輸入醫療相關問題，系統會自動檢索 FDA 與 DailyMed 資料並生成解答與可驗證的參考來源。",
+      "audienceGuess": "new_users",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 0,
+          "box": [
+            0.05,
+            0.3,
+            0.53,
+            0.58
+          ],
+          "reason": "以自然語言輸入醫療問題，系統開始檢索並準備生成回覆。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 4000,
+          "box": [
+            0.04,
+            0.26,
+            0.54,
+            0.72
+          ],
+          "reason": "系統依據檢索資料自動產出結構化的臨床摘要與副作用說明。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 10000,
+          "box": [
+            0.62,
+            0.26,
+            0.33,
+            0.65
+          ],
+          "reason": "右側面板提供對應解答的 DailyMed 與 PubMed 等可驗證文獻資料來源。"
+        }
+      ]
+    },
+    "updateText": "# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "templateId": "changelog",
+    "locales": [
+      "zh-TW"
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "title": [
+      {
+        "locale": "zh-TW",
+        "text": "醫療問答新功能"
+      }
+    ],
+    "subtitle": [
+      {
+        "locale": "zh-TW",
+        "text": "自然語言提問，回覆附可驗證來源"
+      }
+    ],
+    "chapters": [
+      {
+        "title": [
+          {
+            "locale": "zh-TW",
+            "text": "用口語提問"
+          }
+        ],
+        "description": [
+          {
+            "locale": "zh-TW",
+            "text": "直接輸入醫療問題，Vela 隨即開始檢索。"
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "zh-TW",
+            "text": "提問"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 0,
+            "caption": [
+              {
+                "locale": "zh-TW",
+                "text": "提問與檢索狀態"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": [
+          {
+            "locale": "zh-TW",
+            "text": "結構化臨床摘要"
+          }
+        ],
+        "description": [
+          {
+            "locale": "zh-TW",
+            "text": "依檢索到的資料自動整理成臨床摘要。"
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "zh-TW",
+            "text": "回覆"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 1,
+            "caption": [
+              {
+                "locale": "zh-TW",
+                "text": "副作用說明一併列出"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": [
+          {
+            "locale": "zh-TW",
+            "text": "查證回覆內容"
+          }
+        ],
+        "description": [
+          {
+            "locale": "zh-TW",
+            "text": "每則解答旁列出 DailyMed、PubMed 等文獻。"
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "zh-TW",
+            "text": "來源"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 2,
+            "caption": [
+              {
+                "locale": "zh-TW",
+                "text": "右側文獻來源面板"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cta": [
+      {
+        "locale": "zh-TW",
+        "text": "試用自然語言查詢"
+      }
+    ],
+    "context": []
+  },
+  "usage": {
+    "inputTokens": 7623,
+    "outputTokens": 2936,
+    "costUsd": 0.044606,
+    "latencyMs": 22094
+  }
+}

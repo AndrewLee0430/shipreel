@@ -1,0 +1,20 @@
+{
+  "task": "judge-C04",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "label": "試用文獻查詢",
+    "url": null
+  },
+  "response": {
+    "reason": "「試用文獻查詢」是一個可立即採取的具體行動，缺少連結本身不構成失敗。",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 309,
+    "outputTokens": 51,
+    "costUsd": 0.001128,
+    "latencyMs": 2947
+  }
+}

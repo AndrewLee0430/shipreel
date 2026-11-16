@@ -1,0 +1,32 @@
+{
+  "task": "intent",
+  "promptVersion": "v4",
+  "role": "cheap",
+  "model": "handwritten/intent-router-fixture",
+  "fingerprint": {
+    "text": "Not sure what to lead with next release. Find angles; competitors are elicit.com and scite.ai.",
+    "hasPreviousKit": true
+  },
+  "response": {
+    "kind": "angles",
+    "locale": null,
+    "facts": [
+      "competitors are elicit.com and scite.ai."
+    ],
+    "edits": {
+      "music": null,
+      "transitions": null,
+      "addRatios": [],
+      "carousel": null,
+      "copyPlatforms": [],
+      "claim": null
+    },
+    "confidence": 0.93
+  },
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0,
+    "latencyMs": 0
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "task": "judge-C03",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "claim": "Export any saved report to CSV with your filters intact.",
+    "sceneId": "showcase-2",
+    "frame": 209
+  },
+  "response": {
+    "reason": "The frame shows an export dialog for a named report with “Include current filters” checked and a clearly visible “Export CSV” button.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 2770,
+    "outputTokens": 44,
+    "costUsd": 0.007364,
+    "latencyMs": 4836
+  }
+}

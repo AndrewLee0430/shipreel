@@ -1,0 +1,20 @@
+{
+  "task": "judge-C06",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "text": "Vela now answers medical questions asked in natural language. It searches FDA and DailyMed data and replies with sources you can verify."
+  },
+  "response": {
+    "reason": "The first sentence immediately states what changed: Vela now answers medical questions asked in natural language, with no warm-up.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 392,
+    "outputTokens": 63,
+    "costUsd": 0.001414,
+    "latencyMs": 2690
+  }
+}

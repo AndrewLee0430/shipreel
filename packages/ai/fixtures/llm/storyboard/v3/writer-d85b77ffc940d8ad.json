@@ -1,0 +1,211 @@
+{
+  "task": "storyboard",
+  "promptVersion": "v3",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "existing_users",
+      "claim": "Export any report to CSV in one click",
+      "proofMoment": {
+        "assetId": "rec-1",
+        "atMs": 12000,
+        "box": [
+          0.33,
+          0.35,
+          0.34,
+          0.32
+        ],
+        "reason": "The report finishes processing and presents a one-click download button for the CSV file."
+      },
+      "cta": {
+        "label": "Try the new export"
+      },
+      "hooks": {
+        "x": {
+          "options": [
+            "Your report, ready for a spreadsheet in one click. Meet the new Export menu.",
+            "Every saved report now has an Export button. Pick CSV and the file downloads.",
+            "CSV export keeps the filters you are looking at. Column names become headers."
+          ]
+        },
+        "linkedin": {
+          "options": [
+            "Your report, ready for a spreadsheet in one click. Meet the new Export menu.",
+            "Your filtered report can now leave the app as a CSV that opens cleanly in Excel or Google Sheets.",
+            "Pick Export as CSV, keep your current filters, and the file downloads right away."
+          ]
+        }
+      },
+      "userProvidedFacts": [
+        "Exports handle up to 100,000 rows per report."
+      ],
+      "flags": []
+    },
+    "understanding": {
+      "summary": "Users can now export any saved report directly to CSV with their active filters and headers preserved. The new Export menu also centralizes report exports in one place alongside PDF options.",
+      "audienceGuess": "existing_users",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 6000,
+          "box": [
+            0.78,
+            0.12,
+            0.2,
+            0.28
+          ],
+          "reason": "The user clicks the new Export menu to reveal options including CSV and PDF export."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 8000,
+          "box": [
+            0.33,
+            0.35,
+            0.34,
+            0.3
+          ],
+          "reason": "The export dialog opens with options to retain active filters and use column names as headers."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 12000,
+          "box": [
+            0.33,
+            0.35,
+            0.34,
+            0.32
+          ],
+          "reason": "The report finishes processing and presents a one-click download button for the CSV file."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 14000,
+          "box": [
+            0.74,
+            0.82,
+            0.24,
+            0.16
+          ],
+          "reason": "A confirmation toast notifies the user that the CSV file has downloaded successfully."
+        }
+      ]
+    },
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.",
+    "templateId": "changelog",
+    "locales": [
+      "en"
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "title": [
+      {
+        "locale": "en",
+        "text": "What's new"
+      }
+    ],
+    "subtitle": [
+      {
+        "locale": "en",
+        "text": "CSV export now sits one click away on every report."
+      }
+    ],
+    "chapters": [
+      {
+        "title": [
+          {
+            "locale": "en",
+            "text": "Export on every report"
+          }
+        ],
+        "description": [
+          {
+            "locale": "en",
+            "text": "Every saved report now has an Export menu in its top-right corner."
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "en",
+            "text": "Export menu"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 0,
+            "caption": [
+              {
+                "locale": "en",
+                "text": "CSV and PDF, side by side"
+              }
+            ]
+          },
+          {
+            "momentIndex": 1,
+            "caption": [
+              {
+                "locale": "en",
+                "text": "Filters kept, headers from columns"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": [
+          {
+            "locale": "en",
+            "text": "One-click CSV"
+          }
+        ],
+        "description": [
+          {
+            "locale": "en",
+            "text": "Get up to 100,000 rows per report, with your filters intact."
+          }
+        ],
+        "eyebrow": [
+          {
+            "locale": "en",
+            "text": "Download"
+          }
+        ],
+        "moments": [
+          {
+            "momentIndex": 2,
+            "caption": [
+              {
+                "locale": "en",
+                "text": "CSV file ready to download"
+              }
+            ]
+          },
+          {
+            "momentIndex": 3,
+            "caption": [
+              {
+                "locale": "en",
+                "text": "Confirmation once it's saved"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cta": [
+      {
+        "locale": "en",
+        "text": "Try the new export"
+      }
+    ],
+    "context": []
+  },
+  "usage": {
+    "inputTokens": 3551,
+    "outputTokens": 1220,
+    "costUsd": 0.019302,
+    "latencyMs": 10493
+  }
+}

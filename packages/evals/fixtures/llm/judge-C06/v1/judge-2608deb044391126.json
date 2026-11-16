@@ -1,0 +1,20 @@
+{
+  "task": "judge-C06",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "text": "Vela 現在可以用自然語言查詢醫療問題，回覆附上可驗證的資料來源。Vela 會自動檢索 FDA 與 DailyMed 的資料。歡迎試用文獻查詢。"
+  },
+  "response": {
+    "reason": "The first sentence directly states Vela’s new natural-language medical query capability and verifiable sources, with no warm-up.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 420,
+    "outputTokens": 72,
+    "costUsd": 0.00156,
+    "latencyMs": 3431
+  }
+}

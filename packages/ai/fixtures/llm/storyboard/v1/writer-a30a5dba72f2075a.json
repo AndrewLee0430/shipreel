@@ -1,0 +1,145 @@
+{
+  "task": "storyboard",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "role",
+      "audienceNote": "醫療從業人員",
+      "claim": "提問即得附可驗證來源的回覆",
+      "proofMoment": {
+        "assetId": "rec-1",
+        "atMs": 10000,
+        "box": [
+          0.62,
+          0.28,
+          0.34,
+          0.65
+        ],
+        "reason": "右側面板顯示檢索引用的 DailyMed 與 PubMed 可驗證資料來源。"
+      },
+      "cta": {
+        "label": "試用文獻查詢"
+      },
+      "hooks": {
+        "x": {
+          "options": [
+            "Vela 現在可以用自然語言查詢醫療問題，回覆附上可驗證的資料來源。",
+            "Vela 新增醫療文獻查詢：直接提問，系統會檢索 FDA 與 DailyMed 的資料。",
+            "每則回覆都附來源。Vela 的自然語言查詢現已支援 FDA 與 DailyMed 資料。"
+          ]
+        },
+        "linkedin": {
+          "options": [
+            "查詢臨床資料時，不必先想好關鍵字。Vela 讓你用自然語言提問，並附上可驗證的來源。",
+            "Vela 會自動檢索 FDA 與 DailyMed 的資料，回覆之外也列出來源，方便你自行核對。",
+            "醫療工作中遇到問題，可以直接用日常語言問 Vela，再依據附上的資料來源查證內容。"
+          ]
+        }
+      },
+      "userProvidedFacts": [],
+      "flags": []
+    },
+    "understanding": {
+      "summary": "Vela 新增自然語言查詢醫療文獻功能，能自動檢索 FDA 與 DailyMed 資料庫，讓使用者用日常語言提問即可快速取得附帶可驗證來源的臨床回覆。",
+      "audienceGuess": "role",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 0,
+          "box": [
+            0.05,
+            0.3,
+            0.52,
+            0.58
+          ],
+          "reason": "使用者以自然語言輸入醫療問題並送出檢索。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 2000,
+          "box": [
+            0.04,
+            0.28,
+            0.53,
+            0.48
+          ],
+          "reason": "系統即時生成臨床摘要回覆並標註文獻引號。"
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 10000,
+          "box": [
+            0.62,
+            0.28,
+            0.34,
+            0.65
+          ],
+          "reason": "右側面板顯示檢索引用的 DailyMed 與 PubMed 可驗證資料來源。"
+        }
+      ]
+    },
+    "updateText": "# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "templateId": "feature-drop",
+    "locales": [
+      "zh-TW"
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "hook": [
+      {
+        "locale": "zh-TW",
+        "text": "用自然語言查詢臨床文獻"
+      }
+    ],
+    "showcases": [
+      {
+        "momentIndex": 0,
+        "captions": [
+          {
+            "locale": "zh-TW",
+            "text": "以自然語言輸入醫療問題並送出"
+          }
+        ]
+      },
+      {
+        "momentIndex": 1,
+        "captions": [
+          {
+            "locale": "zh-TW",
+            "text": "即時生成附文獻標註的臨床摘要"
+          }
+        ]
+      },
+      {
+        "momentIndex": 2,
+        "captions": [
+          {
+            "locale": "zh-TW",
+            "text": "右側面板列出可驗證的資料來源"
+          }
+        ]
+      }
+    ],
+    "claim": [
+      {
+        "locale": "zh-TW",
+        "text": "提問即得附可驗證來源的回覆"
+      }
+    ],
+    "cta": [
+      {
+        "locale": "zh-TW",
+        "text": "試用文獻查詢"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 1922,
+    "outputTokens": 653,
+    "costUsd": 0.010374,
+    "latencyMs": 5634
+  }
+}

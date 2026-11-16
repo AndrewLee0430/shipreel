@@ -1,0 +1,90 @@
+# Local development services only (ARCHITECTURE §3; no cloud accounts needed).
+# Ports bind to 127.0.0.1. Credentials are local-only defaults and match .env.example.
+#   Postgres  127.0.0.1:5433  (5433 avoids a native Postgres on 5432)  user/password/db: shipreel
+#   Redis     127.0.0.1:6379
+#   MinIO     127.0.0.1:9000 (S3 API, the R2 stand-in) and 127.0.0.1:9001 (console)
+#             root user shipreel / shipreel-local-secret; bucket shipreel-local (private)
+# The three services restart with Docker Desktop (unless stopped by hand), so a Docker restart, sleep or memory
+# kill does not leave them down (2026-11-10).
+# MinIO no longer publishes public images; pgsty/minio and pgsty/mc are a community fork (STATE.md Decisions).
+name: shipreel
+
+services:
+  postgres:
+    image: postgres:18.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shipreel
+      POSTGRES_PASSWORD: shipreel
+      POSTGRES_DB: shipreel
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/<major>/docker.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U shipreel -d shipreel']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8.10.2-alpine
+    restart: unless-stopped
+    # BullMQ needs noeviction; append-only keeps queued jobs across restarts.
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    restart: unless-stopped
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: shipreel
+      MINIO_ROOT_PASSWORD: shipreel-local-secret
+    ports:
+      - '127.0.0.1:9000:9000'
+      - '127.0.0.1:9001:9001'
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot job: creates the private bucket and the 30-day expiry on uploads/ and captures/
+  # (ARCHITECTURE §10). Safe to re-run.
+  minio-init:
+    image: pgsty/mc:RELEASE.2026-09-16T00-00-00Z
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        set -e
+        mc alias set local http://minio:9000 shipreel shipreel-local-secret
+        mc mb --ignore-existing local/shipreel-local
+        mc anonymous set none local/shipreel-local
+        mc ilm import local/shipreel-local <<'JSON'
+        {"Rules":[
+          {"ID":"expire-uploads","Status":"Enabled","Filter":{"Prefix":"uploads/"},"Expiration":{"Days":30}},
+          {"ID":"expire-captures","Status":"Enabled","Filter":{"Prefix":"captures/"},"Expiration":{"Days":30}}
+        ]}
+        JSON
+        mc ilm rule ls local/shipreel-local
+    restart: 'no'
+
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:

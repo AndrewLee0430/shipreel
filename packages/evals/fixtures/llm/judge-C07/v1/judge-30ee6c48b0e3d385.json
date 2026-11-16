@@ -1,0 +1,20 @@
+{
+  "task": "judge-C07",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "markdown": "## Export any report to CSV in one click\n\nEvery saved report now has an Export menu in the top-right corner. Choose \"Export as CSV\" and the file downloads right away, with the filters you are currently viewing kept in place.\n\nColumn names become CSV headers, so the file opens cleanly in Excel or Google Sheets. Exports handle up to 100,000 rows per report. PDF export has moved into the same menu, and Google Sheets export is coming next.\n\n![Export any saved report to CSV with your filters intact.](clip-278edbc2d0ab.gif)\n\n[Try the new export](https://acme-demo.test/reports?utm_source=changelog&utm_medium=owned&utm_campaign=c001-acme-export-csv&utm_content=changelog)",
+    "facts": []
+  },
+  "response": {
+    "reason": "The title identifies CSV export, and the body plainly explains where to find it, how to use it, and its limits without reading like an ad.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 460,
+    "outputTokens": 47,
+    "costUsd": 0.00139,
+    "latencyMs": 2288
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "task": "judge-C02",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "linkedin",
+    "hook": "Need report data in a spreadsheet? Every saved report now has an Export as CSV option."
+  },
+  "response": {
+    "reason": "The first sentence asks whether the reader needs report data in a spreadsheet but does not state what they get or can now do.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 293,
+    "outputTokens": 76,
+    "costUsd": 0.001346,
+    "latencyMs": 3543
+  }
+}

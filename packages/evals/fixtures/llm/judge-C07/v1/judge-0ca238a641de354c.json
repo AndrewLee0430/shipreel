@@ -1,0 +1,20 @@
+{
+  "task": "judge-C07",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "markdown": "## Ask medical questions in natural language\n\nVela now lets you ask medical questions in plain language. It automatically searches FDA and DailyMed data and replies with an answer.\n\nEach reply includes the data sources it is based on, so you can check the information yourself. To use it, type your question the way you would say it and review the answer and its sources.\n\n![Ask medical questions in plain language and get sourced answers.](clip-466736f6c004.gif)",
+    "facts": []
+  },
+  "response": {
+    "reason": "The title names the new natural-language medical question feature, and the body plainly explains its data sources, sourced answers, and how to use it without promotional language.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 398,
+    "outputTokens": 49,
+    "costUsd": 0.001286,
+    "latencyMs": 3336
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "task": "judge-C02",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "linkedin",
+    "hook": "Your scheduled reports can now land in the Slack channel where your team already talks."
+  },
+  "response": {
+    "reason": "The first sentence tells readers their scheduled reports can now arrive in the Slack channel their team already uses.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 291,
+    "outputTokens": 37,
+    "costUsd": 0.000952,
+    "latencyMs": 2541
+  }
+}

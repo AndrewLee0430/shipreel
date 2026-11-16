@@ -1,0 +1,20 @@
+{
+  "task": "judge-C06",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "text": "Acme Analytics now connects to Slack. Scheduled reports post to the channel you choose, with a chart preview and a link to the full report."
+  },
+  "response": {
+    "reason": "The first sentence immediately states the change—Acme Analytics now connects to Slack—with no warm-up.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 395,
+    "outputTokens": 58,
+    "costUsd": 0.00137,
+    "latencyMs": 3201
+  }
+}

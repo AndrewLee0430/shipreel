@@ -1,0 +1,183 @@
+{
+  "task": "storyboard",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "existing_users",
+      "claim": "Export any saved report to CSV with your filters intact.",
+      "proofMoment": {
+        "assetId": "rec-1",
+        "atMs": 8000,
+        "box": [
+          0.32,
+          0.34,
+          0.35,
+          0.32
+        ],
+        "reason": "A modal appears confirming row count and options to include current filters and column headers."
+      },
+      "cta": {
+        "label": "Try the new export",
+        "url": "https://acme-demo.test/reports"
+      },
+      "hooks": {
+        "x": {
+          "options": [
+            "Reports now export to CSV in one click, with your current filters kept.",
+            "The new Export menu sits in the top-right corner of every saved report.",
+            "CSV exports now handle up to 100,000 rows per report."
+          ]
+        },
+        "linkedin": {
+          "options": [
+            "Getting report data into a spreadsheet now takes one click.",
+            "Share the exact report view you are looking at, as a CSV that opens cleanly in Excel or Google Sheets.",
+            "Export a filtered report to CSV, up to 100,000 rows, straight from the report page."
+          ]
+        }
+      },
+      "userProvidedFacts": [
+        "Export any report to CSV in one click",
+        "Exports handle up to 100,000 rows per report."
+      ],
+      "flags": []
+    },
+    "understanding": {
+      "summary": "Users can now export any saved report directly to CSV with their active filters and headers intact. This makes analyzing and sharing report data in tools like Excel and Google Sheets seamless.",
+      "audienceGuess": "existing_users",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 6000,
+          "box": [
+            0.78,
+            0.12,
+            0.21,
+            0.27
+          ],
+          "reason": "The new Export menu opens from the top-right corner, displaying the 'Export as CSV' option."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 8000,
+          "box": [
+            0.32,
+            0.34,
+            0.35,
+            0.32
+          ],
+          "reason": "A modal appears confirming row count and options to include current filters and column headers."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 12000,
+          "box": [
+            0.32,
+            0.34,
+            0.35,
+            0.34
+          ],
+          "reason": "The progress finishes and provides a direct button to download the generated CSV file."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 14000,
+          "box": [
+            0.74,
+            0.83,
+            0.25,
+            0.16
+          ],
+          "reason": "A toast notification confirms the CSV file has finished downloading."
+        }
+      ]
+    },
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.",
+    "templateId": "feature-drop",
+    "locales": [
+      "en"
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "hook": [
+      {
+        "locale": "en",
+        "text": "Export reports to CSV"
+      },
+      {
+        "locale": "zh-TW",
+        "text": "報表現在可匯出 CSV"
+      }
+    ],
+    "showcases": [
+      {
+        "momentIndex": 0,
+        "captions": [
+          {
+            "locale": "en",
+            "text": "Open the new Export menu, top right"
+          },
+          {
+            "locale": "zh-TW",
+            "text": "從右上角開啟新的匯出選單"
+          }
+        ]
+      },
+      {
+        "momentIndex": 1,
+        "captions": [
+          {
+            "locale": "en",
+            "text": "Confirm rows, filters and column headers"
+          },
+          {
+            "locale": "zh-TW",
+            "text": "確認列數、篩選條件與欄位標題"
+          }
+        ]
+      },
+      {
+        "momentIndex": 3,
+        "captions": [
+          {
+            "locale": "en",
+            "text": "A notification confirms the CSV downloaded"
+          },
+          {
+            "locale": "zh-TW",
+            "text": "通知提示 CSV 已下載完成"
+          }
+        ]
+      }
+    ],
+    "claim": [
+      {
+        "locale": "en",
+        "text": "Export any saved report to CSV with your filters intact."
+      },
+      {
+        "locale": "zh-TW",
+        "text": "任何已儲存報表皆可匯出 CSV，篩選條件不變。"
+      }
+    ],
+    "cta": [
+      {
+        "locale": "en",
+        "text": "Try the new export"
+      },
+      {
+        "locale": "zh-TW",
+        "text": "試用新匯出功能"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 1920,
+    "outputTokens": 418,
+    "costUsd": 0.00802,
+    "latencyMs": 3804
+  }
+}

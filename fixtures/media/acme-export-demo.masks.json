@@ -1,0 +1,12 @@
+{
+  "assetFile": "acme-export-demo.webm",
+  "masks": [
+    [
+      0.8021,
+      0.0194,
+      0.1495,
+      0.0431
+    ]
+  ],
+  "note": "Signed-in email in the top bar"
+}

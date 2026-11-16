@@ -1,0 +1,30 @@
+{
+  "task": "intent",
+  "promptVersion": "v4",
+  "role": "cheap",
+  "model": "handwritten/intent-router-fixture",
+  "fingerprint": {
+    "text": "# 新功能：用自然語言查詢最新的醫療臨床文獻\n\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "hasPreviousKit": false
+  },
+  "response": {
+    "kind": "create",
+    "locale": null,
+    "facts": [],
+    "edits": {
+      "music": null,
+      "transitions": null,
+      "addRatios": [],
+      "carousel": null,
+      "copyPlatforms": [],
+      "claim": null
+    },
+    "confidence": 0.93
+  },
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0,
+    "latencyMs": 0
+  }
+}

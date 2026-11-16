@@ -1,0 +1,28 @@
+{
+  "task": "judge-C05",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "texts": [
+      "用提問查醫療文獻並附來源",
+      "試用文獻查詢",
+      "用自然語言查醫療文獻",
+      "輸入藥物副作用問題並檢索",
+      "自動生成含臨床說明的回覆",
+      "右側列出可驗證的資料來源",
+      "用提問查醫療文獻並附來源",
+      "試用文獻查詢"
+    ]
+  },
+  "response": {
+    "reason": "全文使用繁體中文及臺灣常見用語，未出現中國大陸用詞或明顯機器翻譯語句。",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 460,
+    "outputTokens": 52,
+    "costUsd": 0.00144,
+    "latencyMs": 3591
+  }
+}

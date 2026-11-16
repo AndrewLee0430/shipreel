@@ -1,0 +1,13 @@
+{
+  "name": "full",
+  "datasetVersion": "2026-10-19",
+  "cases": [
+    "c001-acme-export-csv",
+    "c002-acme-slack-alerts",
+    "c003-acme-dark-mode",
+    "c004-vela-search-zh-tw",
+    "c005-vela-angles-notes",
+    "c006-vela-bold-site",
+    "c007-vela-search-en"
+  ]
+}

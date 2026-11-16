@@ -1,0 +1,20 @@
+{
+  "task": "judge-C02",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "linkedin",
+    "hook": "查詢臨床資料時，不必先想好關鍵字。Vela 讓你用自然語言提問，並附上可驗證的來源。"
+  },
+  "response": {
+    "reason": "第一句指出使用者查詢臨床資料時不必先想好關鍵字，明確表達使用者能獲得的便利。",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 312,
+    "outputTokens": 52,
+    "costUsd": 0.001144,
+    "latencyMs": 2877
+  }
+}

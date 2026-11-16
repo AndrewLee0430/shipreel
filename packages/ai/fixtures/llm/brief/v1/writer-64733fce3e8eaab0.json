@@ -1,0 +1,99 @@
+{
+  "task": "brief",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "understanding": {
+      "summary": "Users can now export any report directly to CSV from a new Export menu, keeping their active filters and table headers intact. This makes it quick to take report data into spreadsheet tools like Excel or Google Sheets.",
+      "audienceGuess": "existing_users",
+      "keyMoments": [
+        {
+          "assetId": "demo-rec",
+          "atMs": 6000,
+          "box": [
+            0.78,
+            0.12,
+            0.2,
+            0.28
+          ],
+          "reason": "The new Export dropdown menu opens on the report, presenting the Export as CSV option."
+        },
+        {
+          "assetId": "demo-rec",
+          "atMs": 8000,
+          "box": [
+            0.33,
+            0.34,
+            0.34,
+            0.32
+          ],
+          "reason": "The export dialog lets users keep current filters and use column names as headers."
+        },
+        {
+          "assetId": "demo-rec",
+          "atMs": 12000,
+          "box": [
+            0.33,
+            0.34,
+            0.34,
+            0.34
+          ],
+          "reason": "The progress bar finishes and provides a direct button to download the generated CSV."
+        },
+        {
+          "assetId": "demo-rec",
+          "atMs": 14000,
+          "box": [
+            0.74,
+            0.82,
+            0.24,
+            0.16
+          ],
+          "reason": "A confirmation toast notification confirms the CSV file has downloaded."
+        }
+      ]
+    },
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.\n",
+    "hookPlatforms": [
+      "linkedin",
+      "x"
+    ],
+    "locale": "en",
+    "facts": [
+      "Exports handle up to 100,000 rows per report."
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "audience": "existing_users",
+    "audienceNote": null,
+    "claim": "Export any report to CSV with your filters kept.",
+    "proofMomentIndex": 1,
+    "ctaLabel": "Try the CSV export",
+    "hooks": [
+      {
+        "platform": "x",
+        "options": [
+          "Reports now export to CSV from a new Export menu, with your current filters kept.",
+          "Any saved report can now be exported as CSV. The file keeps the filters you are viewing.",
+          "CSV export is now in every report. Exports handle up to 100,000 rows per report."
+        ]
+      },
+      {
+        "platform": "linkedin",
+        "options": [
+          "Getting report data into a spreadsheet now takes one menu: open Export and pick CSV.",
+          "Your filtered report view now exports as CSV, with column names as headers for Excel or Google Sheets.",
+          "For spreadsheet work, the new Export menu keeps your filters and handles up to 100,000 rows."
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 1511,
+    "outputTokens": 869,
+    "costUsd": 0.011712,
+    "latencyMs": 9041
+  }
+}

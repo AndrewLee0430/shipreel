@@ -1,0 +1,21 @@
+{
+  "task": "judge-C03",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "claim": "提問即得附可驗證來源的回覆",
+    "sceneId": "showcase-3",
+    "frame": 315
+  },
+  "response": {
+    "reason": "The frame shows answer text alongside a references panel listing DailyMed and PubMed sources, including a visible “View source” link for verification.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 2772,
+    "outputTokens": 45,
+    "costUsd": 0.007379,
+    "latencyMs": 4147
+  }
+}

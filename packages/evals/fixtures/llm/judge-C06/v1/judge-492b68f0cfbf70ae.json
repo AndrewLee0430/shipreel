@@ -1,0 +1,20 @@
+{
+  "task": "judge-C06",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "text": "Dashboards now have a dark theme. Open the Appearance menu and choose Dark. Match system follows your operating system setting, and charts keep readable contrast."
+  },
+  "response": {
+    "reason": "The first sentence immediately states the change—dashboards now have a dark theme—with no warm-up.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 396,
+    "outputTokens": 37,
+    "costUsd": 0.001162,
+    "latencyMs": 2529
+  }
+}

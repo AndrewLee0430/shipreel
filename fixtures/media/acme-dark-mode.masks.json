@@ -1,0 +1,38 @@
+[
+  {
+    "assetFile": "acme-dark-mode-1.png",
+    "masks": [
+      [
+        0.8241,
+        0.0156,
+        0.1329,
+        0.0344
+      ]
+    ],
+    "note": "Signed-in email in the top bar"
+  },
+  {
+    "assetFile": "acme-dark-mode-2.png",
+    "masks": [
+      [
+        0.8241,
+        0.0156,
+        0.1329,
+        0.0344
+      ]
+    ],
+    "note": "Signed-in email in the top bar"
+  },
+  {
+    "assetFile": "acme-dark-mode-3.png",
+    "masks": [
+      [
+        0.8241,
+        0.0156,
+        0.1329,
+        0.0344
+      ]
+    ],
+    "note": "Signed-in email in the top bar"
+  }
+]

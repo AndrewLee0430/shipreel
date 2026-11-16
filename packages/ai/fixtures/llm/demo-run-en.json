@@ -1,0 +1,197 @@
+{
+  "locale": "en",
+  "timingsMs": {
+    "ingest": 7669,
+    "analyze": 16519,
+    "brief": 9078,
+    "total": 33266
+  },
+  "frames": [
+    {
+      "assetId": "demo-rec",
+      "atMs": 0,
+      "width": 768,
+      "height": 432,
+      "reason": "interval"
+    },
+    {
+      "assetId": "demo-rec",
+      "atMs": 1000,
+      "width": 768,
+      "height": 432,
+      "reason": "scene_change"
+    },
+    {
+      "assetId": "demo-rec",
+      "atMs": 2000,
+      "width": 768,
+      "height": 432,
+      "reason": "interval"
+    },
+    {
+      "assetId": "demo-rec",
+      "atMs": 4000,
+      "width": 768,
+      "height": 432,
+      "reason": "interval"
+    },
+    {
+      "assetId": "demo-rec",
+      "atMs": 6000,
+      "width": 768,
+      "height": 432,
+      "reason": "interval"
+    },
+    {
+      "assetId": "demo-rec",
+      "atMs": 8000,
+      "width": 768,
+      "height": 432,
+      "reason": "interval"
+    },
+    {
+      "assetId": "demo-rec",
+      "atMs": 10000,
+      "width": 768,
+      "height": 432,
+      "reason": "interval"
+    },
+    {
+      "assetId": "demo-rec",
+      "atMs": 12000,
+      "width": 768,
+      "height": 432,
+      "reason": "interval"
+    },
+    {
+      "assetId": "demo-rec",
+      "atMs": 13033,
+      "width": 768,
+      "height": 432,
+      "reason": "scene_change"
+    },
+    {
+      "assetId": "demo-rec",
+      "atMs": 14000,
+      "width": 768,
+      "height": 432,
+      "reason": "interval"
+    }
+  ],
+  "understanding": {
+    "summary": "Users can now export any report directly to CSV from a new Export menu, keeping their active filters and table headers intact. This makes it quick to take report data into spreadsheet tools like Excel or Google Sheets.",
+    "audienceGuess": "existing_users",
+    "keyMoments": [
+      {
+        "assetId": "demo-rec",
+        "atMs": 6000,
+        "box": [
+          0.78,
+          0.12,
+          0.2,
+          0.28
+        ],
+        "reason": "The new Export dropdown menu opens on the report, presenting the Export as CSV option."
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 8000,
+        "box": [
+          0.33,
+          0.34,
+          0.34,
+          0.32
+        ],
+        "reason": "The export dialog lets users keep current filters and use column names as headers."
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 12000,
+        "box": [
+          0.33,
+          0.34,
+          0.34,
+          0.34
+        ],
+        "reason": "The progress bar finishes and provides a direct button to download the generated CSV."
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 14000,
+        "box": [
+          0.74,
+          0.82,
+          0.24,
+          0.16
+        ],
+        "reason": "A confirmation toast notification confirms the CSV file has downloaded."
+      }
+    ]
+  },
+  "brief": {
+    "audience": "existing_users",
+    "claim": "Export any report to CSV with your filters kept.",
+    "proofMoment": {
+      "assetId": "demo-rec",
+      "atMs": 8000,
+      "box": [
+        0.33,
+        0.34,
+        0.34,
+        0.32
+      ],
+      "reason": "The export dialog lets users keep current filters and use column names as headers."
+    },
+    "cta": {
+      "label": "Try the CSV export",
+      "url": "https://acme-demo.test/reports"
+    },
+    "hooks": {
+      "x": {
+        "options": [
+          "Reports now export to CSV from a new Export menu, with your current filters kept.",
+          "Any saved report can now be exported as CSV. The file keeps the filters you are viewing.",
+          "CSV export is now in every report. Exports handle up to 100,000 rows per report."
+        ]
+      },
+      "linkedin": {
+        "options": [
+          "Getting report data into a spreadsheet now takes one menu: open Export and pick CSV.",
+          "Your filtered report view now exports as CSV, with column names as headers for Excel or Google Sheets.",
+          "For spreadsheet work, the new Export menu keeps your filters and handles up to 100,000 rows."
+        ]
+      }
+    },
+    "userProvidedFacts": [
+      "Exports handle up to 100,000 rows per report."
+    ],
+    "flags": []
+  },
+  "calls": [
+    {
+      "task": "analyze",
+      "role": "vision",
+      "model": "google/gemini-3.8-flash",
+      "promptVersion": "v1",
+      "inputTokens": 11878,
+      "outputTokens": 1648,
+      "costUsd": 0.015089,
+      "latencyMs": 16475,
+      "attempts": 1,
+      "mocked": false
+    },
+    {
+      "task": "brief",
+      "role": "writer",
+      "model": "anthropic/claude-sonnet-5.5",
+      "promptVersion": "v1",
+      "inputTokens": 1511,
+      "outputTokens": 869,
+      "costUsd": 0.011712,
+      "latencyMs": 9041,
+      "attempts": 1,
+      "mocked": false
+    }
+  ],
+  "costUsd": 0.026801
+}

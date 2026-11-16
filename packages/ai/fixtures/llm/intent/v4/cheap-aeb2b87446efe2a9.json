@@ -1,0 +1,33 @@
+{
+  "task": "intent",
+  "promptVersion": "v4",
+  "role": "cheap",
+  "model": "openai/gpt-6-luna",
+  "fingerprint": {
+    "text": "# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "hasPreviousKit": false
+  },
+  "response": {
+    "kind": "create",
+    "locale": null,
+    "facts": [
+      "用自然語言查詢最新的醫療臨床文獻",
+      "Vela 會自動檢索FDA, dailyMed 的資料"
+    ],
+    "edits": {
+      "music": null,
+      "transitions": null,
+      "addRatios": [],
+      "carousel": null,
+      "copyPlatforms": [],
+      "claim": null
+    },
+    "confidence": 0.98
+  },
+  "usage": {
+    "inputTokens": 947,
+    "outputTokens": 330,
+    "costUsd": 0.00026,
+    "latencyMs": 5206
+  }
+}

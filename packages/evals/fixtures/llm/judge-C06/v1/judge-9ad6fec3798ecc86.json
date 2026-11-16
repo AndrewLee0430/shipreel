@@ -1,0 +1,20 @@
+{
+  "task": "judge-C06",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "linkedin",
+    "text": "Your team can now receive scheduled reports in the Slack channel where it already works.\n\nAcme Analytics now connects to Slack. Once connected, every scheduled report is posted to the channel you pick, with a chart preview and a link back to the full report.\n\n• New Slack card under Settings, Integrations\n• Pick any channel your workspace can see\n• Each post includes a chart preview and a link to the report\n• Microsoft Teams support is coming next\n\nTo set it up, click Connect on the Slack card, choose a channel and allow access."
+  },
+  "response": {
+    "reason": "The opening lines clearly establish the value of receiving scheduled reports directly in Slack before providing setup details, using a professional tone without hype.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 477,
+    "outputTokens": 43,
+    "costUsd": 0.001384,
+    "latencyMs": 2836
+  }
+}

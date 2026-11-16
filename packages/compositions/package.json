@@ -1,0 +1,46 @@
+{
+  "name": "@shipreel/compositions",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@shipreel/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run --passWithNoTests",
+    "test:unit": "vitest run --exclude src/render.test.ts --exclude src/golden.test.ts --passWithNoTests"
+  },
+  "dependencies": {
+    "@fontsource/inter": "catalog:",
+    "@fontsource/jetbrains-mono": "catalog:",
+    "@fontsource/noto-sans-tc": "catalog:",
+    "@fontsource/noto-serif": "catalog:",
+    "@remotion/bundler": "catalog:",
+    "@remotion/renderer": "catalog:",
+    "@shipreel/audio": "workspace:*",
+    "@shipreel/media": "workspace:*",
+    "@shipreel/schema": "workspace:*",
+    "pdf-lib": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "remotion": "catalog:",
+    "sharp": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@shipreel/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

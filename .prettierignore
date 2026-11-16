@@ -1,0 +1,12 @@
+# Markdown is hand-formatted (zh-TW docs, size-limited planning files)
+*.md
+pnpm-lock.yaml
+.claude/
+dist/
+coverage/
+.turbo/
+evals/runs/
+fixtures/
+
+# Design mockups are reference files and stay as delivered
+design/

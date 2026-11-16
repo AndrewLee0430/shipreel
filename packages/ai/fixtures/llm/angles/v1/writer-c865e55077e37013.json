@@ -1,0 +1,71 @@
+{
+  "task": "angles",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "productUrl": "https://vela.an-tho.com",
+    "notes": "# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "competitorUrls": [
+      "https://www.openevidence.com",
+      "https://consensus.app"
+    ],
+    "locale": "zh-TW",
+    "textHash": "2275ce981864eec8"
+  },
+  "response": {
+    "audience": {
+      "kind": "role",
+      "note": "以非英語工作的醫療專業人員，需要快速查到可查證的臨床與藥品資料。",
+      "evidence": [
+        "The AI medical search for healthcare professionals who work beyond English."
+      ]
+    },
+    "competitorPhrases": [],
+    "angles": [
+      {
+        "claim": "答案附上可驗證的資料來源",
+        "hook": "醫療問題的答案，不只要說得通，更要查得到出處。",
+        "tone": "沉穩、可信、專業",
+        "suggestedRatios": [
+          "16:9",
+          "4:5"
+        ],
+        "evidence": [
+          "Vela cites every source and flags where local guidance may differ."
+        ]
+      },
+      {
+        "claim": "用自然語言查臨床文獻",
+        "hook": "不必再背檢索語法，直接問一句，Vela 就去查 FDA 與 DailyMed。",
+        "tone": "俐落、直接、實用",
+        "suggestedRatios": [
+          "9:16",
+          "16:9"
+        ],
+        "evidence": [
+          "Search peer-reviewed literature and official drug labels in any language.",
+          "Drug label data from DailyMed (FDA/NLM official drug labels)."
+        ]
+      },
+      {
+        "claim": "用母語提問，也能得到證據",
+        "hook": "臨床問題不必先翻成英文，用你的語言問，也用你的語言得到答案。",
+        "tone": "親切、貼近臨床現場",
+        "suggestedRatios": [
+          "4:5",
+          "9:16"
+        ],
+        "evidence": [
+          "Ask in any language. Answered in yours with sources you can check."
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 3789,
+    "outputTokens": 1321,
+    "costUsd": 0.020788,
+    "latencyMs": 12962
+  }
+}

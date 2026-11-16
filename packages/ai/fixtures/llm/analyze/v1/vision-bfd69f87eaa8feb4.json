@@ -1,0 +1,105 @@
+{
+  "task": "analyze",
+  "promptVersion": "v1",
+  "role": "vision",
+  "model": "google/gemini-3.8-flash",
+  "fingerprint": {
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.",
+    "pageText": null,
+    "frames": [
+      {
+        "assetId": "rec-1",
+        "atMs": 0
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 1000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 2000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 4000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 6000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 8000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 10000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 12000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 13033
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 14000
+      }
+    ],
+    "locale": "zh-TW"
+  },
+  "response": {
+    "summary": "報表右上角新增匯出選單，使用者可一鍵將報表資料匯出為 CSV 檔案並保留目前的篩選條件，方便於 Excel 或 Google 試算表檢視。",
+    "audienceGuess": "existing_users",
+    "keyMoments": [
+      {
+        "frameIndex": 4,
+        "box": {
+          "x": 0.76,
+          "y": 0.12,
+          "w": 0.22,
+          "h": 0.28
+        },
+        "reason": "點擊報表右上角的匯出按鈕，展開包含匯出為 CSV 與 PDF 的選單。"
+      },
+      {
+        "frameIndex": 5,
+        "box": {
+          "x": 0.33,
+          "y": 0.35,
+          "w": 0.34,
+          "h": 0.31
+        },
+        "reason": "開啟匯出設定彈窗，勾選包含當前篩選條件與將欄位名稱作為標題。"
+      },
+      {
+        "frameIndex": 7,
+        "box": {
+          "x": 0.33,
+          "y": 0.35,
+          "w": 0.34,
+          "h": 0.31
+        },
+        "reason": "報表處理完畢後，彈窗出現綠色按鈕供使用者立即下載 CSV 檔案。"
+      },
+      {
+        "frameIndex": 9,
+        "box": {
+          "x": 0.75,
+          "y": 0.82,
+          "w": 0.24,
+          "h": 0.16
+        },
+        "reason": "畫面右下角顯示 CSV 檔案已成功下載的完成提示。"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 11889,
+    "outputTokens": 1660,
+    "costUsd": 0.015142,
+    "latencyMs": 15894
+  }
+}

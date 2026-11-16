@@ -1,0 +1,40 @@
+{
+  "name": "@shipreel/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "shipreel": "./dist/main.js"
+  },
+  "exports": {
+    ".": {
+      "@shipreel/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run --passWithNoTests",
+    "test:unit": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@shipreel/ai": "workspace:*",
+    "@shipreel/audio": "workspace:*",
+    "@shipreel/capture": "workspace:*",
+    "@shipreel/compositions": "workspace:*",
+    "@shipreel/config": "workspace:*",
+    "@shipreel/media": "workspace:*",
+    "@shipreel/schema": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

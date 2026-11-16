@@ -1,0 +1,22 @@
+{
+  "task": "shorten",
+  "promptVersion": "v1",
+  "role": "cheap",
+  "model": "openai/gpt-6-luna",
+  "fingerprint": {
+    "text": "Export any saved report to CSV, filters intact.",
+    "target": 28,
+    "unit": "characters",
+    "locale": "en",
+    "line": "scene-line"
+  },
+  "response": {
+    "text": "Export report CSV; keep filters"
+  },
+  "usage": {
+    "inputTokens": 132,
+    "outputTokens": 392,
+    "costUsd": 0.000209,
+    "latencyMs": 6699
+  }
+}

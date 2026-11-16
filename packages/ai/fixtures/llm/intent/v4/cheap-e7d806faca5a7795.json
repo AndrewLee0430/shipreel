@@ -1,0 +1,30 @@
+{
+  "task": "intent",
+  "promptVersion": "v4",
+  "role": "cheap",
+  "model": "handwritten/intent-router-fixture",
+  "fingerprint": {
+    "text": "Default transitions",
+    "hasPreviousKit": true
+  },
+  "response": {
+    "kind": "edit",
+    "locale": null,
+    "facts": [],
+    "edits": {
+      "music": null,
+      "transitions": "default",
+      "addRatios": [],
+      "carousel": null,
+      "copyPlatforms": [],
+      "claim": null
+    },
+    "confidence": 0.92
+  },
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0,
+    "latencyMs": 0
+  }
+}

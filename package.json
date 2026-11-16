@@ -1,0 +1,34 @@
+{
+  "name": "shipreel",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=22.19.0 <23",
+    "pnpm": ">=12.11.2 <13"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "pnpm --filter @shipreel/web dev",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint && prettier --check .",
+    "test": "turbo run test",
+    "test:unit": "turbo run test:unit",
+    "format": "prettier --write .",
+    "db:migrate": "turbo run build --filter=@shipreel/db... --output-logs=errors-only && node --env-file-if-exists=.env packages/db/dist/main.js migrate",
+    "db:seed": "turbo run build --filter=@shipreel/db... --output-logs=errors-only && node --env-file-if-exists=.env packages/db/dist/main.js seed",
+    "test:services": "turbo run build --output-logs=errors-only && pnpm --filter @shipreel/db test:services && pnpm --filter @shipreel/web test:services",
+    "cli": "turbo run build --filter=@shipreel/cli... --output-logs=errors-only && node --env-file-if-exists=.env apps/cli/dist/main.js",
+    "disk": "turbo run build --filter=@shipreel/cli... --output-logs=errors-only && node apps/cli/dist/main.js disk",
+    "baselines": "turbo run build --filter=@shipreel/compositions... --output-logs=errors-only && node packages/compositions/dist/node/golden-main.js",
+    "eval": "turbo run build --filter=@shipreel/evals... --output-logs=errors-only && node --env-file-if-exists=.env packages/evals/dist/runner/main.js"
+  },
+  "prettier": "@shipreel/config/prettier",
+  "devDependencies": {
+    "@shipreel/config": "workspace:*",
+    "prettier": "catalog:",
+    "turbo": "catalog:"
+  }
+}

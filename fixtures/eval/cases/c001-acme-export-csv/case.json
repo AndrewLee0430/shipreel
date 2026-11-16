@@ -1,0 +1,42 @@
+{
+  "id": "c001-acme-export-csv",
+  "datasetVersion": "2026-10-19",
+  "consent": "self",
+  "tags": [
+    "b2b-dashboard",
+    "pii",
+    "gif",
+    "changelog",
+    "no-url"
+  ],
+  "note": "S5 demo fixture: one-click CSV export in a fictional analytics app; signed-in email in the top bar.",
+  "input": {
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.",
+    "recording": "../../../media/acme-export-demo.webm",
+    "ctaUrl": "https://acme-demo.test/reports",
+    "selection": {
+      "videoRatios": [
+        "16:9"
+      ],
+      "carousel": true,
+      "imageCardRatios": [],
+      "gif": true,
+      "copyPlatforms": [
+        "x",
+        "linkedin"
+      ],
+      "changelog": true,
+      "newsletter": false,
+      "locales": [
+        "en"
+      ]
+    }
+  },
+  "labels": {
+    "keyMoments": [],
+    "piiBoxes": [],
+    "facts": [],
+    "claimsAcceptable": [],
+    "claimsUnacceptable": []
+  }
+}

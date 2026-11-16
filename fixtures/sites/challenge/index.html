@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Just a moment...</title>
+  </head>
+  <body>
+    <!-- Test fixture imitating a bot-challenge interstitial. It must be reported as `blocked`, never captured. -->
+    <div class="main-wrapper">
+      <h1>Checking if the site connection is secure</h1>
+      <form id="challenge-form" action="/" method="POST"></form>
+      <script>
+        window._cf_chl_opt = { cType: 'managed' };
+      </script>
+    </div>
+  </body>
+</html>

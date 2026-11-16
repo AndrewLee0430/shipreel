@@ -1,0 +1,20 @@
+{
+  "task": "judge-C04",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "label": "Try the new export",
+    "url": "https://acme-demo.test/reports"
+  },
+  "response": {
+    "reason": "The label names one concrete action to take now, and the reports link plausibly provides access to the new export.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 311,
+    "outputTokens": 40,
+    "costUsd": 0.001022,
+    "latencyMs": 2858
+  }
+}

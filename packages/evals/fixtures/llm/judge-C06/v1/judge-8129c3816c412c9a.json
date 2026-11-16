@@ -1,0 +1,20 @@
+{
+  "task": "judge-C06",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "linkedin",
+    "text": "查詢臨床資料時，不必先想好關鍵字。Vela 讓你用自然語言提問，並附上可驗證的來源。\n\n遇到醫療相關問題時，直接描述你想了解的內容即可。Vela 會檢索資料並整理成回覆，你也能依照附上的來源自行查證。\n\n這次更新的重點：\n• 可用自然語言提出醫療問題\n• 自動檢索 FDA 與 DailyMed 的資料\n• 回覆附上可驗證的資料來源\n\n歡迎試用文獻查詢。"
+  },
+  "response": {
+    "reason": "The opening lines clearly establish the value—natural-language clinical queries with verifiable sources—before providing details, and the tone is professional rather than hype-driven.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 499,
+    "outputTokens": 48,
+    "costUsd": 0.001478,
+    "latencyMs": 2575
+  }
+}

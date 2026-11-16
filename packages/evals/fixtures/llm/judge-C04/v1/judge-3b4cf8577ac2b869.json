@@ -1,0 +1,20 @@
+{
+  "task": "judge-C04",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "label": "Connect Slack",
+    "url": null
+  },
+  "response": {
+    "reason": "“Connect Slack” is one concrete action the reader can take now, and a missing link alone is not a failure.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 303,
+    "outputTokens": 41,
+    "costUsd": 0.001016,
+    "latencyMs": 2669
+  }
+}

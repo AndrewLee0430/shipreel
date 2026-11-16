@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+/* Class names live in these folders only; listing them keeps detection independent of the working directory. */
+@source '../components';
+@source '../app';
+
+/* UX2 design tokens, taken from design/ux2-main.html and ux2-result.html. */
+@theme {
+  --font-sans: 'Manrope', system-ui, sans-serif;
+  --color-accent: #3f3ad6;
+  --color-accent-strong: #2c28a6;
+  --color-accent-soft: #eef0ff;
+  --color-accent-faint: #fafaff;
+  --color-accent-tint: #dde1ff;
+  --color-ground: #f6f7f9;
+  --color-ink: #15181e;
+  --color-ink-2: #3b4453;
+  --color-muted: #5b6472;
+  --color-placeholder: #8a93a1;
+  --color-line: #e6e8ec;
+  --color-field: #d5d9e0;
+  --color-dash: #b9c0cb;
+  --color-zone: #fafbfc;
+  --color-ok: #1f8a4c;
+  --color-warn: #b8321a;
+  --color-player: #15181e;
+
+  /* UX4 (design/ux4-*.html): notes, captured and flagged states. */
+  --color-note: #fff8db;
+  --color-note-line: #f1de8a;
+  --color-note-ink: #5a4a00;
+  --color-ok-soft: #e7f6ec;
+  --color-ok-ink: #1c6b3a;
+  --color-flag: #d64545;
+  --color-chip-lock: #f6f7f9;
+  --color-drop: #f8f8ff;
+  --color-drop-line: #b8bef7;
+  --color-step-todo: #f1f2f4;
+
+  /* shadcn/ui tokens (src/components/ux4/ui), mapped onto the palette above; light only. */
+  --color-primary: #3f3ad6;
+  --color-primary-foreground: #ffffff;
+  --color-destructive: #d64545;
+  --color-background: #ffffff;
+  --color-foreground: #15181e;
+  --color-input: #d5d9e0;
+  --color-ring: #3f3ad6;
+  --color-border: #e6e8ec;
+  --color-secondary: #f1f2f4;
+  --color-secondary-foreground: #5b6472;
+  --color-muted-foreground: #5b6472;
+  --color-card: #ffffff;
+  --color-card-foreground: #15181e;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply m-0 bg-ground font-sans text-ink;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-placeholder);
+}

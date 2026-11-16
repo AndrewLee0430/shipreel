@@ -1,0 +1,22 @@
+{
+  "task": "shorten",
+  "promptVersion": "v1",
+  "role": "cheap",
+  "model": "openai/gpt-6-luna",
+  "fingerprint": {
+    "text": "Ask medical questions in plain language, get sourced answers",
+    "target": 35,
+    "unit": "characters",
+    "locale": "en",
+    "line": "scene-line"
+  },
+  "response": {
+    "text": "Ask medical questions, get sourced info"
+  },
+  "usage": {
+    "inputTokens": 132,
+    "outputTokens": 339,
+    "costUsd": 0.000183,
+    "latencyMs": 5640
+  }
+}

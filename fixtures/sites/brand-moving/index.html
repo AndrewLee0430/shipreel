@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Drift — dashboards that move with you</title>
+    <!-- B7: like ragic.com and airtable.com (2026-11-10), the header logo never stops moving, so Playwright never
+         finds it stable. Here a requestAnimationFrame loop moves it one pixel on every frame, which CSS
+         `animations: 'disabled'` and reduced motion do not stop. The site also declares an SVG icon (the logo
+         fallback, ARCH §8). -->
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #ffffff; color: #1e293b; }
+      header { display: flex; align-items: center; justify-content: space-between; padding: 18px 48px;
+        background: #f1f5f9; }
+      header a { color: #1e293b; text-decoration: none; }
+      main { padding: 48px; }
+      .cta { display: inline-block; padding: 12px 20px; border-radius: 8px; background: #db2777; color: #ffffff; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/" aria-label="Drift home">
+        <svg width="160" height="40" viewBox="0 0 160 40" role="img" aria-label="Drift logo">
+          <rect x="0" y="2" width="34" height="36" rx="10" fill="#db2777" />
+          <rect x="44" y="10" width="110" height="20" rx="4" fill="#1e293b" />
+        </svg>
+      </a>
+      <nav><a href="/">Pricing</a></nav>
+    </header>
+    <main>
+      <h1>Dashboards that move with you</h1>
+      <a class="cta" href="/">Start free</a>
+    </main>
+    <script>
+      const logo = document.querySelector('header a svg');
+      let x = 0;
+      const frame = () => {
+        x = (x + 1) % 24;
+        logo.style.transform = `translateX(${String(x)}px)`;
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "task": "judge-C04",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "label": "試用文獻查詢",
+    "url": "https://vela.an-tho.com"
+  },
+  "response": {
+    "reason": "The label asks the reader to try literature search, a single concrete action, and the link plausibly leads to that service.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 314,
+    "outputTokens": 66,
+    "costUsd": 0.001288,
+    "latencyMs": 3171
+  }
+}

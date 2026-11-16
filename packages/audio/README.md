@@ -1,0 +1,8 @@
+# packages/audio — `@shipreel/audio`
+
+The CC0 music and SFX library and the ffmpeg audio mix (PRD F-9 v1.7, ARCHITECTURE §8 "音訊", ADR 22).
+
+- **Library:** `library/music/` (24 tracks: 9 calm, 15 upbeat; 91.1 MB) and `library/sfx/` (clicks, whooshes, pops), committed byte for byte as downloaded. `library.json` records each file's source page, author, CC0 evidence, SHA-256 and size, plus the analysis (duration, loudness, BPM, energy drops). `ATTRIBUTION.md` is the human-readable record. `loadLibrary()` validates the JSON, so an entry without complete license information cannot load.
+- **Analysis:** `pnpm --filter @shipreel/audio analyze-library` checks every file against its hash, then writes duration, loudness, tempo and drops (a 2 s level rise of at least 3 dB, placed on the sharpest rise) into `library.json`. Renders never analyze audio.
+- **Alignment:** `alignMusic` / `musicPlacement` in `@shipreel/schema` pick the offset that lands a track's strongest usable drop on the claim scene; the storyboard step picks a track with them and the render step cuts the same offset.
+- **Mix:** `mixVideoAudio` takes Remotion's silent video and adds the music from its offset (0.3 s fade-in when it starts mid-track), a click on every showcase cut, ducks the music by 6 dB around each click, fades the music out over the CTA scene (2.5–4 s, cubic, silent on the last frame; effects that would ring into the fade are left out), then normalizes the mix to -14 LUFS in two loudnorm passes and limits it at −2 dBFS so the AAC file stays under −1 dBTP. The video stream is copied; bitexact flags make the output reproducible (tested by mixing twice).

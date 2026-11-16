@@ -1,0 +1,41 @@
+{
+  "id": "c004-vela-search-zh-tw",
+  "datasetVersion": "2026-10-19",
+  "consent": "self",
+  "tags": [
+    "zh-TW",
+    "gif",
+    "changelog",
+    "no-url"
+  ],
+  "note": "Founder's own product (Vela): natural-language medical literature search; same inputs and formats as the 1.1.0 kit demo/kits/real-zh-tw.",
+  "input": {
+    "updateText": "# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "recording": "recording.mp4",
+    "selection": {
+      "videoRatios": [
+        "16:9",
+        "9:16"
+      ],
+      "carousel": true,
+      "imageCardRatios": [],
+      "gif": true,
+      "copyPlatforms": [
+        "x",
+        "linkedin"
+      ],
+      "changelog": true,
+      "newsletter": false,
+      "locales": [
+        "zh-TW"
+      ]
+    }
+  },
+  "labels": {
+    "keyMoments": [],
+    "piiBoxes": [],
+    "facts": [],
+    "claimsAcceptable": [],
+    "claimsUnacceptable": []
+  }
+}

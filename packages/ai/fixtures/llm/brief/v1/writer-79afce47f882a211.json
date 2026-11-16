@@ -1,0 +1,88 @@
+{
+  "task": "brief",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "understanding": {
+      "summary": "Acme Analytics now connects directly to Slack, allowing teams to deliver scheduled reports with chart previews and report links straight to their chosen channel.",
+      "audienceGuess": "existing_users",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 2000,
+          "box": [
+            0.19,
+            0.21,
+            0.24,
+            0.22
+          ],
+          "reason": "The user clicks Connect on the new Slack integration card."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 6000,
+          "box": [
+            0.32,
+            0.22,
+            0.35,
+            0.55
+          ],
+          "reason": "A channel picker dropdown displays available workspace channels to receive reports."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 10000,
+          "box": [
+            0.7,
+            0.17,
+            0.27,
+            0.26
+          ],
+          "reason": "The Slack preview pane shows the scheduled report message with a chart preview and report link."
+        }
+      ]
+    },
+    "updateText": "## Send scheduled reports to Slack\n\nAcme Analytics now connects to Slack. Open Settings, then Integrations, click Connect on the Slack card, pick a channel and allow access. From then on every scheduled report is posted to that channel with a chart preview and a link back to the full report.\n\n- New Slack card under Settings, Integrations\n- Pick any channel your workspace can see\n- Each post includes a chart preview and a link to the report\n- Microsoft Teams support is coming next",
+    "hookPlatforms": [
+      "linkedin",
+      "x"
+    ],
+    "locale": "en",
+    "facts": [
+      "Acme Analytics now connects to Slack."
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "audience": "existing_users",
+    "audienceNote": null,
+    "claim": "Scheduled reports now post to Slack with chart previews.",
+    "proofMomentIndex": 2,
+    "ctaLabel": "Connect Slack",
+    "hooks": [
+      {
+        "platform": "x",
+        "options": [
+          "Acme Analytics now connects to Slack.",
+          "Scheduled reports can now post to a Slack channel you choose.",
+          "Each scheduled report in Slack includes a chart preview and a link."
+        ]
+      },
+      {
+        "platform": "linkedin",
+        "options": [
+          "Your team can now receive scheduled reports in the Slack channel where it already works.",
+          "Acme Analytics now posts scheduled reports to Slack, with a chart preview and a link to the full report.",
+          "Connect Slack under Settings, then Integrations, and pick the channel that should receive your reports."
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 1449,
+    "outputTokens": 846,
+    "costUsd": 0.011358,
+    "latencyMs": 8382
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "task": "judge-C06",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "linkedin",
+    "text": "Getting report data into a spreadsheet now takes one click.\n\nEvery saved report has a new Export menu. Choose \"Export as CSV\" and the file downloads with the filters you are currently viewing, ready to open in Excel or Google Sheets.\n\n• New Export button on every saved report\n• CSV export keeps your current filters\n• Column names become CSV headers, so files open cleanly\n• PDF export now lives in the same menu\n\nExports handle up to 100,000 rows per report. Try the new export.\n\nhttps://acme-demo.test/reports?utm_source=linkedin&utm_medium=social&utm_campaign=c001-acme-export-csv&utm_content=post"
+  },
+  "response": {
+    "reason": "The opening line makes the one-click spreadsheet export benefit clear before the details, and the tone is professional without hype.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 500,
+    "outputTokens": 40,
+    "costUsd": 0.0014,
+    "latencyMs": 2142
+  }
+}

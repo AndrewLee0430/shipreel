@@ -1,0 +1,611 @@
+import { basename, extname, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+
+import type { TemplateName } from '@shipreel/compositions';
+import { TEMPLATE_VERSIONS } from '@shipreel/compositions';
+import type {
+  AnglePrefill,
+  AssetMasks,
+  Locale,
+  MusicMood,
+  OutputSelection,
+  PlanId,
+  Ratio,
+  StyleMode,
+  TransitionLevel,
+} from '@shipreel/schema';
+import {
+  COMPETITOR_URLS_MAX,
+  CopyPlatformSchema,
+  defaultOutputSelection,
+  HexColorSchema,
+  HttpUrlSchema,
+  ImageCardRatioSchema,
+  inputLevel,
+  LocaleSchema,
+  MusicMoodSchema,
+  outputSelectionSchemaFor,
+  PlanIdSchema,
+  RatioSchema,
+  TransitionLevelSchema,
+  UPLOAD_LIMITS,
+} from '@shipreel/schema';
+import type { z } from 'zod';
+
+// Command-line arguments → validated options. Pure: no file reads; paths are resolved against `cwd`.
+
+export class ArgsError extends Error {
+  override readonly name = 'ArgsError';
+}
+
+/** Steps a run can resume from; earlier steps are loaded from `<out>/steps/*.json` (EVALS §3.3). */
+/** `ingest.upload` reuses only a saved `steps/intent.json` (a UI that ran the router itself, UX3). */
+export const RESUME_STEPS = [
+  'ingest.upload',
+  'analyze',
+  'brief',
+  'storyboard',
+  'render',
+  'copy',
+] as const;
+export type ResumeStep = (typeof RESUME_STEPS)[number];
+
+export interface KitUpload {
+  readonly id: string;
+  readonly path: string;
+  readonly kind: 'recording' | 'screenshot';
+}
+
+export interface KitOptions {
+  readonly kitId: string;
+  readonly updateFile: string;
+  readonly uploads: readonly KitUpload[];
+  readonly productUrl?: string;
+  /** Reference site: style only, never its logo, text or images (PRD F-15). */
+  readonly referenceUrl?: string;
+  readonly ctaUrl?: string;
+  readonly facts: readonly string[];
+  readonly competitorUrls: readonly string[];
+  readonly masksFile?: string;
+  /** Uploaded logo (png or svg); overrides the captured logo (PRD v1.8 F-1). */
+  readonly logoFile?: string;
+  /** Tone hints for the brief and copy prompts when the run does not parse them itself (re-renders). */
+  readonly toneHints?: readonly string[];
+  /** "Use this angle" (UX4, T30): the chosen angle, a typed input of brief and copy. Never a fact source. */
+  readonly angle?: AnglePrefill;
+  /** Overrides the brand colors inferred from the frames or the product URL (PRD F-1: the brand kit is editable). */
+  readonly brandColors?: readonly string[];
+  readonly selection: OutputSelection;
+  /** Absent: changelog for a 16:9 video with ≥ 2 key moments, else feature-drop (Q3, `defaultTemplate`). */
+  readonly template?: TemplateName;
+  /**
+   * The selection the default template rule reads when it differs from `selection` (absent: `selection`). The eval
+   * runner renders key stills instead of videos, so it drops the video ratios but keeps the case's chips here.
+   */
+  readonly templateSelection?: OutputSelection;
+  /** 'creative' picks bolder shots (PRD F-15; MVP since PRD v1.7). */
+  readonly mode: StyleMode;
+  readonly plan: PlanId;
+  readonly outDir: string;
+  /** Pre-confirms the brief and storyboard; red flags still stop the run (`--yes`). */
+  readonly yes: boolean;
+  /**
+   * Render directly (PRD v1.8 principle 3, `--autopilot`): no confirmation stops, no preview stills; the brief is
+   * strict about facts and red flags are reported with the result instead of stopping.
+   */
+  readonly autopilot: boolean;
+  /**
+   * Read the output request out of the update text with the `intent` step (`--intent`, PRD v1.8 F-2). The explicit
+   * flags listed here override what the text says; `selection`, `template`, `mode` and `locales` hold them.
+   */
+  readonly intent?: {
+    /** `--locales` was given, so the router's locale does not apply. */
+    readonly locales: boolean;
+  };
+  /** Music chip (UX3): which library pool the storyboard picks from; `none` leaves the video without music. */
+  readonly musicMood?: MusicMood;
+  /**
+   * A music edit on a saved storyboard (UX3.1, `--music` with `--from render`), relative to its current track:
+   * `calm` = one step calmer, `upbeat` = one step livelier, `none` = silent. Never repeats the current track; at the
+   * calm (or lively) end the track stays and the log says so. Other resumed runs keep the saved track.
+   */
+  readonly musicChange?: MusicMood;
+  /**
+   * Whole-video transition level (Q2, `--transitions`): 'varied' re-times cuts onto the beat with bolder recipes and
+   * the whole transition pool, 'fewer' keeps cuts and short crossfades, at render time; 'default' is the saved
+   * storyboard as it is. Unset keeps the saved storyboard's level.
+   */
+  readonly transitions?: TransitionLevel;
+  /**
+   * Mask changes per asset from the results page (S7-W2 R1): each asset given gets this set, the others keep the
+   * kit's saved masks (`masks.json`). `masksFile` (`--masks`) replaces the whole set instead.
+   */
+  readonly masks?: AssetMasks;
+  /** A storyboard rebuilt in code keeps the saved storyboard's track and sound effects (results-page Apply, masks). */
+  readonly keepAudio?: boolean;
+  /** The kit's current GIF (relative to the kit folder), for a copy-only re-run to embed (S7-W2). */
+  readonly gifFile?: string;
+  readonly from?: ResumeStep;
+  /** Save LLM responses as MOCK_LLM fixtures (real runs only). */
+  readonly record: boolean;
+}
+
+export interface ResearchOptions {
+  readonly kitId: string;
+  /** Absent: angles from the notes and the recording only (UX3.1; no capture, no competitors). */
+  readonly productUrl?: string;
+  readonly notesFile?: string;
+  /** Without a website: recordings to read frames from (`--recording`). */
+  readonly recordings?: readonly string[];
+  /** Without a website: a kit folder whose saved frames and logo are reused (`--kit`). */
+  readonly kitDir?: string;
+  /** Without a website: a logo image (png or jpg). */
+  readonly logoFile?: string;
+  readonly competitorUrls: readonly string[];
+  readonly referenceUrl?: string;
+  readonly locale: Locale;
+  readonly outDir: string;
+  readonly record: boolean;
+}
+
+export interface MatrixOptions {
+  readonly kitDirs: readonly string[];
+  readonly outDir: string;
+  readonly plan: PlanId;
+  readonly templates: readonly TemplateName[];
+  readonly ratios: readonly Ratio[];
+}
+
+export const USAGE = `ShipReel concierge CLI (Phase 0)
+
+Usage:
+  pnpm cli kit --update <notes.md> [--recording <file>]... [--screenshot <file>]... [options]
+  pnpm cli matrix --kit <kit dir>... [--out <dir>] [--plan free] [--templates a,b] [--ratios 16:9,9:16,4:5]
+  pnpm cli research --url <product url> [--notes <file>] [--competitor <url>]... [--reference <url>] [--locale en|zh-TW] [--out <dir>]
+  pnpm cli disk [--prune [--yes]]   (also: pnpm disk)
+  pnpm cli experiment competitors [--url <product url>]...   (S7-W4 experiment: live calls, writes evals/experiments/competitor-discovery.md)
+
+kit inputs:
+  --update <file>        Update text (markdown or plain text, at most 5,000 characters)
+  --recording <file>     Screen recording (mp4, mov, webm; at most 90 s); repeatable
+  --screenshot <file>    Screenshot (png, jpg); repeatable, at most 10
+  --url <url>            Product URL to capture (public pages only; blocked pages are skipped)
+  --reference <url>      Reference site whose style (font class, light/dark, radius, density) the templates follow
+  --cta <url>            Call-to-action link (defaults to --url)
+  --fact <text>          A fact the copy may state (numbers, comparisons); repeatable
+  --competitor <url>     Competitor URL, used only to keep its name out; repeatable, at most 3
+  --masks <file>         Mask boxes: {"assetFile", "masks": [[x, y, w, h]]} or an array of them
+  --brand-color <hex>    Brand color, e.g. #4f46e5; repeatable, at most 3 (default: inferred)
+  --logo <file>          Logo (png or svg); overrides the logo captured from --url
+
+kit outputs (no format flag = 16:9 video + carousel + X and LinkedIn copy):
+  --video <ratios>       16:9,9:16,4:5 (or none)
+  --carousel             Carousel PNG pages + PDF
+  --card <ratios>        Image cards: 16:9,4:5
+  --gif                  GIF + silent MP4 of the proof moment (needs a recording)
+  --copy <platforms>     x,linkedin,threads,instagram,shorts
+  --changelog            Changelog entry
+  --newsletter           Newsletter blurb
+  --locales <list>       en, zh-TW or en,zh-TW (default en; the first is primary)
+  --template <name>      feature-drop | improvements | integration | changelog (default: changelog when a 16:9
+                         video is asked for and the recording has 2+ key moments, else feature-drop)
+  --creative             Bolder shots from the shot library (default: calm shots only)
+  --transitions <level>  fewer | default | varied: fewer = cuts and short crossfades, gentle camera moves;
+                         varied = cuts on the music beat, bolder moves, a different transition at every cut
+                         (render-time; with --from render it re-renders the videos only)
+  --plan <plan>          free | single_kit | team | studio (default team; free = 720p + watermark)
+
+kit run control:
+  --intent               Route the update text with the cheap model (locale and verbatim facts); formats always
+                         come from the flags (UX3: chips are authoritative)
+  --music <mood>         upbeat | calm | none: the library pool the storyboard picks from (default: every track);
+                         with --from render, one step livelier | calmer than the saved track, or silent
+  --autopilot            Render directly (PRD v1.8 principle 3): no confirmation, no stills; flags are reported
+  --out <dir>            Output folder (default out/<kit id>)
+  --kit-id <id>          Kit id (default: the update file name)
+  --yes, -y              Pre-confirm the brief and storyboard; red-flagged claims still stop the run
+  --from <step>          Reuse saved steps before <step>: ingest.upload | analyze | brief | storyboard | render | copy
+  --record               Save LLM responses as MOCK_LLM fixtures (with MOCK_LLM=false)
+
+research (PRD F-4 Research mode: a Launch angles report; URLs without a scheme get https://):
+  --url <url>            Product URL (captured with the ordinary rules, blocked pages are skipped); without it
+                         the angles come from --notes and --recording / --kit only (no competitors)
+  --notes <file>         Your notes: the only source of numbers and comparisons in the angles
+  --competitor <url>     Competitor URL; repeatable, at most 3; only its public pages are read
+  --reference <url>      Reference site for tone (its wording is never reused)
+  --locale <locale>      en or zh-TW (default en)
+  --recording <file>     Without --url: a screen recording to read frames from; repeatable
+  --kit <dir>            Without --url: reuse a kit folder's frames and logo
+  --logo <file>          Without --url: the logo (png or jpg)
+  --out <dir>            Output folder (default out/research-<host>)
+  --kit-id <id>          Id for the report (default research-<host>)
+  --record               Save LLM responses as MOCK_LLM fixtures (with MOCK_LLM=false)
+
+disk (P0-4: where the disk goes):
+  --prune                Delete stale Remotion / ShipReel temp folders (older than 1 day), older bundles, the webpack
+                         cache, kit render copies older than 14 days and the MP4s of all but the two newest eval
+                         runs (imported benchmarks keep theirs), after a confirmation listing them. Kit outputs
+                         and eval reports are never deleted.
+  --yes, -y              Delete without asking
+`;
+
+function list(value: string | undefined): string[] {
+  if (value === undefined || value.trim() === '' || value.trim() === 'none') {
+    return [];
+  }
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item !== '');
+}
+
+function parseEach<T>(values: readonly string[], schema: z.ZodType<T>, flag: string): T[] {
+  return values.map((value) => {
+    const parsed = schema.safeParse(value);
+    if (!parsed.success) {
+      throw new ArgsError(`${flag}: "${value}" is not allowed`);
+    }
+    return parsed.data;
+  });
+}
+
+function oneOf<T extends string>(
+  value: string | undefined,
+  allowed: readonly T[],
+  fallback: T,
+  flag: string,
+): T {
+  if (value === undefined) {
+    return fallback;
+  }
+  if (!(allowed as readonly string[]).includes(value)) {
+    throw new ArgsError(`${flag} must be one of: ${allowed.join(', ')}`);
+  }
+  return value as T;
+}
+
+/** Adds https:// to a URL typed without a scheme (PRD v1.8 F-2). */
+export function withScheme(value: string): string {
+  const trimmed = value.trim();
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+function url(value: string | undefined, flag: string): string | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const candidate = withScheme(value);
+  if (!HttpUrlSchema.safeParse(candidate).success) {
+    throw new ArgsError(`${flag} must be an http(s) URL`);
+  }
+  return candidate;
+}
+
+/** Kit id from a file name: lowercase letters, digits and dashes. */
+export function slug(name: string): string {
+  const cleaned = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return cleaned === '' ? 'kit' : cleaned;
+}
+
+const TEMPLATES = Object.keys(TEMPLATE_VERSIONS) as TemplateName[];
+
+/** Runs node:util parseArgs, turning its errors (unknown option, missing value) into ArgsError. */
+function guarded<T>(run: () => T): T {
+  try {
+    return run();
+  } catch (error) {
+    throw new ArgsError(error instanceof Error ? error.message : String(error));
+  }
+}
+
+export function parseKitArgs(argv: readonly string[], cwd: string): KitOptions {
+  const { values, positionals } = guarded(() =>
+    parseArgs({
+      args: [...argv],
+      allowPositionals: true,
+      options: {
+        update: { type: 'string' },
+        recording: { type: 'string', multiple: true },
+        screenshot: { type: 'string', multiple: true },
+        url: { type: 'string' },
+        reference: { type: 'string' },
+        cta: { type: 'string' },
+        fact: { type: 'string', multiple: true },
+        competitor: { type: 'string', multiple: true },
+        masks: { type: 'string' },
+        'brand-color': { type: 'string', multiple: true },
+        logo: { type: 'string' },
+        video: { type: 'string' },
+        carousel: { type: 'boolean' },
+        card: { type: 'string' },
+        gif: { type: 'boolean' },
+        copy: { type: 'string' },
+        changelog: { type: 'boolean' },
+        newsletter: { type: 'boolean' },
+        locales: { type: 'string' },
+        template: { type: 'string' },
+        creative: { type: 'boolean' },
+        music: { type: 'string' },
+        transitions: { type: 'string' },
+        plan: { type: 'string' },
+        out: { type: 'string' },
+        'kit-id': { type: 'string' },
+        from: { type: 'string' },
+        yes: { type: 'boolean', short: 'y' },
+        autopilot: { type: 'boolean' },
+        intent: { type: 'boolean' },
+        record: { type: 'boolean' },
+      },
+    }),
+  );
+  if (positionals.length > 0) {
+    throw new ArgsError(`Unexpected argument: ${positionals.join(' ')}`);
+  }
+  if (values.update === undefined) {
+    throw new ArgsError('--update <file> is required');
+  }
+
+  const recordings = (values.recording ?? []).map((path) => resolve(cwd, path));
+  const screenshots = (values.screenshot ?? []).map((path) => resolve(cwd, path));
+  const extension = (path: string): string => extname(path).slice(1).toLowerCase();
+  for (const path of recordings) {
+    if (!(UPLOAD_LIMITS.recordingExtensions as readonly string[]).includes(extension(path))) {
+      throw new ArgsError(`--recording ${basename(path)}: use an mp4, mov or webm file`);
+    }
+  }
+  for (const path of screenshots) {
+    if (!(UPLOAD_LIMITS.screenshotExtensions as readonly string[]).includes(extension(path))) {
+      throw new ArgsError(`--screenshot ${basename(path)}: use a png or jpg file`);
+    }
+  }
+  const uploads: KitUpload[] = [
+    ...recordings.map((path, i) => ({
+      id: `rec-${String(i + 1)}`,
+      path,
+      kind: 'recording' as const,
+    })),
+    ...screenshots.map((path, i) => ({
+      id: `shot-${String(i + 1)}`,
+      path,
+      kind: 'screenshot' as const,
+    })),
+  ];
+
+  const productUrl = url(values.url, '--url');
+  const referenceUrl = url(values.reference, '--reference');
+  const ctaUrl = url(values.cta, '--cta');
+  const competitorUrls = (values.competitor ?? []).map((value) => url(value, '--competitor') ?? '');
+  if (competitorUrls.length > COMPETITOR_URLS_MAX) {
+    throw new ArgsError(`--competitor: at most ${String(COMPETITOR_URLS_MAX)} URLs (PRD F-4)`);
+  }
+
+  const brandColors = parseEach(values['brand-color'] ?? [], HexColorSchema, '--brand-color');
+  if (brandColors.length > 3) {
+    throw new ArgsError('--brand-color: at most 3 colors (PRD F-1)');
+  }
+
+  const locales: Locale[] = parseEach(list(values.locales ?? 'en'), LocaleSchema, '--locales');
+  const [primary] = locales;
+  if (primary === undefined) {
+    throw new ArgsError('--locales needs at least one locale');
+  }
+  const level = inputLevel({
+    assetIds: uploads.map((upload) => upload.id),
+    ...(productUrl === undefined ? {} : { productUrl }),
+  });
+  const formatFlags = [
+    values.video,
+    values.carousel,
+    values.card,
+    values.gif,
+    values.copy,
+    values.changelog,
+    values.newsletter,
+  ];
+  const withIntent = values.intent === true;
+  const chosen: OutputSelection = formatFlags.every((flag) => flag === undefined)
+    ? { ...defaultOutputSelection({ locale: primary, level }), locales }
+    : {
+        videoRatios: parseEach(list(values.video), RatioSchema, '--video'),
+        carousel: values.carousel ?? false,
+        imageCardRatios: parseEach(list(values.card), ImageCardRatioSchema, '--card'),
+        gif: values.gif ?? false,
+        copyPlatforms: parseEach(list(values.copy), CopyPlatformSchema, '--copy'),
+        changelog: values.changelog ?? false,
+        newsletter: values.newsletter ?? false,
+        locales,
+      };
+  const selection = outputSelectionSchemaFor(level).safeParse(chosen);
+  if (!selection.success) {
+    throw new ArgsError(selection.error.issues.map((issue) => issue.message).join('; '));
+  }
+  if (selection.data.gif && recordings.length === 0) {
+    throw new ArgsError('--gif needs a screen recording (--recording)');
+  }
+
+  const logoFile = values.logo === undefined ? undefined : resolve(cwd, values.logo);
+  if (logoFile !== undefined && !['png', 'svg'].includes(extension(logoFile))) {
+    throw new ArgsError(`--logo ${basename(logoFile)}: use a png or svg file`);
+  }
+  const kitId = slug(values['kit-id'] ?? basename(values.update, extname(values.update)));
+  const explicit: NonNullable<KitOptions['intent']> | undefined = withIntent
+    ? { locales: values.locales !== undefined }
+    : undefined;
+  return {
+    kitId,
+    updateFile: resolve(cwd, values.update),
+    uploads,
+    ...(productUrl === undefined ? {} : { productUrl }),
+    ...(referenceUrl === undefined ? {} : { referenceUrl }),
+    ...(ctaUrl === undefined ? {} : { ctaUrl }),
+    facts: (values.fact ?? []).map((fact) => fact.trim()).filter((fact) => fact !== ''),
+    competitorUrls,
+    ...(values.masks === undefined ? {} : { masksFile: resolve(cwd, values.masks) }),
+    ...(logoFile === undefined ? {} : { logoFile }),
+    ...(brandColors.length === 0
+      ? {}
+      : { brandColors: brandColors.map((color) => color.toLowerCase()) }),
+    selection: selection.data,
+    ...(values.template === undefined
+      ? {}
+      : { template: oneOf(values.template, TEMPLATES, 'feature-drop', '--template') }),
+    mode: values.creative === true ? 'creative' : 'close',
+    plan: oneOf(values.plan, PlanIdSchema.options, 'team', '--plan'),
+    outDir: resolve(cwd, values.out ?? `out/${kitId}`),
+    yes: values.yes ?? false,
+    autopilot: values.autopilot ?? false,
+    ...(explicit === undefined ? {} : { intent: explicit }),
+    ...musicOptions(values.music, values.from),
+    ...(values.transitions === undefined
+      ? {}
+      : {
+          transitions: oneOf(
+            values.transitions,
+            TransitionLevelSchema.options,
+            'default',
+            '--transitions',
+          ),
+        }),
+    ...(values.from === undefined
+      ? {}
+      : { from: oneOf(values.from, RESUME_STEPS, 'analyze', '--from') }),
+    record: values.record ?? false,
+  };
+}
+
+/** `--music` picks the pool for a new storyboard; with `--from render` it changes the saved track (UX3.1). */
+function musicOptions(
+  music: string | undefined,
+  from: string | undefined,
+): Pick<KitOptions, 'musicMood' | 'musicChange'> {
+  if (music === undefined) {
+    return {};
+  }
+  const mood = oneOf(music, MusicMoodSchema.options, 'upbeat', '--music');
+  return from === 'render' ? { musicMood: mood, musicChange: mood } : { musicMood: mood };
+}
+
+export function parseResearchArgs(argv: readonly string[], cwd: string): ResearchOptions {
+  const { values, positionals } = guarded(() =>
+    parseArgs({
+      args: [...argv],
+      allowPositionals: true,
+      options: {
+        url: { type: 'string' },
+        notes: { type: 'string' },
+        competitor: { type: 'string', multiple: true },
+        reference: { type: 'string' },
+        locale: { type: 'string' },
+        out: { type: 'string' },
+        'kit-id': { type: 'string' },
+        record: { type: 'boolean' },
+        recording: { type: 'string', multiple: true },
+        kit: { type: 'string' },
+        logo: { type: 'string' },
+      },
+    }),
+  );
+  if (positionals.length > 0) {
+    throw new ArgsError(`Unexpected argument: ${positionals.join(' ')}`);
+  }
+  const productUrl = url(values.url, '--url');
+  const recordings = (values.recording ?? []).map((file) => resolve(cwd, file));
+  if (
+    productUrl === undefined &&
+    values.notes === undefined &&
+    recordings.length === 0 &&
+    values.kit === undefined
+  ) {
+    throw new ArgsError(
+      '--url <product url> is required, or --notes / --recording / --kit for angles without a website',
+    );
+  }
+  if (productUrl !== undefined && (recordings.length > 0 || values.kit !== undefined)) {
+    throw new ArgsError('--recording and --kit are for angles without a website; drop --url');
+  }
+  const competitorUrls = (values.competitor ?? []).map((value) => url(value, '--competitor') ?? '');
+  if (competitorUrls.length > COMPETITOR_URLS_MAX) {
+    throw new ArgsError(`--competitor: at most ${String(COMPETITOR_URLS_MAX)} URLs (PRD F-4)`);
+  }
+  const referenceUrl = url(values.reference, '--reference');
+  const locale = oneOf(values.locale, LocaleSchema.options, 'en', '--locale');
+  const kitId = slug(
+    values['kit-id'] ??
+      (productUrl === undefined ? 'research-notes' : `research-${new URL(productUrl).hostname}`),
+  );
+  return {
+    kitId,
+    ...(productUrl === undefined ? {} : { productUrl }),
+    ...(values.notes === undefined ? {} : { notesFile: resolve(cwd, values.notes) }),
+    ...(recordings.length === 0 ? {} : { recordings }),
+    ...(values.kit === undefined ? {} : { kitDir: resolve(cwd, values.kit) }),
+    ...(values.logo === undefined ? {} : { logoFile: resolve(cwd, values.logo) }),
+    competitorUrls,
+    ...(referenceUrl === undefined ? {} : { referenceUrl }),
+    locale,
+    outDir: resolve(cwd, values.out ?? `out/${kitId}`),
+    record: values.record ?? false,
+  };
+}
+
+export function parseMatrixArgs(argv: readonly string[], cwd: string): MatrixOptions {
+  const { values, positionals } = guarded(() =>
+    parseArgs({
+      args: [...argv],
+      allowPositionals: true,
+      options: {
+        kit: { type: 'string', multiple: true },
+        out: { type: 'string' },
+        plan: { type: 'string' },
+        templates: { type: 'string' },
+        ratios: { type: 'string' },
+      },
+    }),
+  );
+  if (positionals.length > 0) {
+    throw new ArgsError(`Unexpected argument: ${positionals.join(' ')}`);
+  }
+  const kitDirs = (values.kit ?? []).map((dir) => resolve(cwd, dir));
+  if (kitDirs.length === 0) {
+    throw new ArgsError('--kit <kit dir> is required (a folder written by `pnpm cli kit`)');
+  }
+  const templates = list(values.templates ?? TEMPLATES.join(','));
+  for (const template of templates) {
+    oneOf(template, TEMPLATES, 'feature-drop', '--templates');
+  }
+  return {
+    kitDirs,
+    outDir: resolve(cwd, values.out ?? 'out/matrix'),
+    plan: oneOf(values.plan, PlanIdSchema.options, 'free', '--plan'),
+    templates: templates as TemplateName[],
+    ratios: parseEach(list(values.ratios ?? '16:9,9:16,4:5'), RatioSchema, '--ratios'),
+  };
+}
+
+export interface DiskOptions {
+  readonly prune: boolean;
+  readonly yes: boolean;
+}
+
+export function parseDiskArgs(argv: readonly string[]): DiskOptions {
+  const { values, positionals } = guarded(() =>
+    parseArgs({
+      args: [...argv],
+      allowPositionals: true,
+      options: {
+        prune: { type: 'boolean' },
+        yes: { type: 'boolean', short: 'y' },
+      },
+    }),
+  );
+  if (positionals.length > 0) {
+    throw new ArgsError(`Unexpected argument: ${positionals.join(' ')}`);
+  }
+  if (values.yes === true && values.prune !== true) {
+    throw new ArgsError('--yes only goes with --prune');
+  }
+  return { prune: values.prune === true, yes: values.yes === true };
+}

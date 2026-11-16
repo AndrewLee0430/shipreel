@@ -1,0 +1,20 @@
+{
+  "task": "judge-C02",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "hook": "Reports now export to CSV in one click, with your current filters kept."
+  },
+  "response": {
+    "reason": "The first sentence tells users they can export reports to CSV in one click while keeping their current filters.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 290,
+    "outputTokens": 37,
+    "costUsd": 0.00095,
+    "latencyMs": 2539
+  }
+}

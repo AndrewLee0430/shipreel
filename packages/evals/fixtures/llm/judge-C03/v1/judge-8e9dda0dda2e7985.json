@@ -1,0 +1,21 @@
+{
+  "task": "judge-C03",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "claim": "Scheduled reports now post to Slack with chart previews.",
+    "sceneId": "showcase-3",
+    "frame": 325
+  },
+  "response": {
+    "reason": "The frame shows a Slack preview of a scheduled report message with a bar chart preview and a link to the full report.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 2769,
+    "outputTokens": 41,
+    "costUsd": 0.007331,
+    "latencyMs": 4598
+  }
+}

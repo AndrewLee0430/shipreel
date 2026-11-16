@@ -1,0 +1,91 @@
+{
+  "task": "analyze",
+  "promptVersion": "v1",
+  "role": "vision",
+  "model": "google/gemini-3.8-flash",
+  "fingerprint": {
+    "updateText": "## Send scheduled reports to Slack\n\nAcme Analytics now connects to Slack. Open Settings, then Integrations, click Connect on the Slack card, pick a channel and allow access. From then on every scheduled report is posted to that channel with a chart preview and a link back to the full report.\n\n- New Slack card under Settings, Integrations\n- Pick any channel your workspace can see\n- Each post includes a chart preview and a link to the report\n- Microsoft Teams support is coming next",
+    "pageText": null,
+    "frames": [
+      {
+        "assetId": "rec-1",
+        "atMs": 0
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 2000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 4000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 6000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 8000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 9167
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 10000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 12000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 14000
+      }
+    ],
+    "locale": "en"
+  },
+  "response": {
+    "summary": "Acme Analytics now connects directly to Slack to deliver scheduled reports to any chosen channel. Each post includes an automated chart preview and a direct link back to the full report.",
+    "audienceGuess": "existing_users",
+    "keyMoments": [
+      {
+        "frameIndex": 1,
+        "box": {
+          "x": 0.19,
+          "y": 0.21,
+          "w": 0.24,
+          "h": 0.22
+        },
+        "reason": "The user clicks connect on the new Slack integration card."
+      },
+      {
+        "frameIndex": 3,
+        "box": {
+          "x": 0.32,
+          "y": 0.22,
+          "w": 0.35,
+          "h": 0.55
+        },
+        "reason": "The connection modal displays a list of available workspace channels to receive reports."
+      },
+      {
+        "frameIndex": 6,
+        "box": {
+          "x": 0.7,
+          "y": 0.11,
+          "w": 0.28,
+          "h": 0.35
+        },
+        "reason": "The integration completes, revealing a preview of a scheduled report message with a chart and report link."
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 10454,
+    "outputTokens": 1345,
+    "costUsd": 0.012884,
+    "latencyMs": 26638
+  }
+}

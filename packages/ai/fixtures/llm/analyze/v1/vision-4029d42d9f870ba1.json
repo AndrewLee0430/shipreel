@@ -1,0 +1,83 @@
+{
+  "task": "analyze",
+  "promptVersion": "v1",
+  "role": "vision",
+  "model": "google/gemini-3.8-flash",
+  "fingerprint": {
+    "updateText": "# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "pageText": null,
+    "frames": [
+      {
+        "assetId": "rec-1",
+        "atMs": 0
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 2000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 4000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 6000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 8000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 10000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 12000
+      }
+    ],
+    "locale": "zh-TW"
+  },
+  "response": {
+    "summary": "Vela 新增自然語言查詢醫療文獻功能，能自動檢索 FDA 與 DailyMed 資料庫，讓使用者用日常語言提問即可快速取得附帶可驗證來源的臨床回覆。",
+    "audienceGuess": "role",
+    "keyMoments": [
+      {
+        "frameIndex": 0,
+        "box": {
+          "x": 0.05,
+          "y": 0.3,
+          "w": 0.52,
+          "h": 0.58
+        },
+        "reason": "使用者以自然語言輸入醫療問題並送出檢索。"
+      },
+      {
+        "frameIndex": 1,
+        "box": {
+          "x": 0.04,
+          "y": 0.28,
+          "w": 0.53,
+          "h": 0.48
+        },
+        "reason": "系統即時生成臨床摘要回覆並標註文獻引號。"
+      },
+      {
+        "frameIndex": 5,
+        "box": {
+          "x": 0.62,
+          "y": 0.28,
+          "w": 0.34,
+          "h": 0.65
+        },
+        "reason": "右側面板顯示檢索引用的 DailyMed 與 PubMed 可驗證資料來源。"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 8503,
+    "outputTokens": 1676,
+    "costUsd": 0.012662,
+    "latencyMs": 16336
+  }
+}

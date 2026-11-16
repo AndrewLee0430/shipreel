@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dashboards — Acme Analytics</title>
+    <style>
+      :root {
+        --brand: #4f46e5;
+        --brand-soft: #eef2ff;
+        --accent: #f59e0b;
+        --ink: #111827;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --bg: #f8fafc;
+        --panel: #ffffff;
+        --bar2: #818cf8;
+      }
+      body.dark {
+        --brand-soft: #1e1b4b;
+        --ink: #e5e7eb;
+        --muted: #94a3b8;
+        --line: #1f2937;
+        --bg: #0b1120;
+        --panel: #111827;
+        --bar2: #6366f1;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+      .app { display: grid; grid-template-columns: 220px 1fr; height: 100vh; }
+      aside { background: #0f172a; color: #cbd5e1; padding: 20px 16px; border-right: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; margin-bottom: 28px; }
+      .brand-mark { width: 28px; height: 28px; border-radius: 7px; background: var(--brand); position: relative; }
+      .brand-mark::after { content: ""; position: absolute; left: 7px; top: 7px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 13px solid var(--accent); }
+      .nav-item { padding: 9px 12px; border-radius: 8px; margin-bottom: 4px; font-size: 14px; }
+      .nav-item.active { background: #1e293b; color: #fff; }
+      main { display: flex; flex-direction: column; overflow: hidden; }
+      .topbar { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: var(--panel); border-bottom: 1px solid var(--line); position: relative; }
+      .title { font-weight: 600; }
+      .right { display: flex; align-items: center; gap: 16px; }
+      .appearance { border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+      .appearance.open { border-color: var(--brand); color: var(--ink); }
+      .user { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+      .avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #ef4444); }
+      .menu { position: absolute; right: 210px; top: 52px; width: 210px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18); display: none; z-index: 5; }
+      .menu.open { display: block; }
+      .menu div { padding: 11px 14px; font-size: 14px; display: flex; justify-content: space-between; }
+      .menu .on { background: var(--brand-soft); font-weight: 600; }
+      .menu .new-pill { background: var(--accent); color: #111827; font-size: 11px; padding: 2px 6px; border-radius: 999px; font-weight: 600; }
+      .content { padding: 24px 28px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto 1fr; gap: 18px; flex: 1; min-height: 0; }
+      .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+      .kpi small { color: var(--muted); font-size: 13px; }
+      .kpi .spark { display: flex; align-items: flex-end; gap: 4px; height: 44px; margin-top: 12px; }
+      .kpi .spark div { flex: 1; background: var(--bar2); border-radius: 2px; }
+      .wide { grid-column: span 2; }
+      .panel h2 { font-size: 15px; margin: 0 0 14px; }
+      .chart { display: flex; align-items: flex-end; gap: 16px; height: 540px; }
+      .bar { flex: 1; background: var(--brand); border-radius: 6px 6px 0 0; }
+      .bar:nth-child(even) { background: var(--bar2); }
+      .list div { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; display: flex; justify-content: space-between; }
+      .list small { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside>
+        <div class="brand"><span class="brand-mark"></span>Acme Analytics</div>
+        <div class="nav-item">Overview</div>
+        <div class="nav-item">Reports</div>
+        <div class="nav-item active">Dashboards</div>
+        <div class="nav-item">Schedules</div>
+        <div class="nav-item">Settings</div>
+      </aside>
+      <main>
+        <div class="topbar">
+          <div class="title">Revenue dashboard</div>
+          <div class="right">
+            <div class="appearance" id="appearance">◐ Appearance</div>
+            <div class="user"><span id="email">maya.chen@acme-demo.test</span><span class="avatar"></span></div>
+          </div>
+          <div class="menu" id="menu">
+            <div id="light">Light</div>
+            <div id="dark">Dark <span class="new-pill">NEW</span></div>
+            <div>Match system</div>
+          </div>
+        </div>
+        <div class="content">
+          <div class="panel kpi"><small>Revenue</small><div class="spark"><div style="height: 40%"></div><div style="height: 55%"></div><div style="height: 48%"></div><div style="height: 70%"></div><div style="height: 82%"></div><div style="height: 76%"></div></div></div>
+          <div class="panel kpi"><small>Active accounts</small><div class="spark"><div style="height: 62%"></div><div style="height: 58%"></div><div style="height: 66%"></div><div style="height: 71%"></div><div style="height: 69%"></div><div style="height: 80%"></div></div></div>
+          <div class="panel kpi"><small>Open deals</small><div class="spark"><div style="height: 35%"></div><div style="height: 44%"></div><div style="height: 52%"></div><div style="height: 47%"></div><div style="height: 58%"></div><div style="height: 64%"></div></div></div>
+          <div class="panel wide"><h2>Revenue by region</h2><div class="chart"><div class="bar" style="height: 92%"></div><div class="bar" style="height: 71%"></div><div class="bar" style="height: 58%"></div><div class="bar" style="height: 34%"></div><div class="bar" style="height: 22%"></div><div class="bar" style="height: 28%"></div></div></div>
+          <div class="panel list"><h2>Top accounts</h2><div>Northwind<small>EU</small></div><div>Globex<small>NA</small></div><div>Initech<small>APAC</small></div><div>Umbrella<small>LATAM</small></div></div>
+        </div>
+      </main>
+    </div>
+    <script>
+      const params = new URLSearchParams(location.search);
+      if (params.get('theme') === 'dark') document.body.classList.add('dark');
+      if (params.get('menu') === 'open') {
+        document.getElementById('menu').classList.add('open');
+        document.getElementById('appearance').classList.add('open');
+        document.getElementById(params.get('theme') === 'dark' ? 'dark' : 'light').classList.add('on');
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "task": "intent",
+  "promptVersion": "v4",
+  "role": "cheap",
+  "model": "handwritten/intent-router-fixture",
+  "fingerprint": {
+    "text": "動態大膽一點",
+    "hasPreviousKit": true
+  },
+  "response": {
+    "kind": "edit",
+    "locale": null,
+    "facts": [],
+    "edits": {
+      "music": null,
+      "transitions": "varied",
+      "addRatios": [],
+      "carousel": null,
+      "copyPlatforms": [],
+      "claim": null
+    },
+    "confidence": 0.94
+  },
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0,
+    "latencyMs": 0
+  }
+}

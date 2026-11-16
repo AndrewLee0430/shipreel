@@ -1,0 +1,1 @@
+ALTER TABLE "output_versions" ADD COLUMN "scene_times" jsonb;

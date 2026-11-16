@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "source": {
+        "page": "https://opengameart.org/content/chillout-instrumentals-collection",
+        "download": "https://opengameart.org/sites/default/files/chillout_instrumentals.zip (entry: Chillout Instrumentals/06 HoliznaCC0 - Advertisements.mp3)",
+        "author": "HoliznaCC0 (Holizna)",
+        "title": "Advertisements"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/). Page text: \"This music is public domain Cc0, so use it how you want!\" Artist Bandcamp (https://holiznacc0.bandcamp.com/): \"I am dedicating my archive of music to the creative commons via CC0. This Means you can use it however you want! Take my beats... Take my lyrics... you are not required to credit me either!\""
+      },
+      "sha256": "a64f13ec7490732c91da837d555916c7f0107889ee8fe2421de4882a8e5530fd",
+      "bytes": 7329805,
+      "id": "holizna-advertisements",
+      "file": "music/holizna_advertisements.mp3",
+      "mood": "lo-fi chill hop, relaxed, warm",
+      "energy": "calm",
+      "energyRank": 1,
+      "durationMs": 183204,
+      "loudnessLufs": -9.8,
+      "bpm": 92.3,
+      "drops": [
+        {
+          "atMs": 1800,
+          "strengthDb": 19.7
+        },
+        {
+          "atMs": 47400,
+          "strengthDb": 8.1
+        },
+        {
+          "atMs": 94500,
+          "strengthDb": 13.2
+        },
+        {
+          "atMs": 136100,
+          "strengthDb": 8.2
+        }
+      ]
+    },
+    {
+      "source": {
+        "page": "https://opengameart.org/content/slampe-synthwave-house",
+        "download": "https://opengameart.org/sites/default/files/slampe_0.ogg",
+        "author": "Fupi",
+        "title": "Slampe - Synthwave House"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/)."
+      },
+      "sha256": "9953b5f9a16c7a6b54d6ed2bea662006997b43a6946b269b7023c7c9d6929853",
+      "bytes": 2506375,
+      "id": "fupi-slampe-synthwave-house",
+      "file": "music/fupi_slampe-synthwave-house.ogg",
+      "mood": "synthwave house, nostalgic, groovy",
+      "energy": "upbeat",
+      "energyRank": 2,
+      "durationMs": 154389,
+      "loudnessLufs": -13.1,
+      "bpm": 113.2,
+      "drops": [
+        {
+          "atMs": 1600,
+          "strengthDb": 6.6
+        },
+        {
+          "atMs": 10600,
+          "strengthDb": 10.2
+        },
+        {
+          "atMs": 40000,
+          "strengthDb": 8.2
+        },
+        {
+          "atMs": 56900,
+          "strengthDb": 11.1
+        },
+        {
+          "atMs": 71600,
+          "strengthDb": 12.8
+        },
+        {
+          "atMs": 90000,
+          "strengthDb": 15.3
+        },
+        {
+          "atMs": 103200,
+          "strengthDb": 9.9
+        },
+        {
+          "atMs": 136400,
+          "strengthDb": 14.4
+        }
+      ]
+    },
+    {
+      "source": {
+        "page": "https://opengameart.org/content/funky-house",
+        "download": "https://opengameart.org/sites/default/files/Of%20Far%20Different%20Nature%20-%20Funky%20House%20%28CC0%29_0.mp3",
+        "author": "Of Far Different Nature",
+        "title": "Funky House"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/). The download file name itself reads \"Of Far Different Nature - Funky House (CC0)\"."
+      },
+      "sha256": "2dac2b9ef09a6ec7c3a8fbda54f854aa976dc714f335dd329ca14631ef347967",
+      "bytes": 2753263,
+      "id": "of-far-different-nature-funky-house",
+      "file": "music/of-far-different-nature_funky-house.mp3",
+      "mood": "sunny summer house, party",
+      "energy": "upbeat",
+      "energyRank": 3,
+      "durationMs": 68716,
+      "loudnessLufs": -6.9,
+      "bpm": 127.7,
+      "drops": [
+        {
+          "atMs": 53000,
+          "strengthDb": 3.6
+        }
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "source": {
+        "page": "https://opengameart.org/content/interface-sounds",
+        "download": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip (entry: Audio/click_001.ogg)",
+        "author": "Kenney",
+        "title": "click_001 (Interface Sounds)"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/). Uploader account is \"Kenney\". License.txt inside the zip: \"License: (Creative Commons Zero, CC0) http://creativecommons.org/publicdomain/zero/1.0/ This content is free to use in personal, educational and commercial projects. Support us by crediting Kenney or www.kenney.nl (this is not mandatory)\""
+      },
+      "sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9",
+      "bytes": 4876,
+      "id": "kenney-click-001",
+      "file": "sfx/kenney_click_001.ogg",
+      "role": "click",
+      "durationMs": 100
+    },
+    {
+      "source": {
+        "page": "https://opengameart.org/content/interface-sounds",
+        "download": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip (entry: Audio/select_002.ogg)",
+        "author": "Kenney",
+        "title": "select_002 (Interface Sounds)"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/). Uploader account is \"Kenney\". License.txt inside the zip: \"License: (Creative Commons Zero, CC0) http://creativecommons.org/publicdomain/zero/1.0/ This content is free to use in personal, educational and commercial projects. Support us by crediting Kenney or www.kenney.nl (this is not mandatory)\""
+      },
+      "sha256": "4cc6ac5341b9b2c86fef80c347de028e9ab9f2e037586ac7d9fa59a403a1c012",
+      "bytes": 5463,
+      "id": "kenney-select-002",
+      "file": "sfx/kenney_select_002.ogg",
+      "role": "click",
+      "durationMs": 43
+    },
+    {
+      "source": {
+        "page": "https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks",
+        "download": "https://opengameart.org/sites/default/files/UI_SFX_Set.zip (entry: click1.wav)",
+        "author": "Kenney (Kenney Vleugels)",
+        "title": "click1 (UI SFX Set)"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/). Uploader account is \"Kenney\". readme.txt inside the zip: \"UI SFX set by Kenney Vleugels (www.kenney.nl) You may use these sounds in personal and commercial projects. Credit (www.kenney.nl) would be nice but is not mandatory.\""
+      },
+      "sha256": "359c8c98ecd48368f45b84d3a9b9d7e68cf3ac2fefcdbf32367b8482da76c9c7",
+      "bytes": 16596,
+      "id": "kenney-ui-click1",
+      "file": "sfx/kenney-ui_click1.wav",
+      "role": "click",
+      "durationMs": 94
+    },
+    {
+      "source": {
+        "page": "https://opengameart.org/content/interface-sounds",
+        "download": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip (entry: Audio/maximize_002.ogg)",
+        "author": "Kenney",
+        "title": "maximize_002 (Interface Sounds)"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/). Uploader account is \"Kenney\". License.txt inside the zip: \"License: (Creative Commons Zero, CC0) http://creativecommons.org/publicdomain/zero/1.0/ This content is free to use in personal, educational and commercial projects. Support us by crediting Kenney or www.kenney.nl (this is not mandatory)\""
+      },
+      "sha256": "cc51162cb4506158b953b121bf479aad070056533ade5c5cd2f980183127ceb4",
+      "bytes": 9915,
+      "id": "kenney-maximize-002-whoosh-in",
+      "file": "sfx/kenney_maximize_002_whoosh-in.ogg",
+      "role": "whoosh",
+      "durationMs": 258
+    },
+    {
+      "source": {
+        "page": "https://opengameart.org/content/interface-sounds",
+        "download": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip (entry: Audio/minimize_002.ogg)",
+        "author": "Kenney",
+        "title": "minimize_002 (Interface Sounds)"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/). Uploader account is \"Kenney\". License.txt inside the zip: \"License: (Creative Commons Zero, CC0) http://creativecommons.org/publicdomain/zero/1.0/ This content is free to use in personal, educational and commercial projects. Support us by crediting Kenney or www.kenney.nl (this is not mandatory)\""
+      },
+      "sha256": "670e47846dc003fe29d39c8dfebb8635bfcacae3c0916392c0e8bff659493ad6",
+      "bytes": 9441,
+      "id": "kenney-minimize-002-whoosh-out",
+      "file": "sfx/kenney_minimize_002_whoosh-out.ogg",
+      "role": "whoosh",
+      "durationMs": 258
+    },
+    {
+      "source": {
+        "page": "https://opengameart.org/content/erase-escape",
+        "download": "https://opengameart.org/sites/default/files/erase_0.wav",
+        "author": "Fupi",
+        "title": "Erase / Escape"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/). Page text: \"Airy sound that could represent an item or save file being erased, or an enemy escaping.\""
+      },
+      "sha256": "9ba3844a664b12b34e252a75d98004d8ed6201fb252d3565cbca36a9b253cdab",
+      "bytes": 211436,
+      "id": "fupi-erase-whoosh",
+      "file": "sfx/fupi_erase-whoosh.wav",
+      "role": "whoosh",
+      "durationMs": 1198
+    },
+    {
+      "source": {
+        "page": "https://opengameart.org/content/3-pop-sounds",
+        "download": "https://opengameart.org/sites/default/files/3pops.zip (entry: 3pops/pop1.ogg)",
+        "author": "wubitog (Arrall Austin)",
+        "title": "pop1 (3 Pop Sounds)"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/). The file's own Vorbis comment tag reads \"CC0\"."
+      },
+      "sha256": "e8ef22564c704a6f6217e03885cba51ebd7761360e59fc8e247b2f4f97bc4e0e",
+      "bytes": 11616,
+      "id": "wubitog-pop1",
+      "file": "sfx/wubitog_pop1.ogg",
+      "role": "pop",
+      "durationMs": 399
+    },
+    {
+      "source": {
+        "page": "https://opengameart.org/content/pop-effect-sounds",
+        "download": "https://opengameart.org/sites/default/files/p_2.ogg",
+        "author": "trezegames",
+        "title": "p_2 (Pop effect sounds)"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "OpenGameArt \"License(s):\" field shows exactly one license: \"CC0\" (links to http://creativecommons.org/publicdomain/zero/1.0/). Page text: \"Some pop effect sounds I made myself for a small project and decided to share freely.\""
+      },
+      "sha256": "191935b3c7a1ec3b09a6ae98fa830a86049edc177e670383b780fb5694aaff1e",
+      "bytes": 5481,
+      "id": "trezegames-pop-p-2",
+      "file": "sfx/trezegames_pop_p_2.ogg",
+      "role": "pop",
+      "durationMs": 71
+    }
+  ]
+}

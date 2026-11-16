@@ -1,0 +1,9 @@
+{
+  "name": "q3",
+  "datasetVersion": "2026-10-19",
+  "cases": [
+    "c004-vela-search-zh-tw",
+    "c006-vela-bold-site",
+    "c007-vela-search-en"
+  ]
+}

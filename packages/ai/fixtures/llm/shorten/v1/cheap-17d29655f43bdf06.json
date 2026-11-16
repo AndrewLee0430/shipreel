@@ -1,0 +1,22 @@
+{
+  "task": "shorten",
+  "promptVersion": "v1",
+  "role": "cheap",
+  "model": "openai/gpt-6-luna",
+  "fingerprint": {
+    "text": "CSV export now sits one click away on every report.",
+    "target": 28,
+    "unit": "characters",
+    "locale": "en",
+    "line": "scene-line"
+  },
+  "response": {
+    "text": "CSV export, one click per report."
+  },
+  "usage": {
+    "inputTokens": 133,
+    "outputTokens": 305,
+    "costUsd": 0.000166,
+    "latencyMs": 4167
+  }
+}

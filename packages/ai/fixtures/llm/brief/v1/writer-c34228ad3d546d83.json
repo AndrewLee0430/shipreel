@@ -1,0 +1,99 @@
+{
+  "task": "brief",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "understanding": {
+      "summary": "報表右上角新增了匯出選單，支援一鍵將報表直接匯出為 CSV 檔案。匯出時可保留當前套用的篩選條件，並自動將欄位名稱轉為標題，便於在試算表軟體中直接開啟分析。",
+      "audienceGuess": "existing_users",
+      "keyMoments": [
+        {
+          "assetId": "demo-rec",
+          "atMs": 6000,
+          "box": [
+            0.78,
+            0.12,
+            0.21,
+            0.26
+          ],
+          "reason": "點擊報表右上角的匯出選單，展開 CSV 與 PDF 等匯出選項。"
+        },
+        {
+          "assetId": "demo-rec",
+          "atMs": 8000,
+          "box": [
+            0.33,
+            0.34,
+            0.34,
+            0.32
+          ],
+          "reason": "彈出匯出設定視窗，可設定包含當前篩選條件與欄位標題。"
+        },
+        {
+          "assetId": "demo-rec",
+          "atMs": 12000,
+          "box": [
+            0.33,
+            0.34,
+            0.34,
+            0.32
+          ],
+          "reason": "資料處理完成後，出現點擊下載 CSV 檔案的按鈕。"
+        },
+        {
+          "assetId": "demo-rec",
+          "atMs": 14000,
+          "box": [
+            0.75,
+            0.83,
+            0.23,
+            0.15
+          ],
+          "reason": "右下角顯示 CSV 檔案已成功下載完成的提示訊息。"
+        }
+      ]
+    },
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.\n",
+    "hookPlatforms": [
+      "linkedin",
+      "x"
+    ],
+    "locale": "zh-TW",
+    "facts": [
+      "Exports handle up to 100,000 rows per report."
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "audience": "existing_users",
+    "audienceNote": null,
+    "claim": "報表可一鍵匯出為 CSV",
+    "proofMomentIndex": 3,
+    "ctaLabel": "試用 CSV 匯出",
+    "hooks": [
+      {
+        "platform": "x",
+        "options": [
+          "報表右上角新增匯出選單，可一鍵匯出 CSV。",
+          "匯出 CSV 時，會保留你目前套用的篩選條件。",
+          "每份報表最多可匯出 100,000 列資料。"
+        ]
+      },
+      {
+        "platform": "linkedin",
+        "options": [
+          "現在可從報表右上角的匯出選單下載 CSV，並保留目前的篩選條件。",
+          "欄位名稱會成為 CSV 標題，檔案可直接在 Excel 或 Google 試算表中開啟。",
+          "每份報表最多可匯出 100,000 列，方便你把資料帶進常用的分析工具。"
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 1613,
+    "outputTokens": 1021,
+    "costUsd": 0.013436,
+    "latencyMs": 10692
+  }
+}

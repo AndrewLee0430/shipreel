@@ -1,0 +1,1 @@
+Threads (social, platform "threads"): conversational, like talking to a colleague. Start with the opening line given for threads, word for word. Under 400 characters (a link is added after your text).

@@ -1,0 +1,1 @@
+X (social, platform "x"): short and direct; the first sentence is the point. Start with the opening line given for x, word for word. Under 220 characters (a link is added after your text; Chinese characters count double on X). One or two short sentences after the opening line. No hashtags unless they are product names.

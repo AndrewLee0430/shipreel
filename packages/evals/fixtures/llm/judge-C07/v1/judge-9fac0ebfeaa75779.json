@@ -1,0 +1,20 @@
+{
+  "task": "judge-C07",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "markdown": "## 新增以自然語言查詢醫療臨床文獻\n\nVela 新增文獻查詢功能。遇到醫療相關問題時，可以直接用自然語言提問，不需要先整理關鍵字。\n\n送出問題後，Vela 會自動檢索 FDA 與 DailyMed 的資料並產生回覆。回覆中會附上可驗證的資料來源，方便你自行核對內容。\n\n![提問即得附可驗證來源的回覆](clip-dcaec3dd05c7.gif)",
+    "facts": []
+  },
+  "response": {
+    "reason": "標題明確指出新增自然語言查詢醫療臨床文獻，內文平實說明提問方式、檢索資料來源及回覆附可驗證來源的功能，沒有廣告式宣傳。",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 425,
+    "outputTokens": 71,
+    "costUsd": 0.00156,
+    "latencyMs": 3061
+  }
+}

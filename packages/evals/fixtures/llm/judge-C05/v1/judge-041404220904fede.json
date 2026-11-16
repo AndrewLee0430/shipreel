@@ -1,0 +1,28 @@
+{
+  "task": "judge-C05",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "texts": [
+      "用自然語言查醫療資料並附來源",
+      "試用自然語言查詢",
+      "用自然語言查醫療文獻",
+      "以自然語言輸入醫療問題",
+      "自動產出臨床摘要與副作用說明",
+      "右側面板列出可驗證的資料來源",
+      "用自然語言查醫療資料並附來源",
+      "試用自然語言查詢"
+    ]
+  },
+  "response": {
+    "reason": "全文使用繁體字與臺灣常見用語，如「資料」、「產出」及「查詢」，無中國大陸用語或明顯翻譯腔。",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 457,
+    "outputTokens": 59,
+    "costUsd": 0.001504,
+    "latencyMs": 3126
+  }
+}

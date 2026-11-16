@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tally Analytics — simple website stats</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #ffffff; color: #111827; }
+      header { display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; }
+      header a { color: #111827; text-decoration: none; }
+      /* Like usefathom.com: one large brand-coloured hero ... */
+      .hero { padding: 64px 48px 96px; background: #6a51ec; color: #ffffff; text-align: center; }
+      .hero h1 { margin: 0 0 40px; font-size: 44px; }
+      /* ... framing a product mockup whose title bar draws macOS window controls in CSS. */
+      .window { width: 720px; margin: 0 auto; border-radius: 10px; background: #ffffff; overflow: hidden; }
+      .bar { display: flex; gap: 6px; padding: 10px 12px; background: #f3f4f6; }
+      .dot { width: 10px; height: 10px; border-radius: 50%; }
+      .close { background: #ff5f57; }
+      .minimize { background: #febc2e; }
+      .zoom { background: #28c840; }
+      .screen { height: 300px; background: #f9fafb; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/">Tally</a>
+      <nav><a href="/">Pricing</a></nav>
+    </header>
+    <section class="hero">
+      <h1>Website analytics without the cookie banner</h1>
+      <div class="window">
+        <div class="bar">
+          <span class="dot close"></span>
+          <span class="dot minimize"></span>
+          <span class="dot zoom"></span>
+        </div>
+        <div class="screen"></div>
+      </div>
+    </section>
+  </body>
+</html>

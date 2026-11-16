@@ -1,0 +1,22 @@
+{
+  "task": "shorten",
+  "promptVersion": "v1",
+  "role": "cheap",
+  "model": "openai/gpt-6-luna",
+  "fingerprint": {
+    "text": "Every saved report now has an Export menu in the top-right corner.",
+    "target": 43,
+    "unit": "characters",
+    "locale": "en",
+    "line": "scene-line"
+  },
+  "response": {
+    "text": "Every saved report now has an Export menu."
+  },
+  "usage": {
+    "inputTokens": 136,
+    "outputTokens": 674,
+    "costUsd": 0.000351,
+    "latencyMs": 9609
+  }
+}

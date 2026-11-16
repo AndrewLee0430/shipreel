@@ -1,0 +1,20 @@
+{
+  "task": "judge-C06",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "linkedin",
+    "text": "When you need a medical answer, you can now ask Vela in plain language.\n\nVela searches FDA and DailyMed data for you and replies with an answer, along with the sources behind it so you can verify what you read.\n\nWhat changed:\n• Ask medical questions in natural language instead of building a query\n• Vela retrieves information from FDA and DailyMed data automatically\n• Each answer comes with verifiable data sources\n\nTry the new search."
+  },
+  "response": {
+    "reason": "The opening lines clearly explain the value of plain-language medical questions and verifiable answers before providing details, using a professional tone without hype.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 457,
+    "outputTokens": 44,
+    "costUsd": 0.001354,
+    "latencyMs": 2373
+  }
+}

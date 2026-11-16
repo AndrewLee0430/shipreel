@@ -1,0 +1,30 @@
+{
+  "task": "intent",
+  "promptVersion": "v4",
+  "role": "cheap",
+  "model": "handwritten/intent-router-fixture",
+  "fingerprint": {
+    "text": "What can you make?",
+    "hasPreviousKit": false
+  },
+  "response": {
+    "kind": "ask",
+    "locale": null,
+    "facts": [],
+    "edits": {
+      "music": null,
+      "transitions": null,
+      "addRatios": [],
+      "carousel": null,
+      "copyPlatforms": [],
+      "claim": null
+    },
+    "confidence": 0.9
+  },
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0,
+    "latencyMs": 0
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "task": "judge-C01",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.",
+    "facts": [],
+    "claim": "Export any saved report to CSV with your filters intact."
+  },
+  "response": {
+    "reason": "The claim names CSV export for saved reports while preserving current filters, both specific features of this update.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 429,
+    "outputTokens": 37,
+    "costUsd": 0.001228,
+    "latencyMs": 2887
+  }
+}

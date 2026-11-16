@@ -1,0 +1,100 @@
+{
+  "task": "angles",
+  "promptVersion": "notes-v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "basis": "notes",
+    "notes": "幫我想這次更新的發布切角。\n\n# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "frames": [
+      {
+        "assetId": "rec-1",
+        "atMs": 0
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 2000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 4000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 6000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 8000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 10000
+      },
+      {
+        "assetId": "rec-1",
+        "atMs": 12000
+      }
+    ],
+    "logo": false,
+    "locale": "zh-TW"
+  },
+  "response": {
+    "audience": {
+      "kind": "new_users",
+      "note": "有醫療問題、想用日常語言直接提問並查證答案的人。",
+      "evidence": [
+        "有任何醫療上的問題，可以用自然語言查詢問",
+        "Recording 0.0 s: the question \"What are the common side effects of Metformin?\" is typed into the box and the answer is generating"
+      ]
+    },
+    "competitorPhrases": [],
+    "angles": [
+      {
+        "claim": "提問後得到附來源的回覆",
+        "hook": "醫療問題直接問，答案附上可驗證的資料來源。",
+        "tone": "可靠、清楚、直接",
+        "suggestedRatios": [
+          "4:5",
+          "16:9"
+        ],
+        "evidence": [
+          "並做出回覆，除了回覆還有可驗證的資料來源。",
+          "Recording 10.0 s: the answer summary sits on the left and a references panel with linked sources sits on the right"
+        ]
+      },
+      {
+        "claim": "用一句話取代逐篇翻文獻",
+        "hook": "不用再自己到處翻資料，一句話問完，Vela 自動檢索並整理回覆。",
+        "tone": "俐落、省時、專業",
+        "suggestedRatios": [
+          "9:16",
+          "16:9"
+        ],
+        "evidence": [
+          "Vela 會自動檢索FDA, dailyMed 的資料",
+          "Recording 4.0 s: the answer is organised into clinical notes with headed sections and bracketed citation numbers"
+        ]
+      },
+      {
+        "claim": "用日常說法問醫療文獻",
+        "hook": "不用學搜尋語法，把問題照實打出來就好。",
+        "tone": "親切、好上手、安心",
+        "suggestedRatios": [
+          "9:16",
+          "4:5"
+        ],
+        "evidence": [
+          "用自然語言查詢最新的醫療臨床文獻",
+          "Recording 0.0 s: an input bar labelled \"Ask in any language\" sits above the question box"
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 5113,
+    "outputTokens": 2170,
+    "costUsd": 0.031926,
+    "latencyMs": 32655
+  }
+}

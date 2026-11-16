@@ -1,0 +1,39 @@
+{
+  "name": "@shipreel/audio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@shipreel/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run --passWithNoTests",
+    "analyze-library": "pnpm build && node dist/scripts/analyze-library.js",
+    "test:unit": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@shipreel/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@shipreel/media": "workspace:*",
+    "@shipreel/schema": "workspace:*",
+    "zod": "catalog:"
+  },
+  "files": [
+    "dist",
+    "library",
+    "library.json"
+  ]
+}

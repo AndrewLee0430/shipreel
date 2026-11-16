@@ -1,0 +1,22 @@
+{
+  "task": "shorten",
+  "promptVersion": "v1",
+  "role": "cheap",
+  "model": "openai/gpt-6-luna",
+  "fingerprint": {
+    "text": "Dark theme for dashboards, with readable charts.",
+    "target": 28,
+    "unit": "characters",
+    "locale": "en",
+    "line": "scene-line"
+  },
+  "response": {
+    "text": "Dark theme, readable charts."
+  },
+  "usage": {
+    "inputTokens": 131,
+    "outputTokens": 96,
+    "costUsd": 0.000061,
+    "latencyMs": 4170
+  }
+}

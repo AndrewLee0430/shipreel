@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Drift — dashboards that move with you</title>
+    <!-- B7: a logo that never resolves. The header logo image starts loading after the page's load event from a URL
+         that never answers (the fixture server's /__hang/ route), and so does the only icon the site declares. The
+         capture completes without a logo and says why. -->
+    <link rel="icon" type="image/svg+xml" href="/__hang/icon.svg" />
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #ffffff; color: #1e293b; }
+      header { display: flex; align-items: center; justify-content: space-between; padding: 18px 48px;
+        background: #f1f5f9; }
+      header a { color: #1e293b; text-decoration: none; }
+      main { padding: 48px; }
+      .cta { display: inline-block; padding: 12px 20px; border-radius: 8px; background: #db2777; color: #ffffff; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/" aria-label="Drift home"><img width="160" height="40" alt="Drift logo" /></a>
+      <nav><a href="/">Pricing</a></nav>
+    </header>
+    <main>
+      <h1>Dashboards that move with you</h1>
+      <a class="cta" href="/">Start free</a>
+    </main>
+    <script>
+      window.addEventListener('load', () => {
+        document.querySelector('header img').src = '/__hang/logo.png';
+      });
+    </script>
+  </body>
+</html>

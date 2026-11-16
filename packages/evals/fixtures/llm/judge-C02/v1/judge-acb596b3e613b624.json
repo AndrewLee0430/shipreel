@@ -1,0 +1,20 @@
+{
+  "task": "judge-C02",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "hook": "Any saved report now exports to CSV in one click."
+  },
+  "response": {
+    "reason": "The first sentence tells users they can export any saved report to CSV in one click.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 286,
+    "outputTokens": 34,
+    "costUsd": 0.000912,
+    "latencyMs": 2327
+  }
+}

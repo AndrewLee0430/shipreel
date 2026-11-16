@@ -1,0 +1,14 @@
+ShipReel
+Copyright 2026 Andrew Lee
+
+This product includes software derived from video-shotcraft
+(https://github.com/Vincentwei1021/video-shotcraft), Copyright 2026 Wei Yihao,
+licensed under the Apache License, Version 2.0.
+
+The music and sound effects in packages/audio/library are CC0 1.0 (public domain
+dedication); see packages/audio/ATTRIBUTION.md.
+
+Remotion, used to render video, is source-available under its own licence, not an
+open-source licence; see THIRD_PARTY_NOTICES.md and https://www.remotion.dev/license.
+
+See THIRD_PARTY_NOTICES.md for details and full licence texts.

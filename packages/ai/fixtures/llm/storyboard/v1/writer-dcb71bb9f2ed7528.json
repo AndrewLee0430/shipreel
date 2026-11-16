@@ -1,0 +1,145 @@
+{
+  "task": "storyboard",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "role",
+      "audienceNote": "Healthcare professionals",
+      "claim": "Ask medical questions in plain language and get sourced answers.",
+      "proofMoment": {
+        "assetId": "rec-1",
+        "atMs": 2000,
+        "box": [
+          0.04,
+          0.28,
+          0.54,
+          0.4
+        ],
+        "reason": "The system generates an evidence-based summary with in-line source citations."
+      },
+      "cta": {
+        "label": "Try the new search"
+      },
+      "hooks": {
+        "x": {
+          "options": [
+            "Vela now answers medical questions asked in natural language.",
+            "Ask Vela a medical question. It searches FDA and DailyMed data.",
+            "Every Vela answer now comes with sources you can verify."
+          ]
+        },
+        "linkedin": {
+          "options": [
+            "When you need a medical answer, you can now ask Vela in plain language.",
+            "Vela searches FDA and DailyMed data and shows the sources behind each answer.",
+            "Clinical questions now come with an answer and sources you can check."
+          ]
+        }
+      },
+      "userProvidedFacts": [],
+      "flags": []
+    },
+    "understanding": {
+      "summary": "Users can now ask medical questions in natural language, and Vela automatically searches FDA and DailyMed databases to provide evidence-based answers with verifiable source references.",
+      "audienceGuess": "role",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 0,
+          "box": [
+            0.05,
+            0.74,
+            0.53,
+            0.16
+          ],
+          "reason": "A user enters a natural language query about drug side effects into the search prompt."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 2000,
+          "box": [
+            0.04,
+            0.28,
+            0.54,
+            0.4
+          ],
+          "reason": "The system generates an evidence-based summary with in-line source citations."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 10000,
+          "box": [
+            0.62,
+            0.27,
+            0.34,
+            0.62
+          ],
+          "reason": "Verifiable reference cards from DailyMed and PubMed appear alongside the clinical notes."
+        }
+      ]
+    },
+    "updateText": "# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。\n\nMake this kit in English.",
+    "templateId": "feature-drop",
+    "locales": [
+      "en"
+    ],
+    "mode": "close"
+  },
+  "response": {
+    "hook": [
+      {
+        "locale": "en",
+        "text": "Ask Vela medical questions directly"
+      }
+    ],
+    "showcases": [
+      {
+        "momentIndex": 0,
+        "captions": [
+          {
+            "locale": "en",
+            "text": "Type a drug side effect question in plain language"
+          }
+        ]
+      },
+      {
+        "momentIndex": 1,
+        "captions": [
+          {
+            "locale": "en",
+            "text": "Get a summary with in-line source citations"
+          }
+        ]
+      },
+      {
+        "momentIndex": 2,
+        "captions": [
+          {
+            "locale": "en",
+            "text": "Verifiable reference cards appear next to clinical notes"
+          }
+        ]
+      }
+    ],
+    "claim": [
+      {
+        "locale": "en",
+        "text": "Ask medical questions in plain language and get sourced answers."
+      }
+    ],
+    "cta": [
+      {
+        "locale": "en",
+        "text": "Try the new search"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 1832,
+    "outputTokens": 539,
+    "costUsd": 0.009054,
+    "latencyMs": 4889
+  }
+}

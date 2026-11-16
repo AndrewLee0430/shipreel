@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShipReel — Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9;font-family:Manrope,system-ui,sans-serif;color:#15181E}
+a{color:#3F3AD6}
+textarea::placeholder,input::placeholder{color:#8A93A1}
+.page{min-height:100%;display:flex;flex-direction:column;background:#F6F7F9;font-family:Manrope,system-ui,sans-serif;color:#15181E}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 32px;background:#fff;border-bottom:1px solid #E6E8EC}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.2px}
+.nav{display:flex;gap:18px;font-size:14px;color:#5B6472;align-items:center}
+.avatar{width:30px;height:30px;border-radius:50%;background:#EEF0FF;color:#2C28A6;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 32px;background:#fff;border-bottom:1px solid #E6E8EC;font-size:13px}
+.field{display:flex;align-items:center;gap:8px}
+.field b{font-weight:700;color:#5B6472;white-space:nowrap}
+.inp{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1.5px solid #D5D9E0;border-radius:10px;background:#fff;font-size:14px;color:#15181E;min-width:170px;box-sizing:border-box}
+.inp.ok{border-color:#B8BEF7}
+.ph{color:#8A93A1}
+.sw{width:16px;height:16px;border-radius:5px;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+.logo{width:28px;height:28px;border-radius:7px;background:#5850EC;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.muted{color:#5B6472}
+.small{font-size:12px}
+.card{background:#fff;border:1px solid #E6E8EC;border-radius:16px;box-shadow:0 1px 2px rgba(21,24,30,.04)}
+.chip{font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1.5px solid #D5D9E0;background:#fff;color:#15181E;min-height:36px;display:inline-flex;align-items:center;gap:6px;box-sizing:border-box}
+.chip.on{border-color:#3F3AD6;background:#EEF0FF;color:#2C28A6;font-weight:700}
+.chip.lock{border-style:dashed;color:#8A93A1;background:#F6F7F9}
+.btn{font:inherit;font-weight:700;font-size:15px;border-radius:12px;padding:12px 20px;min-height:46px;display:inline-flex;align-items:center;gap:10px;border:1.5px solid #3F3AD6;background:#fff;color:#3F3AD6;box-sizing:border-box}
+.btn.pri{background:#3F3AD6;color:#fff;border-color:#3F3AD6}
+.btn.sm{font-size:13px;padding:7px 12px;min-height:34px;border-radius:9px}
+.btn.quiet{border-color:#D5D9E0;color:#15181E;font-weight:600}
+.lab{font-size:13px;font-weight:700;color:#5B6472}
+.note{position:relative;background:#FFF8DB;border:1px solid #F1DE8A;color:#5A4A00;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.45}
+.tag{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#EEF0FF;color:#2C28A6}
+.tag.g{background:#E7F6EC;color:#1C6B3A}
+.tag.gr{background:#F1F2F4;color:#5B6472}
+.shot{border-radius:10px;overflow:hidden;background:#fff;border:1px solid #E6E8EC;position:relative}
+.ui{background:#FAFAFC;padding:10px}
+.uirow{display:flex;gap:6px;margin-bottom:6px}
+.k{flex:1;height:22px;border-radius:5px;background:#fff;border:1px solid #ECEDF1}
+.chart{height:70px;border-radius:6px;background:linear-gradient(180deg,rgba(88,80,236,.18),rgba(88,80,236,.02));position:relative;border:1px solid #ECEDF1}
+.chart:after{content:"";position:absolute;left:6%;right:6%;top:30%;height:2px;background:#5850EC;transform:skewY(-6deg);border-radius:2px}
+.tbl{height:9px;border-radius:3px;background:#ECEDF1;margin:5px 0}
+.toggle{width:40px;height:24px;border-radius:999px;background:#D5D9E0;position:relative;flex:none}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle.on{background:#3F3AD6}
+.toggle.on:after{left:19px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #F0F1F4}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.dot.done{background:#E7F6EC;color:#1C6B3A}
+.dot.run{background:#3F3AD6;color:#fff}
+.dot.todo{background:#F1F2F4;color:#8A93A1}
+.skel{background:linear-gradient(90deg,#F1F2F4,#E9EBEF,#F1F2F4);border-radius:8px}
+.tab{font:inherit;font-size:14px;font-weight:700;padding:10px 14px;border:0;border-bottom:2.5px solid transparent;background:transparent;color:#5B6472;display:inline-flex;gap:8px;align-items:center}
+.tab.on{color:#15181E;border-bottom-color:#3F3AD6}
+.seg{display:flex;border:1.5px solid #D5D9E0;border-radius:10px;overflow:hidden}
+.seg span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:8px 6px;border-right:1px solid #D5D9E0}
+.seg span:last-child{border-right:0}
+.seg span.on{background:#EEF0FF;color:#2C28A6;font-weight:800}
+.inp .tag{align-self:center}
+.inp span{white-space:nowrap;flex:none}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="hdr">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="2" width="22" height="22" rx="6" fill="#3F3AD6"></rect><path d="M7 16.5 12 8l3.5 6 2.5-3 3 5.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>ShipReel</div>
+  <nav class="nav"><span>Kits</span><span>Help</span><span class="avatar">A</span></nav>
+</header>
+<div class="bar">
+  <div class="field"><b>Your website</b><span class="inp ok">acme-demo.test <span class="tag g">✓ Captured</span></span></div>
+  <div class="field"><b>Logo</b><span class="logo">P</span><span class="muted small">Captured</span><button class="btn sm quiet" type="button">Upload to override</button></div>
+  <div class="field"><b>Colors</b><span class="sw" style="background:#5850EC"></span><span class="sw" style="background:#15181E"></span><span class="sw" style="background:#F6F7F9"></span></div>
+  <div class="field"><b>Style like</b><span class="inp"><span class="ph">linear.app (optional)</span></span></div>
+</div>
+<main style="width:100%;max-width:1220px;margin:0 auto;box-sizing:border-box;padding:24px 24px 56px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:24px;font-weight:800;letter-spacing:-.3px">Stack filters and drill down in one click</div>
+      <div class="muted small" style="margin-top:4px">Made 3 min ago · version 2 · English</div>
+    </div>
+    <div style="display:flex;gap:10px"><button class="btn sm quiet" type="button">Download all (.zip)</button><button class="btn sm pri" type="button">Download MP4</button></div>
+  </div>
+
+  <div style="display:flex;gap:4px;border-bottom:1px solid #E6E8EC">
+    <span class="tab on">🎬 16:9 video</span><span class="tab">📱 9:16 video</span><span class="tab">📑 Carousel PDF</span><span class="tab">📝 Posts &amp; changelog</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start">
+    <!-- preview -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <section class="card" style="padding:12px">
+        <div style="aspect-ratio:16/9;border-radius:10px;background:linear-gradient(135deg,#EEF0FF,#F8F8FF);position:relative;overflow:hidden">
+          <div class="shot" style="position:absolute;left:9%;top:9%;width:82%;box-shadow:0 18px 40px rgba(21,24,30,.16)"><div class="ui"><div class="uirow"><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div></div><div class="chart"></div><div class="uirow" style="margin-top:6px"><div style="flex:1"><div class="tbl" style="width:90%"></div><div class="tbl" style="width:70%"></div><div class="tbl" style="width:50%"></div></div><div style="flex:1"><div class="tbl" style="width:85%"></div><div class="tbl" style="width:60%"></div><div class="tbl" style="width:40%"></div></div></div></div></div>
+          <div style="position:absolute;left:0;right:0;bottom:0;padding:14px 24px;background:rgba(21,24,30,.88);color:#fff;font-weight:800;font-size:22px">Click a country. Every report follows.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 4px 2px;font-size:13px" class="muted">
+          <span style="width:30px;height:30px;border-radius:50%;background:#3F3AD6;color:#fff;display:flex;align-items:center;justify-content:center">▶</span>
+          <div style="flex:1;height:5px;border-radius:999px;background:#E6E8EC;position:relative"><div style="width:36%;height:100%;background:#3F3AD6;border-radius:999px"></div></div>
+          <span>0:08 / 0:22</span><span>♪ Funky House</span>
+        </div>
+      </section>
+      <section class="card" style="padding:14px;display:flex;gap:24px;flex-wrap:wrap;font-size:14px">
+        <div><span class="lab">For</span><div>Existing users who track goals</div></div>
+        <div><span class="lab">Proof moment</span><div>0:25 · filtering by country</div></div>
+        <div><span class="lab">Call to action</span><div>Try it on your dashboard</div></div>
+      </section>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="lab">Versions</span><span class="chip">v1 · Default</span><span class="chip on">v2 · Varied transitions</span><span class="muted small">Earlier versions stay downloadable.</span></div>
+    </div>
+
+    <!-- quick polish -->
+    <aside class="card" style="padding:16px;display:flex;flex-direction:column;gap:16px">
+      <div style="font-size:16px;font-weight:800">Quick polish</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span class="lab">Music</span>
+        <div class="seg"><span>Calmer</span><span class="on">Upbeat</span><span>None</span></div>
+        <span class="muted small">Now: Funky House · fades out over the last scene</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span class="lab">Transitions</span>
+        <div class="seg"><span>Fewer</span><span>Default</span><span class="on">Varied</span></div>
+        <span class="muted small">Varied adds new transition styles and bolder camera moves.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span class="lab">Add formats</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">+ 4:5 video</span><span class="chip on">✓ 9:16 video</span><span class="chip on">✓ Carousel PDF</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span class="lab">Privacy masks</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="muted small">3 boxes found automatically (emails, names). Add or remove boxes on any frame.</span><button class="btn sm quiet" type="button" style="flex:none">Review masks</button></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span class="lab">Claim</span>
+        <div style="border:1.5px solid #D5D9E0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700">Click any report to filter your whole dashboard</div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="muted small">Claim checks run again on every edit.</span><button class="btn sm pri" type="button">Apply</button></div>
+      </div>
+      <div class="note">Each change re-renders in about a minute and costs no extra AI call (music, transitions, formats, masks). Claim edits re-run the guardrails, then re-render.</div>
+    </aside>
+  </div>
+</main>
+</div>
+</body>
+</html>

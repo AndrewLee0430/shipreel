@@ -1,0 +1,26 @@
+diff --git a/dist/esm/index.mjs b/dist/esm/index.mjs
+index a31a4794a60b2e73c0024704ef60356060e21972..535a42f04ab54db1715ae211b17cb4b8954e0e41 100644
+--- a/dist/esm/index.mjs
++++ b/dist/esm/index.mjs
+@@ -7361,6 +7361,8 @@ var internalOpenBrowser = async ({
+       "--proxy-bypass-list=*",
+       "--force-gpu-mem-available-mb=4096",
+       process.env.__RESERVED_IS_INSIDE_REMOTION_LAMBDA === "true" ? "--disable-gpu-rasterization" : null,
++      // ShipReel (BACKLOG B2): full-tile raster, so a frame's pixels never depend on earlier paints.
++      "--disable-partial-raster",
+       "--disable-hang-monitor",
+       "--disable-extensions",
+       "--allow-chrome-scheme-url",
+diff --git a/dist/open-browser.js b/dist/open-browser.js
+index a279c06ffb9093da1f47e7e6ee0d9ff0d8d17e8a..860d81ebb0b37cd1b3cd0601fc9eba83ca69905c 100644
+--- a/dist/open-browser.js
++++ b/dist/open-browser.js
+@@ -122,6 +122,8 @@ const internalOpenBrowser = async ({ browser, browserExecutable, chromiumOptions
+             process.env.__RESERVED_IS_INSIDE_REMOTION_LAMBDA === 'true'
+                 ? '--disable-gpu-rasterization'
+                 : null,
++            // ShipReel (BACKLOG B2): full-tile raster, so a frame's pixels never depend on earlier paints.
++            '--disable-partial-raster',
+             '--disable-hang-monitor',
+             '--disable-extensions',
+             '--allow-chrome-scheme-url',

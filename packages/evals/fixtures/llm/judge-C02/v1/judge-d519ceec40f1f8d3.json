@@ -1,0 +1,20 @@
+{
+  "task": "judge-C02",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "hook": "Vela 現在可以用自然語言查詢醫療問題，回覆附上可驗證的資料來源。"
+  },
+  "response": {
+    "reason": "首句說明使用者現在能以自然語言查詢醫療問題，並取得附有可驗證資料來源的回覆。",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 302,
+    "outputTokens": 74,
+    "costUsd": 0.001344,
+    "latencyMs": 3701
+  }
+}

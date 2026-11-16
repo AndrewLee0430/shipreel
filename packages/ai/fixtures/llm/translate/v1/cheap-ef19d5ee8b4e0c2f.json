@@ -1,0 +1,69 @@
+{
+  "task": "translate",
+  "promptVersion": "v1",
+  "role": "cheap",
+  "model": "openai/gpt-6-luna",
+  "fingerprint": {
+    "primary": "en",
+    "requests": [
+      {
+        "key": "claim",
+        "text": "Every report now exports straight to CSV",
+        "claim": true,
+        "targets": [
+          {
+            "locale": "zh-TW",
+            "limit": 27
+          }
+        ]
+      },
+      {
+        "key": "scenes.hook.captions",
+        "text": "Your reports, one click to CSV",
+        "claim": false,
+        "targets": [
+          {
+            "locale": "zh-TW",
+            "limit": 18
+          }
+        ]
+      },
+      {
+        "key": "scenes.showcase-1.captions",
+        "text": "Open the Export menu from the toolbar of any report",
+        "claim": false,
+        "targets": [
+          {
+            "locale": "zh-TW",
+            "limit": 36
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "items": [
+      {
+        "key": "claim",
+        "locale": "zh-TW",
+        "text": "現在每份報告都能直接匯出為 CSV"
+      },
+      {
+        "key": "scenes.hook.captions",
+        "locale": "zh-TW",
+        "text": "您的報告，一鍵匯出為 CSV"
+      },
+      {
+        "key": "scenes.showcase-1.captions",
+        "locale": "zh-TW",
+        "text": "從任何報告的工具列開啟「匯出」選單"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 398,
+    "outputTokens": 246,
+    "costUsd": 0.000163,
+    "latencyMs": 3932
+  }
+}

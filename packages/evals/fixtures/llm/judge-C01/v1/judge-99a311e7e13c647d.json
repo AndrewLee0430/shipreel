@@ -1,0 +1,21 @@
+{
+  "task": "judge-C01",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "updateText": "## Send scheduled reports to Slack\n\nAcme Analytics now connects to Slack. Open Settings, then Integrations, click Connect on the Slack card, pick a channel and allow access. From then on every scheduled report is posted to that channel with a chart preview and a link back to the full report.\n\n- New Slack card under Settings, Integrations\n- Pick any channel your workspace can see\n- Each post includes a chart preview and a link to the report\n- Microsoft Teams support is coming next",
+    "facts": [],
+    "claim": "Scheduled reports now arrive in your Slack channel."
+  },
+  "response": {
+    "reason": "The claim names the update’s specific workflow of delivering scheduled reports to a Slack channel.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 421,
+    "outputTokens": 34,
+    "costUsd": 0.001182,
+    "latencyMs": 2642
+  }
+}

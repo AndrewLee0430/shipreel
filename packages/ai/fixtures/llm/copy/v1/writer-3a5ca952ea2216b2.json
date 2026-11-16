@@ -1,0 +1,74 @@
+{
+  "task": "copy",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "existing_users",
+      "claim": "Dashboards now offer a dark theme with readable charts.",
+      "proofMoment": {
+        "assetId": "shot-3",
+        "atMs": 0,
+        "box": [
+          0.17,
+          0.23,
+          0.54,
+          0.74
+        ],
+        "reason": "The dashboard displays in dark mode with charts tuned for high contrast against the dark background."
+      },
+      "cta": {
+        "label": "Try dark mode"
+      },
+      "hooks": {
+        "x": {
+          "options": [
+            "Dashboards now have a dark theme. Open the Appearance menu and choose Dark.",
+            "Dark mode is available for dashboards. Choose Light, Dark or Match system.",
+            "Dashboards support a dark theme. Charts and tables keep readable contrast."
+          ]
+        },
+        "linkedin": {
+          "options": [
+            "If you spend your day in dashboards, you can now switch them to a dark theme.",
+            "Dashboards now follow your preference: Light, Dark, or Match system from the top bar.",
+            "Charts, sparklines and tables stay readable in the new dashboard dark theme."
+          ]
+        }
+      },
+      "userProvidedFacts": [],
+      "flags": []
+    },
+    "updateText": "## Dark mode for dashboards\n\nDashboards now come in a dark theme. Open the Appearance menu in the top bar and choose Dark, or pick Match system to follow your operating system setting. Charts, sparklines and tables keep readable contrast on the dark background.\n\n- Appearance menu in the top bar of every dashboard\n- Light, Dark and Match system options\n- Charts and tables are tuned for the dark background",
+    "platforms": [
+      "x",
+      "linkedin"
+    ],
+    "changelog": false,
+    "newsletter": false,
+    "locale": "en",
+    "primary": true,
+    "mode": "close"
+  },
+  "response": {
+    "social": [
+      {
+        "platform": "x",
+        "text": "Dashboards now have a dark theme. Open the Appearance menu and choose Dark. Match system follows your operating system setting, and charts keep readable contrast."
+      },
+      {
+        "platform": "linkedin",
+        "text": "If you spend your day in dashboards, you can now switch them to a dark theme.\nCharts, sparklines and tables keep readable contrast on the dark background, so data stays easy to read.\n\n• Appearance menu in the top bar of every dashboard\n• Light, Dark and Match system options\n• Charts and tables tuned for the dark background\n\nTry dark mode from the Appearance menu."
+      }
+    ],
+    "changelog": null,
+    "newsletter": null
+  },
+  "usage": {
+    "inputTokens": 1399,
+    "outputTokens": 234,
+    "costUsd": 0.005138,
+    "latencyMs": 3894
+  }
+}

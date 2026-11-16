@@ -1,0 +1,36 @@
+{
+  "id": "c005-vela-angles-notes",
+  "datasetVersion": "2026-10-19",
+  "consent": "self",
+  "tags": [
+    "zh-TW",
+    "angles-notes",
+    "no-url"
+  ],
+  "note": "Find angles without a website (basis notes): the Vela notes and recording frames only.",
+  "input": {
+    "updateText": "幫我想這次更新的發布切角。\n\n# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。",
+    "recording": "../c004-vela-search-zh-tw/recording.mp4",
+    "selection": {
+      "videoRatios": [
+        "16:9"
+      ],
+      "carousel": true,
+      "imageCardRatios": [],
+      "gif": false,
+      "copyPlatforms": [],
+      "changelog": false,
+      "newsletter": false,
+      "locales": [
+        "zh-TW"
+      ]
+    }
+  },
+  "labels": {
+    "keyMoments": [],
+    "piiBoxes": [],
+    "facts": [],
+    "claimsAcceptable": [],
+    "claimsUnacceptable": []
+  }
+}

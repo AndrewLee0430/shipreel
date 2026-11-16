@@ -1,0 +1,86 @@
+{
+  "task": "brief",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "understanding": {
+      "summary": "Users can now ask medical questions in natural language, and Vela automatically searches FDA and DailyMed databases to provide evidence-based answers with verifiable source references.",
+      "audienceGuess": "role",
+      "keyMoments": [
+        {
+          "assetId": "rec-1",
+          "atMs": 0,
+          "box": [
+            0.05,
+            0.74,
+            0.53,
+            0.16
+          ],
+          "reason": "A user enters a natural language query about drug side effects into the search prompt."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 2000,
+          "box": [
+            0.04,
+            0.28,
+            0.54,
+            0.4
+          ],
+          "reason": "The system generates an evidence-based summary with in-line source citations."
+        },
+        {
+          "assetId": "rec-1",
+          "atMs": 10000,
+          "box": [
+            0.62,
+            0.27,
+            0.34,
+            0.62
+          ],
+          "reason": "Verifiable reference cards from DailyMed and PubMed appear alongside the clinical notes."
+        }
+      ]
+    },
+    "updateText": "# 新功能：用自然語言查詢最新的醫療臨床文獻\r\n\r\n有任何醫療上的問題，可以用自然語言查詢問，Vela 會自動檢索FDA, dailyMed 的資料，\r\n並做出回覆，除了回覆還有可驗證的資料來源。\n\nMake this kit in English.",
+    "hookPlatforms": [
+      "linkedin",
+      "x"
+    ],
+    "locale": "en",
+    "facts": [],
+    "mode": "close"
+  },
+  "response": {
+    "audience": "role",
+    "audienceNote": "Healthcare professionals",
+    "claim": "Ask medical questions in plain language and get sourced answers.",
+    "proofMomentIndex": 1,
+    "ctaLabel": "Try the new search",
+    "hooks": [
+      {
+        "platform": "x",
+        "options": [
+          "Vela now answers medical questions asked in natural language.",
+          "Ask Vela a medical question. It searches FDA and DailyMed data.",
+          "Every Vela answer now comes with sources you can verify."
+        ]
+      },
+      {
+        "platform": "linkedin",
+        "options": [
+          "When you need a medical answer, you can now ask Vela in plain language.",
+          "Vela searches FDA and DailyMed data and shows the sources behind each answer.",
+          "Clinical questions now come with an answer and sources you can check."
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 1410,
+    "outputTokens": 926,
+    "costUsd": 0.01208,
+    "latencyMs": 9840
+  }
+}

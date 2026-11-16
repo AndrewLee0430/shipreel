@@ -1,0 +1,105 @@
+{
+  "task": "analyze",
+  "promptVersion": "v1",
+  "role": "vision",
+  "model": "google/gemini-3.8-flash",
+  "fingerprint": {
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.\n",
+    "pageText": null,
+    "frames": [
+      {
+        "assetId": "demo-rec",
+        "atMs": 0
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 1000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 2000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 4000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 6000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 8000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 10000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 12000
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 13033
+      },
+      {
+        "assetId": "demo-rec",
+        "atMs": 14000
+      }
+    ],
+    "locale": "zh-TW"
+  },
+  "response": {
+    "summary": "報表右上角新增了匯出選單，支援一鍵將報表直接匯出為 CSV 檔案。匯出時可保留當前套用的篩選條件，並自動將欄位名稱轉為標題，便於在試算表軟體中直接開啟分析。",
+    "audienceGuess": "existing_users",
+    "keyMoments": [
+      {
+        "frameIndex": 4,
+        "box": {
+          "x": 0.78,
+          "y": 0.12,
+          "w": 0.21,
+          "h": 0.26
+        },
+        "reason": "點擊報表右上角的匯出選單，展開 CSV 與 PDF 等匯出選項。"
+      },
+      {
+        "frameIndex": 5,
+        "box": {
+          "x": 0.33,
+          "y": 0.34,
+          "w": 0.34,
+          "h": 0.32
+        },
+        "reason": "彈出匯出設定視窗，可設定包含當前篩選條件與欄位標題。"
+      },
+      {
+        "frameIndex": 7,
+        "box": {
+          "x": 0.33,
+          "y": 0.34,
+          "w": 0.34,
+          "h": 0.32
+        },
+        "reason": "資料處理完成後，出現點擊下載 CSV 檔案的按鈕。"
+      },
+      {
+        "frameIndex": 9,
+        "box": {
+          "x": 0.75,
+          "y": 0.83,
+          "w": 0.23,
+          "h": 0.15
+        },
+        "reason": "右下角顯示 CSV 檔案已成功下載完成的提示訊息。"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 11889,
+    "outputTokens": 1428,
+    "costUsd": 0.014272,
+    "latencyMs": 14403
+  }
+}

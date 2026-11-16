@@ -1,0 +1,1 @@
+LinkedIn (social, platform "linkedin"): fuller and professional. Start with the opening line given for linkedin, word for word. The first two or three lines must state the value clearly (LinkedIn folds the rest), then 2–4 short bullet lines with "•" listing what changed. Under 1,100 characters (a link is added after your text).

@@ -1,0 +1,22 @@
+{
+  "task": "shorten",
+  "promptVersion": "v1",
+  "role": "cheap",
+  "model": "openai/gpt-6-luna",
+  "fingerprint": {
+    "text": "Scheduled reports now arrive in your Slack channel.",
+    "target": 28,
+    "unit": "characters",
+    "locale": "en",
+    "line": "scene-line"
+  },
+  "response": {
+    "text": "Scheduled reports hit Slack"
+  },
+  "usage": {
+    "inputTokens": 131,
+    "outputTokens": 467,
+    "costUsd": 0.000247,
+    "latencyMs": 5779
+  }
+}

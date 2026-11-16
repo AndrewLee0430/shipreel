@@ -1,0 +1,20 @@
+{
+  "task": "judge-C04",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "label": "Try dark mode",
+    "url": null
+  },
+  "response": {
+    "reason": "The label asks the reader to take one concrete action, and a missing link alone is not a failure.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 304,
+    "outputTokens": 38,
+    "costUsd": 0.000988,
+    "latencyMs": 2695
+  }
+}

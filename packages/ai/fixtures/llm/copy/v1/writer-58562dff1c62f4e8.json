@@ -1,0 +1,81 @@
+{
+  "task": "copy",
+  "promptVersion": "v1",
+  "role": "writer",
+  "model": "anthropic/claude-sonnet-5.5",
+  "fingerprint": {
+    "brief": {
+      "audience": "existing_users",
+      "claim": "Skip the copy-paste and open clean files in Excel",
+      "proofMoment": {
+        "assetId": "rec-1",
+        "atMs": 8000,
+        "box": [
+          0.33,
+          0.35,
+          0.34,
+          0.3
+        ],
+        "reason": "The export dialog opens with options to retain active filters and use column names as headers."
+      },
+      "cta": {
+        "label": "Try the CSV export"
+      },
+      "hooks": {
+        "x": {
+          "options": [
+            "Stop copying tables by hand. Column names become headers, and the file just opens.",
+            "Reports now export to CSV from the new Export menu. Your filters come along.",
+            "One click, one CSV. The filters you set stay on, and the file opens in Excel."
+          ]
+        },
+        "linkedin": {
+          "options": [
+            "Stop copying tables by hand. Column names become headers, and the file just opens.",
+            "Less time rebuilding report tables in a spreadsheet: export any saved report to CSV with your filters kept.",
+            "Your filtered report now opens cleanly in Excel or Google Sheets. Up to 100,000 rows per report."
+          ]
+        }
+      },
+      "userProvidedFacts": [
+        "Exports handle up to 100,000 rows per report."
+      ],
+      "flags": []
+    },
+    "updateText": "## Export any report to CSV in one click\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. Column names become CSV headers, so the file opens cleanly in Excel or Google Sheets.\n\n- New Export button on every saved report\n- CSV export keeps the filters you are looking at\n- PDF export moved into the same menu\n- Google Sheets export is coming next\n\nExports handle up to 100,000 rows per report.",
+    "platforms": [
+      "x",
+      "linkedin"
+    ],
+    "changelog": false,
+    "newsletter": false,
+    "locale": "en",
+    "primary": true,
+    "mode": "close",
+    "angle": {
+      "claim": "Skip the copy-paste and open clean files in Excel",
+      "hook": "Stop copying tables by hand. Column names become headers, and the file just opens.",
+      "tone": "Playful, relieved, workflow-focused"
+    }
+  },
+  "response": {
+    "social": [
+      {
+        "platform": "x",
+        "text": "Stop copying tables by hand. Column names become headers, and the file just opens. Pick \"Export as CSV\" in the new menu and your current filters come along."
+      },
+      {
+        "platform": "linkedin",
+        "text": "Stop copying tables by hand. Column names become headers, and the file just opens.\n\nReports now have an Export menu in the top-right corner. Pick \"Export as CSV\", keep your current filters, and the file downloads right away. It opens cleanly in Excel or Google Sheets, so you can skip the copy-paste and get on with your work.\n\n• New Export button on every saved report\n• CSV export keeps the filters you are looking at\n• PDF export moved into the same menu\n• Exports handle up to 100,000 rows per report\n\nGoogle Sheets export is coming next.\n\nTry the CSV export."
+      }
+    ],
+    "changelog": null,
+    "newsletter": null
+  },
+  "usage": {
+    "inputTokens": 1440,
+    "outputTokens": 632,
+    "costUsd": 0.0092,
+    "latencyMs": 4806
+  }
+}

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Integrations — Acme Analytics</title>
+    <style>
+      :root {
+        --brand: #4f46e5;
+        --brand-soft: #eef2ff;
+        --accent: #f59e0b;
+        --ink: #111827;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --bg: #f8fafc;
+        --slack: #4a154b;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); cursor: none; }
+      .app { display: grid; grid-template-columns: 220px 1fr; height: 100vh; }
+      aside { background: #0f172a; color: #cbd5e1; padding: 20px 16px; }
+      .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; margin-bottom: 28px; }
+      .brand-mark { width: 28px; height: 28px; border-radius: 7px; background: var(--brand); position: relative; }
+      .brand-mark::after { content: ""; position: absolute; left: 7px; top: 7px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 13px solid var(--accent); }
+      .nav-item { padding: 9px 12px; border-radius: 8px; margin-bottom: 4px; font-size: 14px; }
+      .nav-item.active { background: #1e293b; color: #fff; }
+      main { display: flex; flex-direction: column; overflow: hidden; }
+      .topbar { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: #fff; border-bottom: 1px solid var(--line); }
+      .crumbs { font-size: 14px; color: var(--muted); }
+      .crumbs b { color: var(--ink); }
+      .user { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+      .avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #ef4444); }
+      .content { padding: 24px 28px; display: grid; grid-template-columns: 1fr 360px; gap: 20px; flex: 1; min-height: 0; }
+      h1 { font-size: 20px; margin: 0 0 4px; }
+      .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.2s, border-color 0.2s; }
+      .card.highlight { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+      .card-head { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+      .logo { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px; }
+      .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+      .new-pill { background: var(--accent); color: var(--ink); font-size: 11px; padding: 2px 6px; border-radius: 999px; }
+      .btn { align-self: flex-start; background: var(--brand); color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; }
+      .btn.ghost { background: #fff; color: var(--muted); border: 1px solid var(--line); }
+      .status { display: none; font-size: 13px; color: #059669; font-weight: 600; }
+      .card.connected .status { display: block; }
+      .card.connected .btn { display: none; }
+      .preview { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; opacity: 0.35; transition: opacity 0.4s; }
+      .preview.live { opacity: 1; }
+      .preview h2 { font-size: 14px; margin: 0 0 14px; color: var(--muted); font-weight: 600; }
+      .msg { display: grid; grid-template-columns: 36px 1fr; gap: 10px; transform: translateY(10px); opacity: 0; transition: all 0.4s; }
+      .preview.live .msg { transform: none; opacity: 1; }
+      .msg .bot { width: 36px; height: 36px; border-radius: 8px; background: var(--brand); }
+      .msg b { font-size: 14px; }
+      .msg .chan { color: var(--muted); font-size: 12px; margin-left: 6px; }
+      .msg p { margin: 4px 0 10px; font-size: 13px; }
+      .mini { display: flex; align-items: flex-end; gap: 6px; height: 70px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+      .mini div { flex: 1; background: #818cf8; border-radius: 3px 3px 0 0; }
+      .link { margin-top: 8px; font-size: 13px; color: var(--brand); font-weight: 600; }
+      .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 10; }
+      .overlay.open { opacity: 1; pointer-events: auto; }
+      .modal { width: 440px; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3); }
+      .modal h4 { margin: 0 0 6px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+      .modal p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+      label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+      .select { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+      .options { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; display: none; }
+      .options.open { display: block; }
+      .options div { padding: 9px 12px; font-size: 14px; }
+      .options div.hover { background: var(--brand-soft); }
+      .opt { display: flex; align-items: center; gap: 10px; font-size: 14px; margin: 10px 0 16px; }
+      .check { width: 18px; height: 18px; border-radius: 5px; background: var(--brand); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+      .primary { width: 100%; background: var(--slack); color: #fff; border: 0; padding: 11px; border-radius: 9px; font-weight: 600; font-size: 15px; }
+      .toast { position: fixed; right: 28px; bottom: 28px; background: #111827; color: #fff; padding: 14px 18px; border-radius: 10px; font-size: 14px; display: flex; gap: 10px; align-items: center; transform: translateY(120px); transition: transform 0.25s; z-index: 20; }
+      .toast.show { transform: none; }
+      .toast b { color: #6ee7b7; }
+      #cursor { position: fixed; left: 0; top: 0; width: 22px; height: 22px; pointer-events: none; z-index: 100; transform: translate(-3px, -2px); }
+      .ripple { position: fixed; width: 30px; height: 30px; border-radius: 50%; background: rgba(79, 70, 229, 0.35); pointer-events: none; z-index: 99; transform: translate(-50%, -50%) scale(0.2); animation: ripple 0.45s ease-out forwards; }
+      @keyframes ripple { to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside>
+        <div class="brand"><span class="brand-mark"></span>Acme Analytics</div>
+        <div class="nav-item">Overview</div>
+        <div class="nav-item">Reports</div>
+        <div class="nav-item">Dashboards</div>
+        <div class="nav-item">Schedules</div>
+        <div class="nav-item active">Settings</div>
+      </aside>
+      <main>
+        <div class="topbar">
+          <div class="crumbs">Settings / <b>Integrations</b></div>
+          <div class="user"><span id="email">maya.chen@acme-demo.test</span><span class="avatar"></span></div>
+        </div>
+        <div class="content">
+          <section>
+            <h1>Integrations</h1>
+            <p class="sub">Send reports where your team already works.</p>
+            <div class="grid">
+              <div class="card" id="slack-card">
+                <div class="card-head"><span class="logo" style="background: var(--slack)">S</span>Slack <span class="new-pill">NEW</span></div>
+                <p>Post scheduled reports to a channel, with a chart preview and a link back to the report.</p>
+                <button class="btn" id="connect">Connect</button>
+                <div class="status" id="status">Connected · #revenue-alerts</div>
+              </div>
+              <div class="card">
+                <div class="card-head"><span class="logo" style="background: #2563eb">T</span>Microsoft Teams</div>
+                <p>Share dashboards in Teams channels.</p>
+                <button class="btn ghost">Coming soon</button>
+              </div>
+              <div class="card">
+                <div class="card-head"><span class="logo" style="background: #0f766e">W</span>Webhooks</div>
+                <p>Trigger your own workflows when a report refreshes.</p>
+                <button class="btn ghost">Configure</button>
+              </div>
+              <div class="card">
+                <div class="card-head"><span class="logo" style="background: #b45309">E</span>Email digests</div>
+                <p>Send a digest of saved reports to your inbox.</p>
+                <button class="btn ghost">Configure</button>
+              </div>
+            </div>
+          </section>
+          <section class="preview" id="preview">
+            <h2>Preview in Slack</h2>
+            <div class="msg">
+              <span class="bot"></span>
+              <div>
+                <b>Acme Analytics</b><span class="chan">#revenue-alerts</span>
+                <p>Your scheduled report “Q3 revenue by region” is ready.</p>
+                <div class="mini"><div style="height: 92%"></div><div style="height: 71%"></div><div style="height: 58%"></div><div style="height: 34%"></div><div style="height: 22%"></div><div style="height: 28%"></div></div>
+                <div class="link">Open the full report →</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <h4><span class="logo" style="background: var(--slack); width: 28px; height: 28px; font-size: 13px">S</span>Connect Slack</h4>
+        <p>Acme will post scheduled reports to the channel you pick.</p>
+        <label>Channel</label>
+        <div class="select" id="select"><span id="chosen">Choose a channel</span><span>▾</span></div>
+        <div class="options" id="options">
+          <div>#general</div>
+          <div id="opt-revenue">#revenue-alerts</div>
+          <div>#product-updates</div>
+        </div>
+        <div class="opt"><span class="check">✓</span>Post every scheduled report</div>
+        <button class="primary" id="allow">Allow and connect</button>
+      </div>
+    </div>
+    <div class="toast" id="toast"><b>✓</b>Slack connected to #revenue-alerts</div>
+    <svg id="cursor" viewBox="0 0 22 22"><path d="M3 2 L3 18 L7.5 14 L10.5 20.5 L13 19.4 L10.1 13 L16 13 Z" fill="#111827" stroke="#fff" stroke-width="1.4" /></svg>
+    <script>
+      const cursor = document.getElementById('cursor');
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+        document.querySelectorAll('.options div').forEach((d) => d.classList.toggle('hover', d.contains(document.elementFromPoint(e.clientX, e.clientY))));
+      });
+      document.addEventListener('mousedown', (e) => {
+        const r = document.createElement('div');
+        r.className = 'ripple';
+        r.style.left = e.clientX + 'px';
+        r.style.top = e.clientY + 'px';
+        document.body.appendChild(r);
+        setTimeout(() => r.remove(), 500);
+      });
+      document.getElementById('slack-card').addEventListener('mouseenter', (e) => e.currentTarget.classList.add('highlight'));
+      document.getElementById('connect').addEventListener('click', () => document.getElementById('overlay').classList.add('open'));
+      document.getElementById('select').addEventListener('click', () => document.getElementById('options').classList.toggle('open'));
+      document.getElementById('opt-revenue').addEventListener('click', () => {
+        document.getElementById('chosen').textContent = '#revenue-alerts';
+        document.getElementById('options').classList.remove('open');
+      });
+      document.getElementById('allow').addEventListener('click', () => {
+        document.getElementById('overlay').classList.remove('open');
+        document.getElementById('slack-card').classList.add('connected');
+        document.getElementById('preview').classList.add('live');
+        document.getElementById('toast').classList.add('show');
+      });
+    </script>
+  </body>
+</html>

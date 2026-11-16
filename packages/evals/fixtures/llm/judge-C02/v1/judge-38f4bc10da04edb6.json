@@ -1,0 +1,20 @@
+{
+  "task": "judge-C02",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "hook": "Vela now answers medical questions asked in natural language."
+  },
+  "response": {
+    "reason": "The hook tells users they can get answers to medical questions asked in natural language.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 286,
+    "outputTokens": 59,
+    "costUsd": 0.001162,
+    "latencyMs": 3206
+  }
+}

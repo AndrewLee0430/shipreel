@@ -1,0 +1,20 @@
+{
+  "task": "judge-C02",
+  "promptVersion": "v1",
+  "role": "judge",
+  "model": "openai/gpt-6.1-sol",
+  "fingerprint": {
+    "platform": "x",
+    "hook": "Acme Analytics now connects to Slack."
+  },
+  "response": {
+    "reason": "The sentence announces a Slack integration but does not state what the reader gets or can now do.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 283,
+    "outputTokens": 85,
+    "costUsd": 0.001416,
+    "latencyMs": 4692
+  }
+}
