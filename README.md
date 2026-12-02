@@ -88,7 +88,6 @@ MOCK_LLM=true pnpm cli kit \
   --update fixtures/media/acme-export-demo.md \
   --recording fixtures/media/acme-export-demo.webm \
   --masks fixtures/media/acme-export-demo.masks.json \
-  --fact "Exports handle up to 100,000 rows per report." \
   --cta https://acme-demo.test/reports \
   --locales en --kit-id acme-export-demo-en \
   --video 16:9 --carousel --gif --copy x,linkedin --changelog \
@@ -99,7 +98,9 @@ In PowerShell, set the variable first: `$env:MOCK_LLM = "true"`, then run the sa
 `` ` `` at each line end instead of `\`). Two notices are expected: `.env not found` (the demo needs none) and a
 warning that the fixture recording is 1280 px wide (record at 1920 px or wider for sharp output). The kit lands in
 `out/acme-export-demo-en/`: a 29 s 1080p video, its cover, six carousel pages and a PDF, a GIF and a silent MP4
-clip, the X and LinkedIn posts, the changelog entry, one JSON file per pipeline step and `cost.json`.
+clip, the X and LinkedIn posts, the changelog entry, one JSON file per pipeline step and `cost.json`. The notes'
+sentence "Exports handle up to 100,000 rows per report." is a fact the kit may state: every sentence of the notes
+with a number or comparison is (`--fact` adds one the notes do not hold).
 
 **Your own recording.** Copy `.env.example` to `.env` and set `LLM_API_KEY` to your OpenRouter key; the models are
 preset there. Then:

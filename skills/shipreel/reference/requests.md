@@ -44,9 +44,9 @@ describes those requests. The schemas are printed by `pnpm -s -C "<shipreel-clon
 
 | `task` (`schemaName`) | Role | What it asks |
 |---|---|---|
-| `analyze` (`product_understanding`) | vision | What changed, read from the notes and the frames: the key moments (which frame, where on screen) |
+| `analyze` (`product_understanding`) | vision | What changed, read from the notes and the frames: the key moments (which frame, where on screen: boxes are 0–1 of the frame, whatever the size of the frame image you read) |
 | `brief` (`messaging_brief`) | writer | The audience, the claim, the call to action, the hooks of the selected platforms, the proof moment. Its facts are the notes' sentences with a number or comparison and every `--fact`: only those may be stated |
-| `storyboard` (`storyboard_text`, or `changelog_text` for the changelog template) | writer | Each scene's lines. Its prompt gives word limits; the check counts characters: about 17 a second of the scene in English, 9 in zh-TW, spaces not counted |
+| `storyboard` (`storyboard_text`, or `changelog_text` for the changelog template) | writer | Each scene's lines. Its prompt gives word limits; the check counts characters: about 17 a second of the scene in English, 9 in zh-TW, spaces not counted (scene lengths: SKILL.md, "Answering a request"). It is asked inside the brief step, so `cost.json` books it under `brief` |
 | `copy` (`release_copy`) | writer | The posts, the changelog entry and the newsletter blurb; one request per locale |
 | `shorten` (`shortened_text`) | cheap | A line over its limit, shorter, with the same meaning |
 | `intent` (`thread_intent`) | cheap | Only with `--intent`: the language and the verbatim facts of the notes |
