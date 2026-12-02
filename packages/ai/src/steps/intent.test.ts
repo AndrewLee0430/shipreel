@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { LlmClient } from '../client.js';
 import { AiError } from '../client.js';
+import { findUnverifiedClaims } from '../guardrails/index.js';
 import { toResponseSchema } from '../json-schema.js';
 import { createReplayClient, DEFAULT_FIXTURES_DIR } from '../replay.js';
 import { createFakeClient } from '../testing/fake-client.js';
@@ -283,6 +284,79 @@ describe('deterministic helpers', () => {
       'Render it 16:9 and 4:5 at 1080p.\n匯出速度更快了。\nNothing to see here. We serve 3 regions.';
     expect(factsFromText(text)).toEqual(['匯出速度更快了。', 'We serve 3 regions.']);
     expect(factsFromText(text, ['We serve 3 regions.'])).toEqual(['匯出速度更快了。']);
+  });
+
+  describe('T27: the notes as the fact source of guardrail 1', () => {
+    /** What guardrail 1 still flags in `text` when the notes are the only facts. */
+    const unbacked = (notes: string, text: string): string[] =>
+      findUnverifiedClaims(text, factsFromText(notes)).map((finding) => finding.text);
+
+    it('"up to 100,000 rows" backs 100,000, 100000 and 100k; another number stays flagged', () => {
+      const notes =
+        '## Export any report to CSV\n\n- New Export menu\n\nExport up to 100,000 rows per report.';
+      expect(factsFromText(notes)).toEqual(['Export up to 100,000 rows per report.']);
+      expect(unbacked(notes, 'Export 100,000 rows')).toEqual([]);
+      expect(unbacked(notes, 'Export 100000 rows')).toEqual([]);
+      expect(unbacked(notes, 'Export 100k rows at once')).toEqual([]);
+      expect(unbacked(notes, 'Export 250,000 rows')).toEqual(['250,000']);
+      expect(unbacked(notes, 'Up to 100,000 rows, 2 formats')).toEqual(['2']);
+    });
+
+    it('3x backs 3× and 3 倍, 40% backs 40 percent; a multiplier or percentage is not a plain number', () => {
+      const notes = 'Exports are now 3x faster. Load time dropped 40%.';
+      expect(unbacked(notes, '3× faster exports')).toEqual([]);
+      expect(unbacked(notes, '匯出快 3 倍')).toEqual([]);
+      expect(unbacked(notes, '40 percent quicker loads')).toEqual(['quicker']);
+      expect(unbacked(notes, 'Load time down 40 %')).toEqual([]);
+      expect(unbacked(notes, '4x faster')).toEqual(['4x']);
+      expect(unbacked(notes, '3 new menus')).toEqual(['3']);
+      expect(unbacked(notes, 'Exports 40x faster')).toEqual(['40x']);
+    });
+
+    it('a comparative counts only as the notes word it', () => {
+      const notes = 'Exports are now faster.';
+      expect(unbacked(notes, 'Faster exports')).toEqual([]);
+      expect(unbacked(notes, 'Better exports')).toEqual(['Better']);
+      expect(unbacked('Exports are new.', 'Faster exports')).toEqual(['Faster']);
+    });
+
+    it('zh-TW notes: "讀數範圍 0–100" backs 0 and 100', () => {
+      const notes = '新的健康讀數。\n讀數範圍 0–100。';
+      expect(factsFromText(notes)).toEqual(['讀數範圍 0–100。']);
+      expect(unbacked(notes, '讀數 0 到 100')).toEqual([]);
+      expect(unbacked(notes, '範圍 0–100 分')).toEqual([]);
+      expect(unbacked(notes, '讀數 0 到 120')).toEqual(['120']);
+    });
+
+    it('B13: zh-TW notes with numbers against Han characters back the same values, and only those', () => {
+      const notes =
+        '新版匯出提升50%。\n最多可匯出100,000列。\n速度快3倍，只要1.5秒。\n讀數範圍0–100。\n全新v2介面。';
+      expect(factsFromText(notes)).toEqual([
+        '新版匯出提升50%。',
+        '最多可匯出100,000列。',
+        '速度快3倍，只要1.5秒。',
+        '讀數範圍0–100。',
+      ]);
+      expect(unbacked(notes, '匯出提升 50%')).toEqual([]);
+      expect(unbacked(notes, 'Export up to 100k rows')).toEqual([]);
+      expect(unbacked(notes, '快三倍，1.5 秒完成')).toEqual([]);
+      expect(unbacked(notes, '3x faster')).toEqual(['faster']);
+      expect(unbacked(notes, '讀數0到100')).toEqual([]);
+      expect(unbacked(notes, '提升60%，快4倍，2秒')).toEqual(['60%', '4倍', '2']);
+      // "v2" is a name in the notes and in the copy; it backs no bare 2.
+      expect(unbacked(notes, '全新v2介面')).toEqual([]);
+      expect(unbacked(notes, '第2版介面')).toEqual(['2']);
+    });
+
+    it('B13: full-width digits in the notes back the same values', () => {
+      const notes = '匯出速度提升５０％。\n最多可匯出１００，０００列。';
+      expect(factsFromText(notes)).toEqual([
+        '匯出速度提升５０％。',
+        '最多可匯出１００，０００列。',
+      ]);
+      expect(unbacked(notes, 'Exports 50% quicker, up to 100,000 rows')).toEqual(['quicker']);
+      expect(unbacked(notes, '提升50%，最多100k列')).toEqual([]);
+    });
   });
 
   it('reconcileFacts: verbatim substrings only, whitespace squashed, duplicates removed', () => {

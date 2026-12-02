@@ -228,6 +228,15 @@ function translationSchema(requests: readonly TranslationRequest[], strict: bool
     });
 }
 
+/**
+ * The translate call's answer as a handoff request states it (`schemaName` translated_texts, T44: `pnpm cli edit` of a
+ * multi-locale kit under `--brain agent`): its wire shape is the same for every edit; which keys and locales it must
+ * hold, and their limits, are checked when the answer comes back.
+ */
+export function translatedTextsSchema() {
+  return translationSchema([], true);
+}
+
 /** One LLM_MODEL_CHEAP call carrying the edited primary-locale texts into the other locales (P3). */
 async function translate(
   requests: readonly TranslationRequest[],

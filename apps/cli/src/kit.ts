@@ -11,6 +11,7 @@ import {
   editDistance,
   embeddedGif,
   embedGif,
+  factsFromText,
   guardBrief,
   guardSceneText,
   guardStoryboardText,
@@ -457,9 +458,18 @@ interface EffectiveOptions {
 /**
  * Chips (flags) are authoritative (UX3): the selection, template and mode never come from the text. The router
  * adds the verbatim facts and, unless `--locales` was given, the locale the text asks for or is written in.
+ * T27: every sentence of the update text with a number, percentage, multiplier or comparative that `--fact` and the
+ * router do not already back is a fact too, word for word (`factsFromText`, no model): the user wrote it, so the
+ * brief may state it and guardrail 1 backs it (by value: 100,000 = 100000 = 100k, 3x = 3×). A number the text does
+ * not hold stays unbacked; a comparative is backed only as the text words it.
  */
-export function resolveIntent(options: KitOptions, parsed: Intent | undefined): EffectiveOptions {
-  const facts = [...new Set([...options.facts, ...(parsed?.userProvidedFacts ?? [])])];
+export function resolveIntent(
+  options: KitOptions,
+  parsed: Intent | undefined,
+  updateText = '',
+): EffectiveOptions {
+  const given = [...new Set([...options.facts, ...(parsed?.userProvidedFacts ?? [])])];
+  const facts = [...given, ...factsFromText(updateText, given)];
   const locales =
     parsed === undefined || options.intent === undefined || options.intent.locales
       ? options.selection.locales
@@ -971,7 +981,7 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
       );
     }
   }
-  const effective = resolveIntent(options, parsedIntent);
+  const effective = resolveIntent(options, parsedIntent, updateText);
   const { selection, mode } = effective;
   const [primary] = selection.locales;
   if (primary === undefined) {
@@ -980,6 +990,10 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
   if (parsedIntent !== undefined) {
     deps.log(
       `  Router: ${parsedIntent.kind}, ${primary}, ${String(effective.facts.length)} fact(s), ${String(parsedIntent.routerLatencyMs)} ms (confidence ${parsedIntent.confidence.toFixed(2)}).`,
+    );
+  } else if (fromIndex <= STEP_ORDER.indexOf('brief') && effective.facts.length > 0) {
+    deps.log(
+      `  Facts the kit may state: ${String(effective.facts.length)} (the notes' sentences with a number or comparison, and --fact).`,
     );
   }
 

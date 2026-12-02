@@ -6,6 +6,7 @@
 // (a recording goes soft when pushed past its resolution).
 
 import type { Box, CameraShot, SceneZoom } from '@shipreel/schema';
+import { CAMERA_HOLD, EDGE_EPSILON } from '@shipreel/schema';
 
 import { msToFrames } from '../timeline.js';
 import { bezier, EASE, ramp } from './easing.js';
@@ -41,20 +42,41 @@ function lerpBox(a: Box, b: Box, t: number): Box {
   ];
 }
 
-/** Scales a box about its centre (factor > 1 shows more, < 1 pushes in), kept inside the frame. */
+/**
+ * Scales a box about its centre (factor > 1 shows more, < 1 pushes in), kept inside the frame. T46 (BACKLOG B11): a
+ * view that reaches below the recording (a full-bleed key region at its bottom edge) keeps that reach, and a push-in
+ * keeps an edge that lies on the recording's edge, so a key region there stays in view; a view on two opposite edges
+ * does not push in.
+ */
 export function scaleBox(box: Box, factor: number): Box {
   const [x, y, w, h] = box;
+  const onLeft = x <= EDGE_EPSILON;
+  const onRight = x + w >= 1 - EDGE_EPSILON;
+  const onTop = y <= EDGE_EPSILON;
+  const onBottom = Math.abs(y + h - 1) <= EDGE_EPSILON;
+  if (factor < 1 && ((onLeft && onRight) || (onTop && onBottom))) {
+    return box;
+  }
   const width = Math.min(1, w * factor);
   const height = Math.min(1, h * factor);
   const cx = x + w / 2;
   const cy = y + h / 2;
-  const left = Math.min(1 - width, Math.max(0, cx - width / 2));
-  const top = Math.min(1 - height, Math.max(0, cy - height / 2));
+  const bottom = Math.max(1, y + h);
+  let left = Math.min(1 - width, Math.max(0, cx - width / 2));
+  let top = Math.min(bottom - height, Math.max(0, cy - height / 2));
+  if (factor < 1) {
+    left = onLeft ? 0 : onRight ? 1 - width : left;
+    top = onTop ? 0 : onBottom ? 1 - height : top;
+  }
   return [left, top, width, height];
 }
 
+/** Moves a box sideways, kept inside the frame; a box on the recording's left edge does not drift right (T46). */
 function shiftBox(box: Box, dx: number): Box {
   const [x, y, w, h] = box;
+  if (dx > 0 && x <= EDGE_EPSILON) {
+    return box;
+  }
   return [Math.min(1 - w, Math.max(0, x + dx)), y, w, h];
 }
 
@@ -151,7 +173,10 @@ export function cameraAt(
   if (segmentEnded || frame >= land) {
     switch (recipe) {
       case 'glide':
-        box = scaleBox(box, 1 / (1 + 0.03 * ramp(frame, settledFrom, 120, EASE.smooth)));
+        box = scaleBox(
+          box,
+          1 / (1 + CAMERA_HOLD.push * ramp(frame, settledFrom, 120, EASE.smooth)),
+        );
         break;
       case 'crane':
         box = scaleBox(box, 1 / (1 + 0.015 * ramp(frame, settledFrom, 90, EASE.smooth)));
@@ -178,8 +203,8 @@ export function cameraAt(
       case 'parallax': {
         const span = Math.max(30, durationFrames - land);
         const drive = panEase(ramp(frame, land, span));
-        box = shiftBox(box, 0.04 * box[2] * drive);
-        parallax = -0.5 * 0.04 * drive;
+        box = shiftBox(box, CAMERA_HOLD.drift * box[2] * drive);
+        parallax = -0.5 * CAMERA_HOLD.drift * drive;
         break;
       }
       case 'freeze-annotate': {

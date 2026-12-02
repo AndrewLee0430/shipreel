@@ -8,7 +8,7 @@ import type {
   Storyboard,
   TemplateId,
 } from '@shipreel/schema';
-import { STILL_UPSCALE_MAX } from '@shipreel/schema';
+import { belowSource, BLEED_KEY_CLEAR, STILL_UPSCALE_MAX } from '@shipreel/schema';
 
 import {
   cardRegions,
@@ -114,12 +114,16 @@ export interface CompositionLayout {
  * when growing them would start the first footage after frame 150; the first showcase takes up the difference.
  * changelog 1.4.0 (P0-5.1): one text reveal per scene (the card headline, the showcase caption), the other lines
  * fade and rise and the CTA pill only enters; an outro without a tagline closes the gap between title and pill.
+ * 2.2.0 and changelog 1.5.0 (T46, BACKLOG B11): a full-bleed view may reach below the recording; it is shown as given
+ * and the scene gets a solid bar from BLEED_KEY_CLEAR down (16:9) or hides that share of its footage band (portrait).
+ * The camera's push-in keeps an edge on the recording's edge (none on two opposite edges), parallax does not drift a
+ * view off the left edge, and varied transitions no longer push full-bleed views tighter.
  */
 export const TEMPLATE_VERSIONS: Readonly<Record<TemplateName, string>> = {
-  'feature-drop': '2.1.0',
-  improvements: '2.1.0',
-  integration: '2.1.0',
-  changelog: '1.4.0',
+  'feature-drop': '2.2.0',
+  improvements: '2.2.0',
+  integration: '2.2.0',
+  changelog: '1.5.0',
 };
 
 const BADGES: Readonly<Record<TemplateName, Readonly<Record<Locale, string>>>> = {
@@ -356,9 +360,10 @@ export function sceneElements(
       const asset = scene.source === undefined ? undefined : context.assets[scene.source.assetId];
       const band = bleedBand(scene, context);
       if (band !== undefined && asset !== undefined) {
+        const bar = reachesBelow(scene);
         return context.ratio === '16:9'
-          ? bleedShowcase(band, caption, context, surface, eyebrow)
-          : portraitBleedShowcase(caption, context, surface, eyebrow);
+          ? bleedShowcase(band, caption, context, surface, eyebrow, bar)
+          : portraitBleedShowcase(caption, context, surface, eyebrow, bar);
       }
       const block = r.showcase;
       // The caption block is as tall as its estimated lines, so footage + caption center as one group.
@@ -493,10 +498,19 @@ function bleedBand(scene: Scene, context: LayoutContext): 'top' | 'bottom' | und
     : undefined;
 }
 
+/** Share of the frame (16:9) or footage band (portrait) over which the solid bar fades in above BLEED_KEY_CLEAR. */
+const BAR_FEATHER = 0.08;
+
+/** A showcase whose view reaches below the recording (T46): its scene gets the solid bar from BLEED_KEY_CLEAR down. */
+function reachesBelow(scene: Scene): boolean {
+  return scene.zoom?.keyframes.some((frame) => belowSource(frame.box) > 0) === true;
+}
+
 /**
  * Full-bleed showcase: footage fills the frame; the caption is a lower third (white, left-aligned) on a dark
  * gradient scrim over that side of the frame (Q3 A4, like the benchmark), which also hides what the crop leaves
- * under it, such as a page's own banner.
+ * under it, such as a page's own banner. `bar` (T46): the view reaches below the recording, so the scrim is solid from
+ * BLEED_KEY_CLEAR down (over the space under the recording) and fades in just above it.
  */
 function bleedShowcase(
   band: 'top' | 'bottom',
@@ -504,6 +518,7 @@ function bleedShowcase(
   context: LayoutContext,
   surface: { background: string; text: string },
   eyebrow?: string,
+  bar = false,
 ): { background: string; elements: LayoutElement[] } {
   const { width, height } = BASE_SIZE[context.ratio];
   const s = safeRect(context.ratio);
@@ -513,12 +528,22 @@ function bleedShowcase(
   const elements: LayoutElement[] = [
     { type: 'box', role: 'footage', rect: rect(0, 0, width, height) },
   ];
-  if (caption !== undefined) {
+  if (bar && band === 'bottom') {
+    const barY = Math.round(height * (BLEED_KEY_CLEAR - BAR_FEATHER));
+    elements.push({
+      type: 'box',
+      role: 'scrim',
+      rect: rect(0, barY, width, height - barY),
+      solidFrom: (Math.round(height * BLEED_KEY_CLEAR) - barY) / (height - barY),
+    });
+  } else if (caption !== undefined) {
     elements.push({
       type: 'box',
       role: 'scrim',
       rect: rect(0, band === 'top' ? 0 : height - scrimHeight, width, scrimHeight),
     });
+  }
+  if (caption !== undefined) {
     const lift = eyebrow === undefined ? 0 : 48;
     const y = band === 'top' ? s.y + lift : s.y + s.height - reserved - captionHeight;
     if (eyebrow !== undefined) {
@@ -547,7 +572,7 @@ function bleedShowcase(
   return { background: surface.background, elements };
 }
 
-/** Share of the crop window kept for the caption band (storyboard `bleedView`): the scrim hides it in portrait. */
+/** Share of the crop window kept for the caption band (storyboard `bleedWindow`): the scrim hides it in portrait. */
 const CAPTION_BAND_SHARE = 0.22;
 /** Portrait scrim: how far it fades in over the footage above the hidden band. */
 const PORTRAIT_FADE = 96;
@@ -563,13 +588,16 @@ function portraitBleedShowcase(
   context: LayoutContext,
   surface: { background: string; text: string },
   eyebrow?: string,
+  bar = false,
 ): { background: string; elements: LayoutElement[] } {
   const { width, height } = BASE_SIZE[context.ratio];
   const s = safeRect(context.ratio);
   const reserved = context.watermark ? 80 : 0;
   const font = regions(context.ratio, context.watermark).fonts.caption;
   const bandHeight = Math.round((width * 9) / 16);
-  const hidden = Math.round(bandHeight * CAPTION_BAND_SHARE);
+  // T46: a view that reaches below the recording hides the band's lower 30 % (from BLEED_KEY_CLEAR) instead.
+  const hidden = Math.round(bandHeight * (bar ? 1 - BLEED_KEY_CLEAR : CAPTION_BAND_SHARE));
+  const fade = bar ? Math.round(bandHeight * BAR_FEATHER) : PORTRAIT_FADE;
   const pad = 28;
   const lift = eyebrow === undefined ? 0 : 48;
   const captionHeight = caption === undefined ? 0 : Math.ceil(font * LINE_HEIGHT * 2) + 8;
@@ -580,12 +608,12 @@ function portraitBleedShowcase(
   const elements: LayoutElement[] = [
     { type: 'box', role: 'footage', rect: rect(0, bandY, width, bandHeight), bleed: true },
   ];
-  const scrimY = solidY - PORTRAIT_FADE;
+  const scrimY = solidY - fade;
   elements.push({
     type: 'box',
     role: 'scrim',
     rect: rect(0, scrimY, width, height - scrimY),
-    solidFrom: PORTRAIT_FADE / (height - scrimY),
+    solidFrom: fade / (height - scrimY),
     color: surface.background,
   });
   if (caption !== undefined) {

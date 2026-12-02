@@ -13,13 +13,13 @@ import {
 import { z } from 'zod';
 
 import { DoctorReportSchema } from './doctor.js';
-import { KitResultSchema } from './result.js';
+import { EditResultSchema, KitResultSchema } from './result.js';
 
 // `pnpm cli schema <name>` (T42, PRD §10 代理技能): JSON Schema for what an agent reads or writes.
 // - answer.<schemaName>: the `answer` of a handoff request with that `schemaName`, exactly the request file's
 //   `responseSchema` (`toResponseSchema`); the Zod schema behind it checks more (lengths, indexes, facts).
 // - step.<step>: a file under `<out>/steps/` (the envelope with its `data`), as a resumed run (`--from`) accepts it.
-// - result: `pnpm cli kit --json`; doctor: `pnpm cli doctor --json`.
+// - result: `pnpm cli kit --json`; edit: `pnpm cli edit --json` (T44); doctor: `pnpm cli doctor --json`.
 
 export interface SchemaEntry {
   readonly name: string;
@@ -57,6 +57,11 @@ export function schemaEntries(): SchemaEntry[] {
       name: 'result',
       describes: 'pnpm cli kit --json (stdout)',
       schema: () => jsonSchema(KitResultSchema, 'output'),
+    },
+    {
+      name: 'edit',
+      describes: 'pnpm cli edit --json (stdout)',
+      schema: () => jsonSchema(EditResultSchema, 'output'),
     },
     {
       name: 'doctor',

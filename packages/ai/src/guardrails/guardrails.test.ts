@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  addedNumbers,
   competitorTerms,
   enforceInstagramRules,
   enforceLength,
@@ -51,6 +52,110 @@ describe('guardrail 1: numbers, percentages and comparatives need userProvidedFa
       findUnverifiedClaims('每份報表最多可匯出 200,000 列資料', facts).map((f) => f.text),
     ).toEqual(['200,000']);
     expect(findUnverifiedClaims('最多人使用的報表工具', facts).map((f) => f.text)).toEqual(['最']);
+  });
+});
+
+describe('guardrail 1, B13: numbers written against Han characters', () => {
+  /** [reason, text] of each finding. */
+  const flags = (text: string, facts: readonly string[] = []): string[][] =>
+    findUnverifiedClaims(text, facts).map((finding) => [finding.reason, finding.text]);
+  const texts = (text: string, facts: readonly string[] = []): string[] =>
+    findUnverifiedClaims(text, facts).map((finding) => finding.text);
+
+  it('提升50%: flagged without a fact, backed by 50% in any language', () => {
+    expect(flags('匯出速度提升50%')).toEqual([['unverified_number', '50%']]);
+    expect(flags('匯出速度提升50%', ['新版匯出提升50%'])).toEqual([]);
+    expect(flags('匯出速度提升50%', ['Exports got 50% quicker.'])).toEqual([]);
+    expect(texts('匯出速度提升50%', ['Exports got 50 times quicker.'])).toEqual(['50%']);
+  });
+
+  it('快3倍: a multiplier, backed by 3x, 3× or 3倍 and by nothing else', () => {
+    expect(flags('速度快3倍')).toEqual([['comparative', '3倍']]);
+    expect(flags('速度快3倍', ['速度快3倍'])).toEqual([]);
+    expect(flags('速度快3倍', ['Exports are 3x faster.'])).toEqual([]);
+    expect(texts('速度快3倍', ['Exports handle 3 formats.'])).toEqual(['3倍']);
+  });
+
+  it('100,000列: one number with its thousands separator, compared by value', () => {
+    expect(flags('最多可匯出100,000列')).toEqual([['unverified_number', '100,000']]);
+    expect(flags('最多可匯出100,000列', ['Export up to 100k rows.'])).toEqual([]);
+    expect(flags('可匯出10萬列', ['最多可匯出100,000列'])).toEqual([]);
+    expect(texts('最多可匯出100,000列', ['Export up to 10,000 rows.'])).toEqual(['100,000']);
+  });
+
+  it('５０％: full-width digits and signs read as their ASCII values, reported as written', () => {
+    expect(flags('匯出速度提升５０％')).toEqual([['unverified_number', '５０％']]);
+    expect(flags('匯出速度提升５０％', ['Exports got 50% quicker.'])).toEqual([]);
+    expect(flags('提升 50%', ['新版匯出提升５０％'])).toEqual([]);
+    expect(texts('最多可匯出１００，０００列')).toEqual(['１００，０００']);
+    expect(flags('最多可匯出１００，０００列', ['Export up to 100,000 rows.'])).toEqual([]);
+    expect(texts('只要１．５秒')).toEqual(['１．５']);
+    // A full-width comma between clauses is punctuation, not a separator.
+    expect(texts('提升50%，快3倍')).toEqual(['50%', '3倍']);
+    expect(texts('共5，3個新功能')).toEqual(['5', '3']);
+  });
+
+  it('0–100: both ends of a range', () => {
+    expect(texts('讀數範圍0–100')).toEqual(['0', '100']);
+    expect(flags('讀數範圍0–100', ['讀數範圍0–100。'])).toEqual([]);
+    expect(texts('讀數範圍0–120', ['讀數範圍0–100。'])).toEqual(['120']);
+  });
+
+  it('1.5秒: a decimal is one value; 15 and 1 do not back it', () => {
+    expect(flags('只要1.5秒')).toEqual([['unverified_number', '1.5']]);
+    expect(flags('只要1.5秒', ['Exports finish in 1.5 s.'])).toEqual([]);
+    expect(texts('只要1.5秒', ['匯出只要15秒', '第1步'])).toEqual(['1.5']);
+  });
+
+  it('v2: a number joined to a Latin letter is a name, as in English; 版本2 and 2.0版 are numbers', () => {
+    expect(flags('全新v2介面上線')).toEqual([]);
+    expect(flags('全新V2.1介面')).toEqual([]);
+    expect(texts('版本2上線')).toEqual(['2']);
+    expect(texts('2.0版上線')).toEqual(['2.0']);
+    // A name neither needs nor gives backing: "v2" in the notes does not back a bare 2.
+    expect(texts('第2版上線', ['The v2 editor is live.'])).toEqual(['2']);
+    expect(flags('2.0版上線', ['2.0版上線了'])).toEqual([]);
+  });
+
+  it('a number before or between Han characters: counts and ordinals', () => {
+    expect(texts('共3個新報表')).toEqual(['3']);
+    expect(texts('第1、2章')).toEqual(['1', '2']);
+    expect(flags('共3個新報表', ['新增3個報表'])).toEqual([]);
+  });
+
+  it('三倍 compares by value with 3x and 3倍; 十三倍 does not back 三倍', () => {
+    expect(flags('速度提升三倍', ['Exports are 3x faster.'])).toEqual([]);
+    expect(flags('速度快3倍', ['速度提升三倍'])).toEqual([]);
+    expect(flags('Exports at 3x the speed', ['速度提升三倍'])).toEqual([]);
+    expect(flags('速度提升兩倍', ['速度提升2倍'])).toEqual([]);
+    expect(texts('速度提升三倍', ['速度提升十三倍'])).toEqual(['三倍']);
+    expect(texts('速度提升十倍', ['速度提升一百倍'])).toEqual(['十倍']);
+  });
+
+  it('最多 before a full-width number is "up to", not a superlative', () => {
+    expect(flags('最多可匯出１００，０００列', ['Export up to 100,000 rows.'])).toEqual([]);
+  });
+
+  it('a mixed zh/en line: each number by value, each comparative as worded', () => {
+    const line = 'CSV匯出快2倍，最多100k rows，比v1 faster';
+    expect(flags(line)).toEqual([
+      ['comparative', '2倍'],
+      ['unverified_number', '100k'],
+      ['comparative', 'faster'],
+    ]);
+    expect(flags(line, ['Exports are 2x faster than v1.', '每份報表最多可匯出100,000列'])).toEqual(
+      [],
+    );
+  });
+
+  it('English identifiers stay names: H264, iPhone15, v2', () => {
+    expect(flags('H264 video on iPhone15 with the v2 API')).toEqual([]);
+  });
+
+  it('addedNumbers: a number added next to Han characters is the user’s', () => {
+    expect(addedNumbers('匯出報表', '匯出快3倍')).toEqual(['3倍']);
+    expect(addedNumbers('提升50%', '提升50%，快三倍')).toEqual(['三倍']);
+    expect(addedNumbers('最多100,000列', '最多１００，０００列')).toEqual([]);
   });
 });
 

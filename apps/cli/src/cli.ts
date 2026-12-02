@@ -11,17 +11,21 @@ import {
   createOpenRouterClient,
   DEFAULT_FIXTURES_DIR,
 } from '@shipreel/ai';
+import type { LlmClient, LlmRequest, LlmResult } from '@shipreel/ai';
 import { captureProductUrl, captureReference } from '@shipreel/capture';
 import { DEFAULT_RENDER_DEPS } from '@shipreel/compositions';
 import type { EnvSource } from '@shipreel/config';
 import { EnvError, loadBrainConfig, loadConfig } from '@shipreel/config';
 import { DEFAULT_TOOLS, MediaError } from '@shipreel/media';
 import type { BriefFlag, OutputFlag } from '@shipreel/schema';
+import { measureClaim, RED_FLAG_REASONS } from '@shipreel/schema';
 
+import type { Brain } from './args.js';
 import {
   ArgsError,
   parseDiskArgs,
   parseDoctorArgs,
+  parseEditArgs,
   parseKitArgs,
   parseMatrixArgs,
   parseResearchArgs,
@@ -42,6 +46,8 @@ import {
 } from './disk.js';
 import type { DoctorChecks } from './doctor.js';
 import { doctorLines, runDoctor } from './doctor.js';
+import type { EditReport } from './edit.js';
+import { EditRejected, runEdit } from './edit.js';
 import {
   commandLine,
   continueArgv,
@@ -51,11 +57,19 @@ import {
 } from './handoff.js';
 import type { KitDeps } from './kit.js';
 import { KitStop, runKit } from './kit.js';
+import { saveKitArgs } from './kit-args.js';
 import { runMatrix } from './matrix.js';
 import { anglesLines, flagLines } from './print.js';
 import { runResearch } from './research.js';
-import type { KitResult } from './result.js';
-import { answerNeededResult, doneResult, stoppedResult } from './result.js';
+import type { EditResult, KitResult } from './result.js';
+import {
+  answerNeededResult,
+  doneResult,
+  editAnswerNeededResult,
+  editDoneResult,
+  editStoppedResult,
+  stoppedResult,
+} from './result.js';
 import { schemaEntries } from './schemas.js';
 import type { SkillInstallDeps } from './skill.js';
 import {
@@ -180,6 +194,8 @@ async function runKitCommand(
       : config(io, (env) => loadConfig(['capture'], env)).capture;
   const handoffDir = join(options.outDir, 'handoff');
   const mock = brainConfig.brain === 'openrouter' && brainConfig.ai.mock;
+  // T44: `pnpm cli edit` re-renders the kit with these arguments.
+  await saveKitArgs(options, argv, io.cwd ?? process.cwd());
   const client =
     io.kitDeps?.client ??
     (brainConfig.brain === 'agent'
@@ -268,6 +284,152 @@ async function kitJson(argv: readonly string[], io: CliIo, log: Log): Promise<nu
     const described = describeError(error);
     log(described.message);
     result = stoppedResult(described.exitCode, described.message, outDir, described.flags);
+  }
+  io.stdout(`${JSON.stringify(result, null, 2)}\n`);
+  return result.exitCode;
+}
+
+const quoted = (text: string): string => JSON.stringify(text);
+
+/** The kit's editable lines with their limits, each post's hooks, and what the edit rendered or wrote again. */
+function editLines(report: EditReport): string[] {
+  const lines = [
+    `Kit ${report.kitDir}: text version ${String(report.briefVersion)}, edit distance ${report.editDistance.toFixed(4)}.`,
+    'Lines (--claim, --cta, --caption <sceneId>=<text>; limit = characters without spaces):',
+    ...report.lines.map((line) => {
+      const name = line.field === 'caption' ? `caption ${line.sceneId ?? ''}` : line.field;
+      const limits = line.limit === null ? [] : [`≤ ${String(line.limit)}`];
+      if (line.field === 'claim') {
+        // The claim also keeps the PRD F-4 limit: 10 words, or 15 characters in Chinese.
+        const measure = measureClaim(line.text);
+        limits.push(
+          `≤ ${String(measure.limit)} ${measure.script === 'cjk' ? 'characters' : 'words'}`,
+        );
+      }
+      return `  ${name}${limits.length === 0 ? '' : ` (${limits.join(', ')})`}: ${quoted(line.text)}`;
+    }),
+  ];
+  if (report.hooks.length > 0) {
+    lines.push('Hooks (--hook <platform>=<n>; * opens the post; a red one cannot be chosen):');
+    for (const hook of report.hooks) {
+      for (const option of hook.options) {
+        lines.push(
+          `  ${hook.platform} ${String(option.n)}${option.n === hook.chosen ? '*' : ''}${option.red ? ' (red flag)' : ''}: ${quoted(option.text)}`,
+        );
+      }
+    }
+  }
+  if (report.files.length > 0) {
+    lines.push(`Rendered or written again: ${String(report.files.length)} files`);
+    lines.push(...report.files.map((file) => `  ${file.path}`));
+  }
+  if (report.contactSheet !== undefined) {
+    lines.push(
+      `Key stills cut again: ${String(report.keyStills.length)}; contact sheet ${report.contactSheet}`,
+    );
+  }
+  const red = report.flags.filter((flag) => RED_FLAG_REASONS.has(flag.reason));
+  if (red.length > 0) {
+    lines.push('Review before posting:', ...flagLines(red));
+  }
+  lines.push(
+    `LLM ${String(report.llmCalls)} call(s) · US$${report.usd.toFixed(4)} · ${report.wallSeconds.toFixed(1)} s`,
+  );
+  return lines;
+}
+
+/** Runs `pnpm cli edit` and returns its result (done or answer needed); every other ending throws. */
+async function runEditCommand(
+  argv: readonly string[],
+  io: CliIo,
+  log: Log,
+  onKitDir: (dir: string) => void,
+): Promise<EditResult> {
+  const options = parseEditArgs(argv, io.cwd ?? process.cwd());
+  onKitDir(options.kitDir);
+  const handoffDir = join(options.kitDir, 'handoff');
+  const openrouter = () => config(io, (env) => loadConfig(['ai'], env)).ai;
+  const clientFor = (brain: Brain): LlmClient => {
+    if (io.kitDeps?.client !== undefined) {
+      return io.kitDeps.client;
+    }
+    if (brain === 'agent') {
+      return createHandoffClient({ dir: handoffDir });
+    }
+    // OpenRouter is set up on the first call: an edit that makes none (one locale, no hook switch) needs no key.
+    let real: LlmClient | undefined;
+    return {
+      complete: <T>(request: LlmRequest<T>): Promise<LlmResult<T>> => {
+        real ??= createLlmClient(openrouter());
+        return real.complete(request);
+      },
+    };
+  };
+  const mockLlm = (brain: Brain): boolean => {
+    if (brain !== 'openrouter') {
+      return false;
+    }
+    try {
+      return openrouter().mock;
+    } catch {
+      return false;
+    }
+  };
+  const startedMs = Date.now();
+  let report: EditReport;
+  try {
+    report = await runEdit(options, {
+      clientFor,
+      mockLlm,
+      render: io.kitDeps?.render ?? DEFAULT_RENDER_DEPS,
+      tools: io.kitDeps?.tools ?? DEFAULT_TOOLS,
+      now: io.kitDeps?.now ?? (() => new Date()),
+      log,
+    });
+  } catch (error) {
+    if (error instanceof AiError && error.code === 'answer_needed') {
+      const pending = await pendingRequests(handoffDir, startedMs);
+      const next = ['pnpm', ...(options.json ? ['-s'] : []), 'cli', 'edit', ...argv];
+      log('');
+      log(`Answer needed (exit code 5): ${String(pending.length)} request(s) wait for your agent.`);
+      for (const path of pending) {
+        log(`  ${path}`);
+      }
+      log(
+        'Write each <task>-<n>.answer.json beside its request ({"fingerprint", "answer"}), then run the same edit again:',
+      );
+      log(`  ${commandLine(next)}`);
+      return editAnswerNeededResult(options.kitDir, pending, {
+        argv: next,
+        command: commandLine(next),
+      });
+    }
+    throw error;
+  }
+  for (const line of editLines(report)) {
+    log(line);
+  }
+  return editDoneResult(report);
+}
+
+/** `edit --json`: one JSON document on stdout whatever happens, logs on stderr. */
+async function editJson(argv: readonly string[], io: CliIo, log: Log): Promise<number> {
+  let kitDir: string | null = null;
+  let result: EditResult;
+  try {
+    result = await runEditCommand(argv, io, log, (dir) => {
+      kitDir = dir;
+    });
+  } catch (error) {
+    const described = describeError(error);
+    log(described.message);
+    result = editStoppedResult(
+      described.exitCode,
+      described.message,
+      kitDir,
+      described.flags,
+      error instanceof EditRejected ? error.rejected : undefined,
+    );
   }
   io.stdout(`${JSON.stringify(result, null, 2)}\n`);
   return result.exitCode;
@@ -479,10 +641,15 @@ export async function main(argv: readonly string[], io: CliIo = PROCESS_IO): Pro
   if (command === 'kit' && json) {
     return kitJson(rest, io, log);
   }
+  if (command === 'edit' && json) {
+    return editJson(rest, io, log);
+  }
   try {
     switch (command) {
       case 'kit':
         return (await runKitCommand(rest, io, log, false, () => undefined)).exitCode;
+      case 'edit':
+        return (await runEditCommand(rest, io, log, () => undefined)).exitCode;
       case 'doctor':
         return await doctor(rest, io, log);
       case 'schema':

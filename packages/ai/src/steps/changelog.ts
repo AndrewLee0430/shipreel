@@ -38,6 +38,7 @@ import {
   sceneGuardContext,
   sceneLengthFlags,
   scenesFromText,
+  showcaseKeys,
   StoryboardError,
   userContent,
   withLimits,
@@ -830,7 +831,9 @@ export async function changelogSceneText(
 /** The changelog storyboard of a scene text, in code: clips, calm cuts, shots and music seeded by kit and template. */
 export function changelogFromText(text: SceneText, input: StoryboardInput): StoryboardResult {
   const random = seededRandom(`${input.kitId}:${input.templateId}`);
-  const scenes = changelogShots(applyShots(scenesFromText(text.scenes, input), input, random));
+  const scenes = changelogShots(
+    applyShots(scenesFromText(text.scenes, input), input, random, showcaseKeys(text.scenes, input)),
+  );
   const track = input.music === undefined ? undefined : pickMusic(scenes, input.music, random);
   const board = StoryboardSchema.parse({
     kitId: input.kitId,

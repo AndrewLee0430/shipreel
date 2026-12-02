@@ -729,11 +729,13 @@ describe('renderKit end to end (Stage map S4 exit check)', () => {
     };
     const deps = { ...DEFAULT_RENDER_DEPS, bundle: () => Promise.resolve(serveUrl) };
     const result = await renderKit(input, deps);
+    // In render order (`renderOrder`, T16 C): the ffmpeg clips first, then the video and its cover. This test kept
+    // the order before T16 C until T46 ran the render tests again.
     expect(result.files.map((file) => file.kind)).toEqual([
-      'video',
-      'thumbnail',
       'gif',
       'silent_mp4',
+      'video',
+      'thumbnail',
     ]);
     expect((await readdir(outDir)).length).toBe(4);
     const cover = result.files.find((file) => file.kind === 'thumbnail');

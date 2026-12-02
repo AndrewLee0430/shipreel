@@ -6,6 +6,7 @@ import { TEMPLATE_VERSIONS } from '@shipreel/compositions';
 import type {
   AnglePrefill,
   AssetMasks,
+  HookPlatform,
   Locale,
   MusicMood,
   OutputSelection,
@@ -19,6 +20,8 @@ import {
   CopyPlatformSchema,
   defaultOutputSelection,
   HexColorSchema,
+  HOOK_OPTIONS_PER_PLATFORM,
+  HookPlatformSchema,
   HttpUrlSchema,
   ImageCardRatioSchema,
   inputLevel,
@@ -145,6 +148,23 @@ export interface KitOptions {
 export const BRAINS = ['openrouter', 'agent'] as const;
 export type Brain = (typeof BRAINS)[number];
 
+/**
+ * `pnpm cli edit` (T44, I18): a text edit or hook switch on a finished kit folder, with the 20 s preview's and the results
+ * page's rules (PRD F-4, F-5). No edit flag: list the kit's editable lines and hooks.
+ */
+export interface EditOptions {
+  readonly kitDir: string;
+  readonly claim?: string;
+  readonly cta?: string;
+  /** A scene's line in the primary locale, by scene id (`--caption <sceneId>=<text>`). */
+  readonly captions: readonly { readonly sceneId: string; readonly text: string }[];
+  /** The hook a platform's post opens with, 1–3 as listed (`--hook <platform>=<n>`). */
+  readonly hooks: readonly { readonly platform: HookPlatform; readonly option: number }[];
+  /** Absent: the brain the kit was made with. */
+  readonly brain?: Brain;
+  readonly json: boolean;
+}
+
 export interface ResearchOptions {
   readonly kitId: string;
   /** Absent: angles from the notes and the recording only (UX3.1; no capture, no competitors). */
@@ -175,6 +195,9 @@ export const USAGE = `ShipReel CLI: a release kit from a screen recording and yo
 
 Usage:
   pnpm cli kit --update <notes.md> [--recording <file>]... [--screenshot <file>]... [options]
+  pnpm cli edit --kit <dir> [--claim <text>] [--cta <text>] [--caption <sceneId>=<text>]...
+                [--hook <platform>=<1-3>]... [--brain openrouter|agent] [--json]
+                (change a finished kit's text, then re-render what it shows; no edit flag: list the lines)
   pnpm cli matrix --kit <kit dir>... [--out <dir>] [--plan free] [--templates a,b] [--ratios 16:9,9:16,4:5]
   pnpm cli research --url <product url> [--notes <file>] [--competitor <url>]... [--reference <url>] [--locale en|zh-TW] [--out <dir>]
   pnpm cli doctor [--brain openrouter|agent] [--json]   (can this machine make a kit? set / missing, never values)
@@ -191,7 +214,8 @@ kit inputs:
   --url <url>            Product URL to capture (public pages only; blocked pages are skipped)
   --reference <url>      Reference site whose style (font class, light/dark, radius, density) the templates follow
   --cta <url>            Call-to-action link (defaults to --url)
-  --fact <text>          A fact the copy may state (numbers, comparisons); repeatable
+  --fact <text>          A fact the copy may state (numbers, comparisons) that the notes do not hold; repeatable.
+                         Every sentence of the notes with a number or comparison is a fact already
   --competitor <url>     Competitor URL, used only to keep its name out; repeatable, at most 3
   --masks <file>         Mask boxes: {"assetFile", "masks": [[x, y, w, h]]} or an array of them
   --brand-color <hex>    Brand color, e.g. #4f46e5; repeatable, at most 3 (default: inferred)
@@ -253,6 +277,21 @@ research (PRD F-4 Research mode: a Launch angles report; URLs without a scheme g
 
 exit codes: 0 done or declined · 1 failure · 2 bad arguments or input · 3 red flags under --yes · 4 OpenRouter
   credit limit · 5 answer needed (--brain agent: answer the request files, then re-run)
+
+edit (the 20 s preview's and the results page's rules, PRD F-4, F-5; each change is a new version in steps/brief.json):
+  --kit <dir>            A kit folder written by pnpm cli kit (it reads the kit's arguments from <dir>/kit-args.json)
+  --claim <text>         The claim; --cta <text>: the call to action (the button text, not the link)
+  --caption <id>=<text>  A scene's line in the kit's first locale, by scene id (no edit flag lists them with their
+                         limits); repeatable. A line over its limit, or emptied where it may not be, is refused (exit 2)
+  --hook <platform>=<n>  Write that platform's post again, opening with its hook n (1-3, as listed); a hook with a red
+                         flag cannot be chosen
+  --brain <brain>        Who translates the edit into the kit's other locales and writes the post again (default: the
+                         brain the kit was made with); one-locale text edits make no model call
+  --json                 One JSON result on stdout (pnpm cli schema edit)
+  A number typed in the edit is the user's own and counts as a fact; a comparison or a competitor name in the new
+  line is refused (exit 3) and nothing is saved. After a text edit the videos, the carousel, the cards and the GIF are
+  rendered again from the edited text (no posts are rewritten); after a hook switch only that post is written again.
+  Run the same edit again to finish one that stopped (exit 5 or a failure): files already up to date are reused.
 
 skill install (the agent skill, skills/shipreel/SKILL.md):
   --claude               Claude Code: <project>/.claude/skills/shipreel or ~/.claude/skills/shipreel
@@ -541,6 +580,82 @@ export function parseDoctorArgs(argv: readonly string[]): DoctorOptions {
   }
   return {
     brain: oneOf(values.brain, BRAINS, 'openrouter', '--brain'),
+    json: values.json === true,
+  };
+}
+
+/** Splits `<key>=<text>` at the first `=`; the text may hold more. */
+function keyed(value: string, flag: string, shape: string): [string, string] {
+  const at = value.indexOf('=');
+  const key = at < 0 ? '' : value.slice(0, at).trim();
+  if (key === '') {
+    throw new ArgsError(`${flag} "${value}": write it as ${shape}`);
+  }
+  return [key, value.slice(at + 1)];
+}
+
+/** `pnpm cli edit --kit <dir> …` (T44). */
+export function parseEditArgs(argv: readonly string[], cwd: string): EditOptions {
+  const { values, positionals } = guarded(() =>
+    parseArgs({
+      args: [...argv],
+      allowPositionals: true,
+      options: {
+        kit: { type: 'string' },
+        claim: { type: 'string' },
+        cta: { type: 'string' },
+        caption: { type: 'string', multiple: true },
+        hook: { type: 'string', multiple: true },
+        brain: { type: 'string' },
+        json: { type: 'boolean' },
+      },
+    }),
+  );
+  if (positionals.length > 0) {
+    throw new ArgsError(`Unexpected argument: ${positionals.join(' ')}`);
+  }
+  if (values.kit === undefined) {
+    throw new ArgsError('--kit <dir> is required (a folder written by `pnpm cli kit`)');
+  }
+  const captions = (values.caption ?? []).map((value) => {
+    const [sceneId, text] = keyed(value, '--caption', '<sceneId>=<text>');
+    return { sceneId, text };
+  });
+  const sceneIds = captions.map((caption) => caption.sceneId);
+  const twice = sceneIds.find((id, index) => sceneIds.indexOf(id) !== index);
+  if (twice !== undefined) {
+    throw new ArgsError(`--caption ${twice}: one line per scene`);
+  }
+  const hooks = (values.hook ?? []).map((value) => {
+    const [name, number] = keyed(value, '--hook', '<platform>=<1-3>');
+    const platform = HookPlatformSchema.safeParse(name);
+    if (!platform.success) {
+      throw new ArgsError(
+        `--hook ${name}: posts with hooks are ${HookPlatformSchema.options.join(', ')}`,
+      );
+    }
+    const option = Number(number.trim());
+    if (!Number.isInteger(option) || option < 1 || option > HOOK_OPTIONS_PER_PLATFORM) {
+      throw new ArgsError(
+        `--hook ${name}=${number}: the hook is a number from 1 to ${String(HOOK_OPTIONS_PER_PLATFORM)}`,
+      );
+    }
+    return { platform: platform.data, option };
+  });
+  const platforms = hooks.map((hook) => hook.platform);
+  const again = platforms.find((platform, index) => platforms.indexOf(platform) !== index);
+  if (again !== undefined) {
+    throw new ArgsError(`--hook ${again}: one hook per platform`);
+  }
+  return {
+    kitDir: resolve(cwd, values.kit),
+    ...(values.claim === undefined ? {} : { claim: values.claim }),
+    ...(values.cta === undefined ? {} : { cta: values.cta }),
+    captions,
+    hooks,
+    ...(values.brain === undefined
+      ? {}
+      : { brain: oneOf(values.brain, BRAINS, 'openrouter', '--brain') }),
     json: values.json === true,
   };
 }

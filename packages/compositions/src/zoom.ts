@@ -77,8 +77,9 @@ export function footageLayer(frameWidth: number, frameHeight: number, sourceAspe
 
 /**
  * Transform that makes `box` fill the frame as far as possible without showing anything outside the source.
- * The window stays inside the source frame, so edges never show empty space. `layer` is the footage layer
- * (`footageLayer`) when it differs from the frame.
+ * The window stays inside the source frame, so edges never show empty space, except below it as far as `box` itself
+ * reaches (T46: a full-bleed key region at the recording's bottom edge, lifted above the caption; the layout lays a
+ * solid bar over that space). `layer` is the footage layer (`footageLayer`) when it differs from the frame.
  */
 export function zoomTransform(
   box: Box,
@@ -95,9 +96,10 @@ export function zoomTransform(
     Math.max(1, Math.min(1 / Math.max(w, 1e-6), 1 / Math.max(h, 1e-6))),
   );
   const window = 1 / scale;
-  const clamp = (center: number): number => Math.min(1 - window / 2, Math.max(window / 2, center));
-  const left = clamp(x + w / 2) - window / 2;
-  const top = clamp(y + h / 2) - window / 2;
+  const clamp = (center: number, end: number): number =>
+    Math.min(end - window / 2, Math.max(window / 2, center));
+  const left = clamp(x + w / 2, 1) - window / 2;
+  const top = clamp(y + h / 2, Math.max(1, y + h)) - window / 2;
   return { scale, translateX: -left * frameWidth * scale, translateY: -top * frameHeight * scale };
 }
 
@@ -126,7 +128,7 @@ function layerTransform(
     Math.max(windowWidth / 2, (x + w / 2) * layer.width),
   );
   const centerY = Math.min(
-    layer.height - windowHeight / 2,
+    Math.max(1, y + h) * layer.height - windowHeight / 2,
     Math.max(windowHeight / 2, (y + h / 2) * layer.height),
   );
   return {

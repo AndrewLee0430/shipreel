@@ -118,7 +118,7 @@ describe('storyboard', () => {
     expect(zoomBoxFor([0.6, 0.05, 0.3, 0.12])).toEqual([0.575, 0, 0.35, 0.35]);
   });
 
-  it('keeps footage moving forward: a clip starts where the previous clip of the recording ended', async () => {
+  it('keeps footage moving forward: a clip never starts before the previous clip of the recording ended', async () => {
     const close = {
       ...understanding,
       keyMoments: [
@@ -147,8 +147,10 @@ describe('storyboard', () => {
     );
     expect(clips).toHaveLength(3);
     const [first, second] = clips;
-    // Without the rule the second clip would start at 6.5 s, replaying 6.5–first end.
-    expect(second?.startMs).toBe(first?.endMs);
+    // T46 (B11): the first clip ends on its key still (6.1 s), so the second opens 1.5 s before its moment, at 6.5 s;
+    // neither replays footage, and the second holds its own moment.
+    expect(first?.endMs).toBe(6100);
+    expect(second?.startMs).toBeGreaterThanOrEqual(first?.endMs ?? 0);
     expect(second?.startMs).toBeLessThanOrEqual(8000);
     expect(second?.endMs).toBeGreaterThan(8000);
   });

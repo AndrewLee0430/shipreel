@@ -87,10 +87,10 @@ describe('pnpm cli matrix', () => {
     expect(
       rendered.map((entry) => `${entry.template}@${entry.version} ${entry.ratio ?? ''}`),
     ).toEqual([
-      'feature-drop@2.1.0 16:9',
-      'feature-drop@2.1.0 4:5',
-      'integration@2.1.0 16:9',
-      'integration@2.1.0 4:5',
+      'feature-drop@2.2.0 16:9',
+      'feature-drop@2.2.0 4:5',
+      'integration@2.2.0 16:9',
+      'integration@2.2.0 4:5',
     ]);
     expect(rendered.every((entry) => entry.resolution === '720p' && entry.watermark)).toBe(true);
     expect(rows).toHaveLength(4);

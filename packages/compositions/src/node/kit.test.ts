@@ -408,9 +408,11 @@ describe('renderKit: plan, masks and reuse', () => {
       watermark: false,
     };
     // Computed with the UX3 build (commit 7dfb2ae) on the same sample input; Q3 renamed every output once (template
-    // 2.1.0: type-on, shape reveals, logo plates, full-bleed crops; UX3 names 44b0494c253d and 1d4e1b103768).
-    expect(outputHash(base, spec)).toBe('875b1998f430');
-    expect(outputHash(base, { ...spec, ratio: '9:16' })).toBe('224d8da74fd7');
+    // 2.1.0: type-on, shape reveals, logo plates, full-bleed crops; UX3 names 44b0494c253d and 1d4e1b103768), and T46
+    // once more (template 2.2.0: full-bleed views below the recording, edge-keeping push-ins; Q3 names 875b1998f430 and
+    // 224d8da74fd7).
+    expect(outputHash(base, spec)).toBe('c775ca03cf5e');
+    expect(outputHash(base, { ...spec, ratio: '9:16' })).toBe('bb9a5bd8a333');
     const audio = { music: { path: '/a/track.mp3', offsetMs: 4000 }, click: '/a/click.ogg' };
     const tracked = {
       ...base,
@@ -422,10 +424,11 @@ describe('renderKit: plan, masks and reuse', () => {
     };
     // Videos with mixed audio were renamed once by Q2.1 (MIX_VERSION 2 joined their hash; UX3 names: 8faacdad2072
     // and 90509a99c3fe), so a video mixed with the pre-Q2 1 s fade is rendered again, not reused; then by Q3 (Q2.1
-    // names 4730571adb83 and 7741a7625ceb; MIX_VERSION 3 adds per-effect gain for the changelog whoosh).
+    // names 4730571adb83 and 7741a7625ceb; MIX_VERSION 3 adds per-effect gain for the changelog whoosh), and by T46's
+    // template 2.2.0 (Q3 names 6825a29dab5b and 1369c4f2c6f2).
     expect(MIX_VERSION).toBe(3);
-    expect(outputHash({ ...base, audio }, spec)).toBe('6825a29dab5b');
-    expect(outputHash(tracked, spec)).toBe('1369c4f2c6f2');
+    expect(outputHash({ ...base, audio }, spec)).toBe('8c0d50732e54');
+    expect(outputHash(tracked, spec)).toBe('adb50cc3b8bc');
   });
 
   it('a mix version bump renames only the videos that carry mixed audio (Q2.1)', () => {
@@ -543,7 +546,7 @@ describe('renderKit: plan, masks and reuse', () => {
           { ...standard, videoStoryboard: planMotion(standard.storyboard).storyboard },
           spec('video'),
         ),
-      ).toBe('875b1998f430');
+      ).toBe('c775ca03cf5e');
       expect(outputHash(changed, spec('video'))).not.toBe(outputHash(standard, spec('video')));
       expect(outputHash(again, spec('video'))).toBe(outputHash(changed, spec('video')));
       for (const kind of ['thumbnail', 'carousel', 'gif'] as const) {

@@ -1,4 +1,5 @@
 import type {
+  Box,
   Brief,
   FootageTimeline,
   MusicTrackInfo,
@@ -7,7 +8,10 @@ import type {
 } from '@shipreel/schema';
 import {
   alignMusic,
+  belowSource,
+  bleedFramingIssues,
   BOLD_SHOTS,
+  CAMERA_SHOTS,
   DENSITY_COLS,
   DENSITY_ROWS,
   FootageTimelineSchema,
@@ -20,10 +24,20 @@ import { describe, expect, it } from 'vitest';
 import { createFakeClient } from '../testing/fake-client.js';
 import { planShots, seededRandom } from './shots.js';
 import type { StoryboardInput } from './storyboard.js';
-import { cropWindow, keyStillAt, storyboard, zoomBoxFor } from './storyboard.js';
+import {
+  bleedWindow,
+  cropWindow,
+  keyStillAt,
+  showcaseScenes,
+  storyboard,
+  zoomBoxFor,
+} from './storyboard.js';
 
-// Q1 storyboard behaviour (ARCHITECTURE §8 v1.6): no replay, settled stills and clip starts, continuous zooms with a
-// pull-back, seeded shots, caption bands off dense UI, and the music pick.
+// Q1 storyboard behaviour (ARCHITECTURE §8 v1.6): no replay, settled stills and clip starts, continuous zooms, seeded
+// shots, full-bleed crops, and the music pick. T46 (B11): each clip ends on its key still and holds it, and full-bleed
+// views keep the key region in view and clear of the caption.
+
+const FULL_BOX: Box = [0, 0, 1, 1];
 
 type Span = readonly [number, number];
 
@@ -149,8 +163,11 @@ describe('clips: no replay, time order, continuous camera', () => {
     for (let i = 1; i < clips.length; i += 1) {
       expect(clips[i]?.startMs ?? 0).toBeGreaterThanOrEqual(clips[i - 1]?.endMs ?? 0);
     }
-    // The second moment (2 s) was already inside the first clip, so the second clip continues it.
-    expect(clips[1]?.startMs).toBe(clips[0]?.endMs);
+    // B11: the first clip stops at the next moment (2 s); the second ends on its key still (9.3 s, the summary
+    // settled), so it starts later than 2 s; the third moment (10 s) follows at once, so it continues the second.
+    expect(clips[0]?.endMs).toBe(2000);
+    expect(clips[1]?.endMs).toBe(9400);
+    expect(clips[2]?.startMs).toBe(clips[1]?.endMs);
   });
 
   /** A 1.2:1 recording stays framed, so these show the camera plan before full-bleed views (Q3 A4). */
@@ -161,25 +178,168 @@ describe('clips: no replay, time order, continuous camera', () => {
   it('continues the camera from the previous box instead of resetting the zoom', async () => {
     const board = await build({ assets: framed });
     const [first, second, third] = showcases(board.scenes);
-    expect(second?.zoom?.keyframes[0]?.box).toEqual(first?.zoom?.keyframes.at(-1)?.box);
-    expect(second?.zoom?.keyframes[0]?.box).not.toEqual([0, 0, 1, 1]);
-    // The third clip jumps ahead in time, so it opens wide again.
-    expect(third?.zoom?.keyframes[0]?.box).toEqual([0, 0, 1, 1]);
+    expect(third?.zoom?.keyframes[0]?.box).toEqual(second?.zoom?.keyframes.at(-1)?.box);
+    expect(third?.zoom?.keyframes[0]?.box).not.toEqual([0, 0, 1, 1]);
+    // The second clip starts well after the first one ends (it ends on its own key still), so it opens wide again.
+    expect(second?.source?.startMs).toBeGreaterThan((first?.source?.endMs ?? 0) + 300);
+    expect(second?.zoom?.keyframes[0]?.box).toEqual([0, 0, 1, 1]);
   });
 
-  it('pulls back when the key moment ends early', async () => {
+  it('holds the key region instead of pulling back: the clip stops before the screen changes (B11)', async () => {
     const changing = timeline({ durationMs: 13_800, major: [1800] });
     const board = await build({ timelines: { rec: changing }, assets: framed });
     const first = showcases(board.scenes)[0];
     const keys = first?.zoom?.keyframes ?? [];
-    expect(keys.at(-1)?.box).toEqual([0, 0, 1, 1]);
-    expect(
-      keys.some(
-        (key) => key.box.join() === zoomBoxFor(vela.keyMoments[0]?.box ?? box(0, 0, 1, 1)).join(),
-      ),
-    ).toBe(true);
-    const lastMs = keys.at(-1)?.atMs ?? 0;
-    expect(lastMs).toBeLessThan(((first?.durationFrames ?? 0) / VIDEO_FPS) * 1000);
+    // The camera lands on the key region and stays there; the footage freezes on the key still (0 s).
+    expect(keys.at(-1)?.box).toEqual(zoomBoxFor(vela.keyMoments[0]?.box ?? box(0, 0, 1, 1)));
+    expect(first?.source?.endMs).toBeLessThan(1800);
+  });
+});
+
+/** The acme export recording of the T42–T44 live kits (B11): 1280×720, 15.5 s; the export dialog opens at 7.6 s
+ * (the menu closes) and closes at 13 s, when the download toast appears at the bottom right. */
+const acme: ProductUnderstanding = {
+  summary: 'Saved reports export to CSV in one click.',
+  audienceGuess: 'existing_users',
+  keyMoments: [
+    { assetId: 'rec', atMs: 6000, box: box(0.8, 0.12, 0.1999, 0.26), reason: 'The menu opens' },
+    { assetId: 'rec', atMs: 8000, box: box(0.33, 0.35, 0.33, 0.3), reason: 'The export dialog' },
+    { assetId: 'rec', atMs: 12_000, box: box(0.33, 0.33, 0.33, 0.33), reason: 'Ready to download' },
+    { assetId: 'rec', atMs: 14_000, box: box(0.76, 0.88, 0.22, 0.12), reason: 'Downloaded' },
+  ],
+};
+const acmeAsset = { kind: 'recording' as const, durationMs: 15_500, width: 1280, height: 720 };
+const acmeInput: StoryboardInput = {
+  ...input,
+  kitId: 'acme',
+  understanding: acme,
+  brief: { ...brief, proofMoment: acme.keyMoments[3] },
+  assets: { rec: acmeAsset },
+  timelines: { rec: timeline({ durationMs: 15_500, major: [7600, 13_000] }) },
+};
+const acmeAnswer = {
+  ...answer,
+  showcases: [0, 2, 3].map((momentIndex) => ({
+    momentIndex,
+    captions: [{ locale: 'en', text: acme.keyMoments[momentIndex]?.reason ?? '' }],
+  })),
+};
+
+/** A showcase of acme key moment `index` that lasts `frames`. */
+function acmeShowcase(index: number, frames: number) {
+  const moment = acme.keyMoments[index];
+  if (moment === undefined) {
+    throw new Error(`no acme moment ${String(index)}`);
+  }
+  return { id: `showcase-${String(index)}`, moment, asset: acmeAsset, frames, captions: {} };
+}
+
+describe('B11: a showcase holds the state its key moment captures', () => {
+  it('ends each clip on its key still and freezes there: no footage after the moment (menu, ready, downloaded)', () => {
+    const scenes = showcaseScenes(
+      [acmeShowcase(0, 126), acmeShowcase(2, 105), acmeShowcase(3, 105)],
+      acmeInput,
+    );
+    expect(scenes.map((scene) => scene.source)).toEqual([
+      { assetId: 'rec', startMs: 4500, endMs: 6100 },
+      { assetId: 'rec', startMs: 10_500, endMs: 12_100 },
+      { assetId: 'rec', startMs: 12_500, endMs: 14_100 },
+    ]);
+    // Before T46 the menu clip ran to 8.7 s (the dialog had replaced the menu at 7.6 s) and the ready clip to 14 s
+    // (the dialog closed at 13 s); each now stops on its own key still.
+    for (const scene of scenes) {
+      const { startMs, endMs } = scene.source ?? { startMs: 0, endMs: 0 };
+      expect(scene.still?.atMs).toBeGreaterThanOrEqual(startMs);
+      expect(scene.still?.atMs).toBeLessThan(endMs);
+      expect(scene.zoom?.keyframes.at(-1)?.box).not.toEqual([0, 0, 1, 1]);
+    }
+  });
+
+  it('a moment late in a long clip: the clip stops at the next moment, which then plays in its own scene (T43)', () => {
+    // A 6 s "ready" scene used to run 10.5–15.5 s, so the "downloaded" clip started at 15 s, after its moment (14 s).
+    const [ready, toast] = showcaseScenes([acmeShowcase(2, 180), acmeShowcase(3, 105)], acmeInput);
+    expect(ready?.source?.endMs).toBeLessThanOrEqual(13_000);
+    expect(toast?.source?.startMs).toBeLessThanOrEqual(14_000);
+    expect(toast?.source?.endMs).toBeGreaterThan(14_000);
+    // Without a timeline the clip still never runs into the next moment.
+    const blind = showcaseScenes([acmeShowcase(2, 180), acmeShowcase(3, 105)], {
+      ...acmeInput,
+      timelines: {},
+    });
+    expect(blind[0]?.source?.endMs).toBeLessThanOrEqual(14_000);
+    expect(blind[1]?.source?.startMs).toBeLessThanOrEqual(14_000);
+  });
+
+  it('a key still that settles late in the window ends the clip there, dropping the lead-in rather than the state', () => {
+    // Vela's second moment (2 s) only settles at 9.3 s: the clip ends on the settled summary and starts as late as
+    // the scene length needs.
+    const moment = vela.keyMoments[1];
+    const asset = input.assets.rec;
+    if (moment === undefined || asset === undefined) {
+      throw new Error('the Vela fixture changed');
+    }
+    const [summary] = showcaseScenes(
+      [{ id: 'summary', moment, asset, frames: 105, captions: {} }],
+      input,
+    );
+    expect(summary?.source).toEqual({ assetId: 'rec', startMs: 5900, endMs: 9400 });
+    expect(summary?.still?.atMs).toBe(9300);
+  });
+});
+
+describe('B11: full-bleed framing keeps the key region in view and clear of the caption', () => {
+  const landingOf = (scene: Scene | undefined) => scene?.zoom?.keyframes.at(-1)?.box ?? FULL_BOX;
+  const keyOf = (index: number) => acme.keyMoments[index]?.box ?? FULL_BOX;
+
+  it('a small box against the bottom-right edge (the download toast): the view reaches below the recording and lifts it above the caption band', async () => {
+    const board = await build(acmeInput, acmeAnswer);
+    const toast = showcases(board.scenes).find((scene) => scene.still?.atMs === 14_000);
+    expect(toast?.shot?.framing).toBe('bleed');
+    const landing = landingOf(toast);
+    expect(bleedFramingIssues(landing, keyOf(3), toast?.shot?.camera)).toEqual([]);
+    expect(belowSource(landing)).toBeGreaterThan(0);
+    // The scene opens on its own crop (it does not continue the previous clip), which frames the toast too.
+    const opening = toast?.zoom?.keyframes[0]?.box ?? FULL_BOX;
+    expect(bleedFramingIssues(opening, keyOf(3), toast?.shot?.camera)).toEqual([]);
+  });
+
+  it('a box whose bottom fell under the caption band (the export dialog at 72 % of the view) is lifted above it', () => {
+    const dialog = keyOf(1);
+    const aspect = 1280 / 720;
+    // The old view kept only the zoom box above the band: the dialog's bottom landed at 72.4 % of the frame.
+    const old: Box = [0.32, 0.325, 0.35 / 0.78, 0.35 / 0.78];
+    expect(bleedFramingIssues(old, dialog)).toContain('the key region reaches the caption band');
+    expect(bleedFramingIssues(bleedWindow(zoomBoxFor(dialog), aspect, dialog), dialog)).toEqual([]);
+  });
+
+  it('every view it picks meets the framing contract: boxes across the frame, four recording shapes, every camera', () => {
+    const sizes: [number, number][] = [
+      [0.12, 0.08],
+      [0.22, 0.12],
+      [0.33, 0.3],
+      [0.5, 0.4],
+    ];
+    for (const aspect of [1.3, 1.6, 16 / 9, 2.05]) {
+      for (const camera of CAMERA_SHOTS) {
+        for (const [w, h] of sizes) {
+          for (const x of [0, 0.1, 0.4, 0.7, 1 - w].filter((left) => left + w <= 1)) {
+            for (const y of [0, 0.1, 0.45, 0.8, 1 - h].filter((top) => top + h <= 1)) {
+              const key: Box = [x, y, w, h];
+              const zoom = zoomBoxFor(key);
+              const where = `${String(aspect)} ${camera} ${key.join()}`;
+              expect(
+                bleedFramingIssues(bleedWindow(zoom, aspect, key, camera), key, camera),
+                where,
+              ).toEqual([]);
+              expect(
+                bleedFramingIssues(cropWindow(aspect, zoom, undefined, key, camera), key, camera),
+                where,
+              ).toEqual([]);
+            }
+          }
+        }
+      }
+    }
   });
 });
 
@@ -284,9 +444,9 @@ describe('shots', () => {
       // Not the whole frame, and 16:9 in pixels unless it continues the previous clip's view.
       expect(opening).not.toEqual([0, 0, 1, 1]);
     }
-    const [one, two] = showcases(board.scenes);
-    // The second clip continues the first: it opens on the view the first ended on.
-    expect(two?.zoom?.keyframes[0]?.box).toEqual(one?.zoom?.keyframes.at(-1)?.box);
+    const [one, two, three] = showcases(board.scenes);
+    // The third clip continues the second: it opens on the view the second ended on.
+    expect(three?.zoom?.keyframes[0]?.box).toEqual(two?.zoom?.keyframes.at(-1)?.box);
     const first = one?.zoom?.keyframes[0]?.box ?? [0, 0, 0, 0];
     expect((first[2] * aspect) / first[3]).toBeCloseTo(16 / 9, 2);
   });

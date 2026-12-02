@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import type { LlmClient, RejectedEdit } from '@shipreel/ai';
+import type { LlmClient, RejectedEdit, TextEditResult } from '@shipreel/ai';
 import { applyTextEdits } from '@shipreel/ai';
 import type {
   BriefFlag,
@@ -89,16 +89,27 @@ export interface TextEditOutcome {
   readonly calls: readonly LlmCall[];
 }
 
+/** A text edit worked out on a kit folder and not saved yet (T44: `pnpm cli edit` refuses before it saves). */
+export interface PlannedTextEdit {
+  readonly saved: {
+    readonly step: BriefStep;
+    readonly calls: LlmCall[];
+    readonly createdAt: string;
+  };
+  readonly result: TextEditResult;
+  /** The P3 translation, if the edit made one. */
+  readonly calls: readonly LlmCall[];
+}
+
 /**
- * Applies a text edit to a kit folder (the 20 s preview, or the results page's Apply): limits, guardrails, the typed
- * numbers as facts, the P3 translation, and the edit distance; saves a new brief version when anything changed.
+ * Works out a text edit on a kit folder (limits, guardrails, the typed numbers as facts, the P3 translation, the edit
+ * distance) without saving it.
  */
-export async function editKitText(
+export async function planKitTextEdit(
   options: KitTextOptions,
   edits: TextEdits,
-  deps: KitTextDeps,
-  source: 'preview' | 'results',
-): Promise<TextEditOutcome> {
+  deps: Pick<KitTextDeps, 'client'>,
+): Promise<PlannedTextEdit> {
   const saved = await readBriefStep(options.outDir);
   const step = saved.step;
   const brief = briefOf(step);
@@ -126,14 +137,25 @@ export async function editKitText(
     },
     { client: deps.client },
   );
-  const data = result.data;
+  return { saved, result: result.data, calls: result.calls };
+}
+
+/** Saves a planned text edit as a new brief version when anything changed (P1), keeping the brief step's calls (B3). */
+export async function saveKitTextEdit(
+  options: KitTextOptions,
+  plan: PlannedTextEdit,
+  deps: Pick<KitTextDeps, 'now'>,
+  source: 'preview' | 'results',
+): Promise<TextEditOutcome> {
+  const { saved, result: data, calls } = plan;
+  const step = saved.step;
   if (!data.changed) {
     return {
       step,
       changed: false,
       rejected: data.rejected,
-      blockers: previewBlockers(brief, step.sceneText),
-      calls: result.calls,
+      blockers: previewBlockers(briefOf(step), step.sceneText),
+      calls,
     };
   }
   const next = withBriefVersion(step, {
@@ -144,14 +166,27 @@ export async function editKitText(
     ...(data.sceneText === undefined ? {} : { sceneText: data.sceneText }),
     editDistance: data.editDistance,
   });
-  await writeBriefStep(options, next, [...saved.calls, ...result.calls], saved.createdAt);
+  await writeBriefStep(options, next, [...saved.calls, ...calls], saved.createdAt);
   return {
     step: next,
     changed: true,
     rejected: data.rejected,
     blockers: previewBlockers(data.brief, data.sceneText),
-    calls: result.calls,
+    calls,
   };
+}
+
+/**
+ * Applies a text edit to a kit folder (the 20 s preview, or the results page's Apply): limits, guardrails, the typed
+ * numbers as facts, the P3 translation, and the edit distance; saves a new brief version when anything changed.
+ */
+export async function editKitText(
+  options: KitTextOptions,
+  edits: TextEdits,
+  deps: KitTextDeps,
+  source: 'preview' | 'results',
+): Promise<TextEditOutcome> {
+  return saveKitTextEdit(options, await planKitTextEdit(options, edits, deps), deps, source);
 }
 
 /**

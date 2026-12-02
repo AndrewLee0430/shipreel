@@ -1,5 +1,6 @@
 import { basename } from 'node:path';
 
+import type { RejectedEdit } from '@shipreel/ai';
 import type { BriefFlag, OutputFlag } from '@shipreel/schema';
 import {
   BriefFlagReasonSchema,
@@ -11,6 +12,7 @@ import {
 } from '@shipreel/schema';
 import { z } from 'zod';
 
+import type { EditReport } from './edit.js';
 import type { KitReport } from './kit.js';
 
 // `pnpm cli kit --json` (T42, PRD §10 代理技能): exactly one JSON document on stdout, whatever happens; every log line
@@ -208,6 +210,224 @@ export function stoppedResult(
     ...empty,
     message,
     outDir,
+    flags: flagsOf(flags),
+  };
+}
+
+// `pnpm cli edit --json` (T44): one JSON document on stdout, like the kit's. `pnpm cli schema edit` prints its schema.
+
+export const EDIT_RESULT_STATUSES = [
+  'done',
+  'answer_needed',
+  'rejected',
+  'red_flags',
+  'failed',
+  'bad_input',
+] as const;
+export type EditResultStatus = (typeof EDIT_RESULT_STATUSES)[number];
+
+const EditFlagSchema = z.object({
+  /** The output (`social:x:en`, `storyboard`, …) or `brief`. */
+  output: z.string(),
+  field: z.string(),
+  text: z.string(),
+  reason: BriefFlagReasonSchema,
+  red: z.boolean(),
+});
+
+export const EditResultSchema = z
+  .object({
+    kind: z.literal('shipreel.edit.result'),
+    version: z.literal(1),
+    /**
+     * done (exit 0: saved and re-rendered, or nothing to change; with no edit flag, the lines are listed) ·
+     * answer_needed (exit 5: answer `pending`, then run `continue`, the same edit) · rejected (exit 2: a line over its
+     * limit, emptied, no such scene, or a hook that cannot be chosen; see `rejected` and `message`; nothing saved) ·
+     * red_flags (exit 3: the new line has an unbacked comparison or a competitor name; see `flags`; nothing saved) ·
+     * failed (exit 1 or 4) · bad_input (exit 2: arguments, the kit folder or its saved files; see `message`).
+     */
+    status: z.enum(EDIT_RESULT_STATUSES),
+    exitCode: z.int().min(0).max(5),
+    message: z.string().nullable(),
+    kitDir: z.string().nullable(),
+    /** The kit text's version after the edit (steps/brief.json); null when the edit stopped before reading it. */
+    briefVersion: z.int().min(1).nullable(),
+    /** A new version was saved. */
+    changed: z.boolean(),
+    /** From the generated text (0 = as generated), measured on the primary locale (P4). */
+    editDistance: z.number().min(0).nullable(),
+    /** The fields refused (exit 2). */
+    rejected: z.array(
+      z.object({
+        /** `claim`, `cta` or `scenes.<sceneId>.captions`. */
+        field: z.string(),
+        locale: LocaleSchema,
+        reason: z.enum(['empty', 'over_limit', 'not_editable', 'translation_over_limit']),
+        /** The limit it went over: characters without spaces, or the claim's words (en) / characters (zh-TW). */
+        limit: z.int().nullable(),
+      }),
+    ),
+    /** The editable lines after the edit (primary locale): what `--claim`, `--cta` and `--caption <sceneId>` change. */
+    lines: z.array(
+      z.object({
+        field: z.enum(['claim', 'cta', 'caption']),
+        sceneId: z.string().nullable(),
+        sceneKind: z.string().nullable(),
+        locale: LocaleSchema,
+        text: z.string(),
+        /** Characters (spaces not counted) the line may hold; null: no scene shows it. */
+        limit: z.int().nullable(),
+      }),
+    ),
+    /** Each post's hooks (1–3): `chosen` opens the post; a `red` hook cannot be chosen. */
+    hooks: z.array(
+      z.object({
+        platform: CopyPlatformSchema,
+        chosen: z.int().min(1).nullable(),
+        options: z.array(z.object({ n: z.int().min(1), text: z.string(), red: z.boolean() })),
+      }),
+    ),
+    /** Files the edit rendered or wrote again (absolute paths). */
+    files: z.array(
+      z.object({
+        path: z.string(),
+        kind: FileKindSchema,
+        ratio: RatioSchema.nullable(),
+        locale: LocaleSchema,
+        platform: CopyPlatformSchema.nullable(),
+      }),
+    ),
+    /** Flags of the kit's text after the edit and of a post written again; the red flags that refused it otherwise. */
+    flags: z.array(EditFlagSchema),
+    /** A text edit of a kit made with `--stills`: the key stills cut again from the new videos, and their contact sheet. */
+    stills: z.array(
+      z.object({
+        path: z.string(),
+        ratio: RatioSchema,
+        locale: LocaleSchema,
+        sceneId: z.string(),
+        frame: z.int().min(0),
+      }),
+    ),
+    contactSheet: z.string().nullable(),
+    pending: z.array(z.object({ path: z.string(), task: z.string(), n: z.int().min(1) })),
+    continue: z.object({ argv: z.array(z.string()), command: z.string() }).nullable(),
+    /** The edit's own model calls (translation, post) and time; null when it stopped. */
+    cost: z
+      .object({
+        brain: z.enum(['openrouter', 'agent']),
+        usd: z.number().min(0),
+        llmCalls: z.int().min(0),
+        wallSeconds: z.number().min(0),
+      })
+      .nullable(),
+  })
+  .strict();
+export type EditResult = z.infer<typeof EditResultSchema>;
+
+const emptyEdit: Omit<EditResult, 'kind' | 'version' | 'status' | 'exitCode'> = {
+  message: null,
+  kitDir: null,
+  briefVersion: null,
+  changed: false,
+  editDistance: null,
+  rejected: [],
+  lines: [],
+  hooks: [],
+  files: [],
+  flags: [],
+  stills: [],
+  contactSheet: null,
+  pending: [],
+  continue: null,
+  cost: null,
+};
+
+export function editDoneResult(report: EditReport): EditResult {
+  return {
+    kind: 'shipreel.edit.result',
+    version: 1,
+    status: 'done',
+    exitCode: 0,
+    ...emptyEdit,
+    kitDir: report.kitDir,
+    briefVersion: report.briefVersion,
+    changed: report.changed,
+    editDistance: report.editDistance,
+    lines: report.lines.map((line) => ({ ...line })),
+    hooks: report.hooks.map((hook) => ({
+      platform: hook.platform,
+      chosen: hook.chosen,
+      options: hook.options.map((option) => ({ ...option })),
+    })),
+    files: report.files.map((file) => ({
+      path: file.path,
+      kind: file.kind,
+      ratio: file.ratio ?? null,
+      locale: file.locale,
+      platform: file.platform ?? null,
+    })),
+    flags: flagsOf(report.flags),
+    stills: report.keyStills.map((still) => ({ ...still })),
+    contactSheet: report.contactSheet ?? null,
+    cost: {
+      brain: report.brain,
+      usd: report.usd,
+      llmCalls: report.llmCalls,
+      wallSeconds: report.wallSeconds,
+    },
+  };
+}
+
+export function editAnswerNeededResult(
+  kitDir: string,
+  pending: readonly string[],
+  next: { argv: readonly string[]; command: string },
+): EditResult {
+  const waiting = answerNeededResult(kitDir, pending, next);
+  return {
+    kind: 'shipreel.edit.result',
+    version: 1,
+    status: 'answer_needed',
+    exitCode: 5,
+    ...emptyEdit,
+    message: `${waiting.message ?? ''} Running the same edit again continues it.`,
+    kitDir,
+    pending: waiting.pending,
+    continue: waiting.continue,
+  };
+}
+
+/** An edit that stopped: rejected (with the fields), red flags (with the flags), or an error by its exit code. */
+export function editStoppedResult(
+  exitCode: number,
+  message: string,
+  kitDir: string | null,
+  flags: readonly (BriefFlag | OutputFlag)[] = [],
+  rejected?: readonly RejectedEdit[],
+): EditResult {
+  const status: EditResultStatus =
+    rejected !== undefined
+      ? 'rejected'
+      : flags.length > 0 && (exitCode === 3 || exitCode === 1)
+        ? 'red_flags'
+        : exitCode === 2
+          ? 'bad_input'
+          : 'failed';
+  return {
+    kind: 'shipreel.edit.result',
+    version: 1,
+    status,
+    exitCode,
+    ...emptyEdit,
+    message,
+    kitDir,
+    rejected: (rejected ?? []).map((entry) => ({
+      field: entry.field,
+      locale: entry.locale,
+      reason: entry.reason,
+      limit: entry.limit ?? null,
+    })),
     flags: flagsOf(flags),
   };
 }

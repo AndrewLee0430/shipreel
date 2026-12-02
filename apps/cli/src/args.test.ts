@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ArgsError,
+  parseEditArgs,
   parseKitArgs,
   parseMatrixArgs,
   parseResearchArgs,
@@ -220,5 +221,68 @@ describe('slug', () => {
   it('makes a kit id from a file name', () => {
     expect(slug('Acme Export — v2.1')).toBe('acme-export-v2-1');
     expect(slug('***')).toBe('kit');
+  });
+});
+
+describe('parseEditArgs (T44)', () => {
+  it('reads the kit folder, the text edits and the hooks (1-based, as listed)', () => {
+    const options = parseEditArgs(
+      [
+        '--kit',
+        'out/acme',
+        '--claim',
+        'Export any report as CSV',
+        '--caption',
+        'chapter-1=Pick = CSV',
+        '--caption',
+        'showcase-2=',
+        '--hook',
+        'x=2',
+        '--brain',
+        'agent',
+        '--json',
+      ],
+      cwd,
+    );
+    expect(options).toEqual({
+      kitDir: join(cwd, 'out/acme'),
+      claim: 'Export any report as CSV',
+      captions: [
+        { sceneId: 'chapter-1', text: 'Pick = CSV' },
+        { sceneId: 'showcase-2', text: '' },
+      ],
+      hooks: [{ platform: 'x', option: 2 }],
+      brain: 'agent',
+      json: true,
+    });
+  });
+
+  it("no edit flag lists the lines; the brain defaults to the kit's own (absent)", () => {
+    expect(parseEditArgs(['--kit', 'k'], cwd)).toEqual({
+      kitDir: join(cwd, 'k'),
+      captions: [],
+      hooks: [],
+      json: false,
+    });
+  });
+
+  it('rejects a missing kit, a caption or hook without "=", a hook out of 1-3 or on shorts, and repeats', () => {
+    expect(() => parseEditArgs([], cwd)).toThrow(/--kit <dir> is required/);
+    expect(() => parseEditArgs(['--kit', 'k', '--caption', 'Pick CSV'], cwd)).toThrow(
+      /<sceneId>=<text>/,
+    );
+    expect(() => parseEditArgs(['--kit', 'k', '--hook', 'x=4'], cwd)).toThrow(/from 1 to 3/);
+    expect(() => parseEditArgs(['--kit', 'k', '--hook', 'x=0'], cwd)).toThrow(/from 1 to 3/);
+    expect(() => parseEditArgs(['--kit', 'k', '--hook', 'shorts=1'], cwd)).toThrow(
+      /posts with hooks are x, linkedin, threads, instagram/,
+    );
+    expect(() =>
+      parseEditArgs(['--kit', 'k', '--caption', 'a=1', '--caption', 'a=2'], cwd),
+    ).toThrow(/one line per scene/);
+    expect(() => parseEditArgs(['--kit', 'k', '--hook', 'x=1', '--hook', 'x=2'], cwd)).toThrow(
+      /one hook per platform/,
+    );
+    expect(() => parseEditArgs(['--kit', 'k', '--brain', 'gpt'], cwd)).toThrow(ArgsError);
+    expect(() => parseEditArgs(['--kit', 'k', 'extra'], cwd)).toThrow(/Unexpected argument/);
   });
 });

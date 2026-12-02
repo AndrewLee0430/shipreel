@@ -1,6 +1,7 @@
 export * from './angles.js';
 export * from './brand.js';
 export * from './brief.js';
+export * from './framing.js';
 export * from './canonical.js';
 export * from './ingest.js';
 export * from './intent.js';

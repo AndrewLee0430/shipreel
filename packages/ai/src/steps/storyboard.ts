@@ -2,6 +2,7 @@ import type {
   AssetMasks,
   Box,
   Brief,
+  CameraShot,
   FootageTimeline,
   HookPlatform,
   KeyMoment,
@@ -21,11 +22,12 @@ import type {
 } from '@shipreel/schema';
 import {
   alignMusic,
+  BLEED_KEY_CLEAR,
+  CAMERA_HOLD,
   chosenHookIndex,
   countCharacters,
   dropSceneIndex,
   FIRST_FOOTAGE_MAX_FRAME,
-  holdUntilMs,
   LocaleSchema,
   measureClaim,
   measureReading,
@@ -37,6 +39,7 @@ import {
   STABLE_FRAME,
   stillShareIn,
   StoryboardSchema,
+  TIMELINE_STEP_MS,
   VIDEO_FPS,
   VIDEO_MAX_FRAMES,
   VIDEO_MIN_FRAMES,
@@ -60,9 +63,10 @@ import { choose, planShots, seededRandom } from './shots.js';
 
 // `storyboard` (ARCHITECTURE §5 step 5, §8 v1.6; PRD F-5, F-6, F-9): the writer picks key moments and writes
 // scene text in every selected locale. Code owns everything numeric: scene durations from reading speed (EVALS
-// A09), hook ≤ 90 frames (A07), total 450–900 frames (A08); clip windows that never replay footage, settled clip
-// starts and key stills from the footage timeline, continuous zooms that pull back when a moment ends early,
-// operator masks; and, seeded by kitId + templateId, the shot library picks and the music track.
+// A09), hook ≤ 90 frames (A07), total 450–900 frames (A08); clip windows that never replay footage and end on each
+// moment's key still (T46), settled clip starts and key stills from the footage timeline, continuous zooms, full-bleed
+// views that keep the key region clear of the caption (T46), operator masks; and, seeded by kitId + templateId, the
+// shot library picks and the music track.
 // T16 (ARCHITECTURE §5 20 秒預覽) splits it in two: `sceneText` (the LLM call, its checks, frozen scene lengths and
 // limits, guardrail flags) runs in the brief phase; `storyboardFromText` (code only) builds the storyboard from that
 // text, and from the text as the 20 s preview or the results page edited it. `storyboard` runs both.
@@ -80,8 +84,6 @@ const MIN_ZOOM_BOX = 0.35;
 const CONTINUOUS_GAP_MS = 300;
 /** A clip start moves at most this far forward to land on a settled frame. */
 const CLIP_START_NUDGE_MS = 700;
-/** How long the camera takes to pull back after a key moment ends. */
-const PULL_BACK_MS = 700;
 
 export interface StoryboardAssetInfo {
   readonly kind: 'recording' | 'screenshot';
@@ -327,12 +329,80 @@ const FULL: Box = [0, 0, 1, 1];
 /** Share of a full-bleed view the caption band covers (the layout reserves 22 % of the frame height). */
 const CAPTION_BAND = 0.22;
 
-/** The view for a full-bleed shot: the zoom box grown on the band side so the key region stays clear of the caption. */
-export function bleedView(box: Box, band: 'top' | 'bottom'): Box {
-  const [x, y, w, h] = box;
-  const height = Math.min(1, h / (1 - CAPTION_BAND));
-  const top = band === 'bottom' ? clamp(y, 0, 1 - height) : clamp(y + h - height, 0, 1 - height);
-  return [round4(x), round4(top), round4(w), round4(height)];
+/** The room a key region keeps from a side of a full-bleed view that does not lie on the recording's edge (B11). */
+function holdRoom(camera: CameraShot | undefined): { left: number; right: number; top: number } {
+  const push = CAMERA_HOLD.push;
+  return { left: camera === 'parallax' ? CAMERA_HOLD.drift : push, right: push, top: push };
+}
+
+/**
+ * A full-bleed window of the given size (0–1 of the source; the frame's aspect in source pixels) placed as near
+ * `x0, y0` as the key region allows (BACKLOG B11, T46; the contract is `bleedFramingIssues` in @shipreel/schema): on
+ * each side where the window does not lie on the recording's edge the key region keeps the room the camera's hold
+ * moves take, and it stays above BLEED_KEY_CLEAR. For a key region near the recording's bottom edge the window reaches
+ * below the recording (at most the bar under BLEED_KEY_CLEAR, which the layout makes solid). A key region too tall
+ * for the window keeps its top in view.
+ */
+function placeWindow(
+  key: Box,
+  width: number,
+  height: number,
+  x0: number,
+  y0: number,
+  camera: CameraShot | undefined,
+): Box {
+  const [kx, ky, kw, kh] = key;
+  const room = holdRoom(camera);
+  const highX = Math.max(0, kx - room.left * width);
+  const lowX = Math.min(1 - width, kx + kw + room.right * width - width);
+  const x = lowX <= highX ? clamp(x0, lowX, highX) : clamp(kx + kw / 2 - width / 2, 0, 1 - width);
+  const highY = Math.max(0, ky - room.top * height);
+  const lowY = ky + kh - BLEED_KEY_CLEAR * height;
+  const y = lowY <= highY ? clamp(y0, lowY, highY) : highY;
+  return [round4(x), round4(y), round4(width), round4(height)];
+}
+
+/**
+ * The frame's aspect in source pixels: the renderer draws footage within 1 % of 16:9 at the frame's own size
+ * (compositions `footageLayer`), any other landscape footage at its own aspect.
+ */
+function layerAspect(aspect: number): number {
+  const frame = 16 / 9;
+  return Math.abs(aspect - frame) / frame <= 0.01 ? frame : aspect;
+}
+
+/**
+ * The window a full-bleed showcase lands on: as tight as the zoom box with the caption band under it (the zoom of
+ * Q3 A4), centred where that zoom put it, then moved as little as the key region needs (`placeWindow`; looser when the
+ * key region and its room need more). Exact, so the renderer shows this window and nothing else. `zoom` is the
+ * scene's zoom box (`zoomBoxFor`), `key` the moment's own box (B11: the zoom box alone let a small box at the
+ * recording's edge fall under the caption).
+ */
+export function bleedWindow(zoom: Box, aspect: number, key: Box = zoom, camera?: CameraShot): Box {
+  const perWidth = (layerAspect(aspect) * 9) / 16;
+  const room = holdRoom(camera);
+  const [zx, zy, zw, zh] = zoom;
+  const zoomHeight = Math.min(1, zh / (1 - CAPTION_BAND));
+  const height = Math.min(
+    1,
+    perWidth,
+    Math.max(
+      zoomHeight,
+      zw * perWidth,
+      key[3] / (BLEED_KEY_CLEAR - room.top),
+      (key[2] / (1 - room.left - room.right)) * perWidth,
+    ),
+  );
+  const width = height / perWidth;
+  const top = clamp(zy, 0, 1 - zoomHeight);
+  return placeWindow(
+    key,
+    width,
+    height,
+    clamp(zx + zw / 2 - width / 2, 0, 1 - width),
+    clamp(top + zoomHeight / 2 - height / 2, 0, 1 - height),
+    camera,
+  );
 }
 
 /** Landscape footage from 1.3:1 (a browser window, Q3 A4) up to 2.05:1 fills a 16:9 frame; other shapes stay framed. */
@@ -358,11 +428,20 @@ const MIN_CROP_WIDTH = 0.6;
  * with the page's own banner under it). It holds the key region plus a margin, with the region above the caption
  * band when it fits; it is at least MIN_CROP_WIDTH wide. Among the tops that do this, it takes the one that shows
  * the least still content outside the region (`still`: a banner or sticky bar that does not change during the
- * clip), then the one nearest a natural framing (30 % of the spare height above the region). `aspect` is the
- * source's width / height; boxes are 0–1 of the source.
+ * clip), then the one nearest a natural framing (30 % of the spare height above the region). Last, `placeWindow`
+ * moves it as little as the key region needs (B11: the key region in view and clear of the caption, under the
+ * camera's hold moves). `aspect` is the source's width / height; boxes are 0–1 of the source; `box` is the zoom box,
+ * `key` the moment's own box.
  */
-export function cropWindow(aspect: number, box: Box, still?: (region: Box) => number): Box {
-  const perWidth = (aspect * 9) / 16;
+export function cropWindow(
+  aspect: number,
+  box: Box,
+  still?: (region: Box) => number,
+  key: Box = box,
+  camera?: CameraShot,
+): Box {
+  const perWidth = (layerAspect(aspect) * 9) / 16;
+  const room = holdRoom(camera);
   const [bx, by, bw, bh] = box;
   const kx = Math.max(0, bx - CROP_MARGIN);
   const ky = Math.max(0, by - CROP_MARGIN);
@@ -371,7 +450,13 @@ export function cropWindow(aspect: number, box: Box, still?: (region: Box) => nu
   const width = Math.min(
     1,
     1 / perWidth,
-    Math.max(kw, kh / (1 - CAPTION_BAND) / perWidth, MIN_CROP_WIDTH),
+    Math.max(
+      kw,
+      kh / (1 - CAPTION_BAND) / perWidth,
+      MIN_CROP_WIDTH,
+      key[3] / (BLEED_KEY_CLEAR - room.top) / perWidth,
+      key[2] / (1 - room.left - room.right),
+    ),
   );
   const height = width * perWidth;
   const left = clamp(kx + kw / 2 - width / 2, 0, 1 - width);
@@ -398,7 +483,7 @@ export function cropWindow(aspect: number, box: Box, still?: (region: Box) => nu
       ? candidate
       : best;
   }, natural);
-  return [round4(left), round4(top), round4(width), round4(height)];
+  return placeWindow(key, width, height, left, top, camera);
 }
 
 export interface ShowcasePlan {
@@ -435,7 +520,12 @@ interface PlacedShowcase extends ShowcasePlan {
 
 /**
  * Clips, zoom keyframes and stills of showcases in play order: footage of one recording plays forward and never
- * replays, a clip that continues the previous one keeps its camera, and a moment that ends early pulls back.
+ * replays, and a clip that continues the previous one keeps its camera. T46 (BACKLOG B11): a clip ends on its key
+ * still and the renderer holds that frame for the rest of the scene, so the scene shows the state its moment captures
+ * while the caption is read, never what follows (a menu closing, a dialog replaced, a toast fading). The window
+ * starts CLIP_PREROLL_MS before the moment, later when the scene is too short for the whole lead-in, and never runs
+ * into the next showcase's moment of the same recording, which plays in its own scene. The camera lands on the key
+ * region and stays (the pull-back on a moment that ended early had nothing left to pull back from).
  */
 export function showcaseScenes(
   showcases: readonly PlacedShowcase[],
@@ -453,12 +543,22 @@ export function showcaseScenes(
     let still = moment.atMs;
     let startBox: Box = FULL;
     let zoomAt = 1200;
-    let holdEndMs: number | undefined;
     if (asset.kind === 'recording') {
+      const later = showcases
+        .slice(index + 1)
+        .filter((next) => next.moment.assetId === moment.assetId)
+        .map((next) => next.moment.atMs);
+      if (timeline !== undefined) {
+        // The key still (BACKLOG B1, UX1 Step 5): see `keyStillAt`.
+        still = keyStillAt(timeline, moment.atMs, later);
+      }
       const clipMs = Math.min(msFor(frames), asset.durationMs);
       const before = previous.get(moment.assetId);
       const lo = before?.endMs ?? 0;
-      const nominal = Math.max(lo, moment.atMs - CLIP_PREROLL_MS);
+      // One timeline step past the key still: a settled sample's next sample is settled too, so the held frame is.
+      const nextMs = Math.min(...later.filter((at) => at >= moment.atMs), Number.POSITIVE_INFINITY);
+      const end = Math.max(lo, Math.min(asset.durationMs, still + TIMELINE_STEP_MS, nextMs));
+      const nominal = Math.min(end, Math.max(lo, moment.atMs - CLIP_PREROLL_MS, end - clipMs));
       // A clip that continues the previous one keeps the camera where it was (no zoom reset on the same screen).
       const continues = before !== undefined && nominal - lo <= CONTINUOUS_GAP_MS;
       let start = nominal;
@@ -467,36 +567,18 @@ export function showcaseScenes(
         const pick = settledFrameAt(
           timeline,
           nominal,
-          Math.min(nominal + CLIP_START_NUDGE_MS, moment.atMs),
+          Math.min(nominal + CLIP_START_NUDGE_MS, moment.atMs, end),
         );
         if (pick.settled) {
           start = pick.atMs;
         }
       }
-      const end = Math.min(asset.durationMs, start + clipMs);
-      start = Math.max(lo, Math.min(start, end - clipMs));
       source = { assetId: moment.assetId, startMs: start, endMs: end };
       if (before !== undefined && continues) {
         startBox = before.box;
       }
       zoomAt = Math.max(continues ? 600 : 300, Math.min(1500, moment.atMs - start - ZOOM_LEAD_MS));
-      if (timeline !== undefined) {
-        // The key still (BACKLOG B1, UX1 Step 5): see `keyStillAt`.
-        still = keyStillAt(
-          timeline,
-          moment.atMs,
-          showcases
-            .slice(index + 1)
-            .filter((later) => later.moment.assetId === moment.assetId)
-            .map((later) => later.moment.atMs),
-        );
-        // When the screen changes well before the clip ends, the key moment is over: pull back.
-        const hold = holdUntilMs(timeline, Math.max(moment.atMs, start + zoomAt));
-        if (hold < end - PULL_BACK_MS - 300 && hold - start > zoomAt + 500) {
-          holdEndMs = hold - start;
-        }
-      }
-      previous.set(moment.assetId, { endMs: end, box: holdEndMs === undefined ? target : FULL });
+      previous.set(moment.assetId, { endMs: end, box: target });
     } else {
       source = { assetId: moment.assetId, startMs: 0, endMs: 0 };
       still = 0;
@@ -505,12 +587,6 @@ export function showcaseScenes(
       { atMs: 0, box: startBox },
       { atMs: zoomAt, box: target },
     ];
-    if (holdEndMs !== undefined) {
-      keyframes.push(
-        { atMs: holdEndMs, box: target },
-        { atMs: holdEndMs + PULL_BACK_MS, box: FULL },
-      );
-    }
     out.push({
       id: showcase.id,
       kind: 'showcase',
@@ -855,15 +931,33 @@ export function keyStillAt(
   return long.atMs;
 }
 
+/** Each showcase scene's key-moment box, by scene id (T46: full-bleed framing keeps that box, not only its zoom box). */
+export function showcaseKeys(
+  scenes: readonly SceneTextScene[],
+  input: StoryboardInput,
+): Map<string, Box> {
+  return new Map(
+    scenes.flatMap((scene) => {
+      const moment =
+        scene.momentIndex === undefined
+          ? undefined
+          : input.understanding.keyMoments[scene.momentIndex];
+      return moment === undefined ? [] : [[scene.id, moment.box] as const];
+    }),
+  );
+}
+
 /**
  * Adds the shot library picks (seeded by kitId + templateId). Every showcase of landscape footage (1.3–2.05:1) goes
- * full-bleed at 16:9 (Q3 A4): it opens on its `cropWindow` instead of the whole frame and lands on the key region
- * with room for the bottom caption, which sits on a gradient scrim. Other footage stays framed.
+ * full-bleed at 16:9 (Q3 A4): it opens on its `cropWindow` instead of the whole frame and lands on its `bleedWindow`,
+ * both exact 16:9 windows that keep the scene's key-moment box (`keys`, else the zoom box) in view and clear of the
+ * bottom caption (T46). Other footage stays framed.
  */
 export function applyShots(
   scenes: readonly Scene[],
   input: StoryboardInput,
   random: () => number,
+  keys: ReadonlyMap<string, Box> = new Map(),
 ): Scene[] {
   const assetOf = (scene: Scene): StoryboardAssetInfo | undefined =>
     scene.source === undefined ? undefined : input.assets[scene.source.assetId];
@@ -901,8 +995,9 @@ export function applyShots(
       timeline === undefined
         ? undefined
         : (region: Box): number => stillShareIn(timeline, source.startMs, source.endMs, region);
-    const opening = cropWindow(aspect, landing.box, still);
-    const view = bleedView(landing.box, 'bottom');
+    const key = keys.get(scene.id) ?? landing.box;
+    const opening = cropWindow(aspect, landing.box, still, key, shot.camera);
+    const view = bleedWindow(landing.box, aspect, key, shot.camera);
     const keyframes = scene.zoom.keyframes.map((frame) =>
       frame.box.join() === landing.box.join()
         ? { ...frame, box: view }
@@ -1092,7 +1187,12 @@ export function storyboardFromText(text: SceneText, input: StoryboardInput): Sto
   }
   // One generator per kit and template: the same kit always gets the same shots and track (ADR 21).
   const random = seededRandom(`${input.kitId}:${input.templateId}`);
-  const scenes = applyShots(scenesFromText(text.scenes, input), input, random);
+  const scenes = applyShots(
+    scenesFromText(text.scenes, input),
+    input,
+    random,
+    showcaseKeys(text.scenes, input),
+  );
   const track = input.music === undefined ? undefined : pickMusic(scenes, input.music, random);
   const board = StoryboardSchema.parse({
     kitId: input.kitId,

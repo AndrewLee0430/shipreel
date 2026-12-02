@@ -316,7 +316,12 @@ export function SceneView({
             rect={element.rect}
             asset={asset}
             source={scene.source}
-            zoom={shot?.level === 'varied' ? pushZoom(scene.zoom, element.rect, asset) : scene.zoom}
+            zoom={
+              // T46: a full-bleed view is framed around its key region (in view, clear of the caption): no extra push.
+              shot?.level === 'varied' && shot.framing !== 'bleed'
+                ? pushZoom(scene.zoom, element.rect, asset)
+                : scene.zoom
+            }
             masks={scene.masks}
             radius={theme.radius}
             frame={frame}

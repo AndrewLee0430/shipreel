@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { StyleModeSchema, StyleParamsSchema } from './brand.js';
 import { BoxSchema, IdSchema, LocaleSchema, NonEmptyTextSchema } from './primitives.js';
+import { belowSource, ViewBoxSchema } from './framing.js';
 import { ShotChoiceSchema, TransitionLevelSchema } from './shots.js';
 
 // ARCHITECTURE §6 — Scene, Storyboard (PRD F-5, F-6).
@@ -37,7 +38,8 @@ export type SceneSource = z.infer<typeof SceneSourceSchema>;
 
 export const ZoomKeyframeSchema = z.object({
   atMs: z.int().min(0),
-  box: BoxSchema,
+  /** The view (T46: a full-bleed view may reach below the recording, `ViewBoxSchema`). */
+  box: ViewBoxSchema,
 });
 export type ZoomKeyframe = z.infer<typeof ZoomKeyframeSchema>;
 
@@ -100,6 +102,17 @@ export const SceneSchema = z
         code: 'custom',
         message: 'only the outro (cta) subtitle can be an own-site tagline',
         path: ['subtitleSource'],
+      });
+    }
+    if (
+      scene.zoom?.keyframes.some((frame) => belowSource(frame.box) > 0) === true &&
+      (scene.shot?.framing !== 'bleed' || scene.shot.captionBand !== 'bottom')
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        message:
+          'only a full-bleed showcase with its caption at the bottom may reach below the recording',
+        path: ['zoom'],
       });
     }
     if (scene.kind === 'chapter' && scene.source !== undefined) {

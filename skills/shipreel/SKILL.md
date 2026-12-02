@@ -13,7 +13,7 @@ pnpm -s -C "<shipreel-clone>" cli <command> …
 ```
 
 ShipReel resolves relative paths against its clone, not against the user's project, so **give every file and
-`--out` as an absolute path**. Keep `-s`: with `--json`, stdout then carries only the one JSON document.
+`--out` as an absolute path** (forward slashes work on Windows too). Keep `-s`: with `--json`, stdout then carries only the one JSON document.
 
 ## What a kit is
 
@@ -26,23 +26,26 @@ competitor names the notes do not back, and each line's length limit.
 
 | Flag | What | Limits |
 |---|---|---|
-| `--update <file>` | The release notes (markdown or plain text), required. The only source of what the product does | at most 5,000 characters |
+| `--update <file>` | The release notes (markdown or plain text), required. The only source of what the product does, and of its facts: each sentence with a number, percentage, multiplier or comparison may be stated in the kit | at most 5,000 characters |
 | `--recording <file>` | A screen recording of the product; repeatable | mp4, mov or webm, at most 90 s and 500 MB; 1920 px wide or more looks sharp (narrower works, with a warning) |
 | `--screenshot <file>` | Screenshots; repeatable | png or jpg, at most 10 |
-| `--fact "<text>"` | A sentence with a number or comparison the kit may state; repeatable. Without it the kit states none, even when the notes do | word for word from the notes or the user (see Rules) |
+| `--fact "<text>"` | A sentence with a number or comparison that the user told you and the notes do not hold; repeatable. The notes' own numbers need none | word for word from the user (see Rules) |
 | `--cta <url>` | The call-to-action link (default: `--url`) | http(s) |
 | `--url <url>` | The product's public website: its colours, logo and name are captured | needs `CAPTURE_USER_AGENT` in the clone's `.env` (the user sets it) and Playwright Chromium; doctor checks both |
-| `--masks <file>` | Boxes to black out: `{"assetFile": "<upload file name>", "masks": [[x, y, w, h]]}` (0–1 of the frame), or an array of these | |
+| `--masks <file>` | Boxes to black out: `{"assetFile": "<the recording's or screenshot's file name, e.g. demo.webm>", "masks": [[x, y, w, h]]}` (0–1 of the frame), or an array of these | |
 | `--logo <file>` | The logo | png or svg |
+| `--kit-id <id>` | The kit's name, also the posts' `utm_campaign` (default: the notes file name) | letters, digits, dashes |
 
 Without a recording or screenshots only the text formats can be made. Without `--url` the brand line of a
 changelog video names the product after the `--cta` link's host (`acme-demo.test` → `Acme-demo`).
 
-**Outputs**, chosen by flags (no format flag: a 16:9 video, the carousel, X and LinkedIn posts):
+**Outputs**, chosen by flags (no format flag: a 16:9 video, the carousel, X and LinkedIn posts; any format flag
+replaces that default, so only the formats you name are made):
 `--video 16:9,9:16,4:5` · `--carousel` · `--card 16:9,4:5` · `--gif` (needs a recording) ·
 `--copy x,linkedin,threads,instagram,shorts` · `--changelog` · `--newsletter` · `--locales en` (or `zh-TW`, or
-`en,zh-TW`). The kit folder (`--out`) gets the files, one JSON file per pipeline step in `steps/`, the questions you
-answered in `handoff/`, and `cost.json`.
+`en,zh-TW`). Each video also gets a cover PNG. The kit folder (`--out`) gets the files, one JSON file per pipeline
+step in `steps/`, the questions you answered in `handoff/`, `cost.json` (the last run's cost) and `work/`
+(ShipReel's working copies, including the unmasked frames: leave `work/` out when the kit folder is shared).
 
 ## Setup (once)
 
@@ -66,7 +69,7 @@ little free memory it runs in one browser tab and is 2–3× slower (doctor's `m
   recording (at most 40, in the `analyze` request), the screenshots and the notes, so they go to your own model
   provider under your own terms; the OpenRouter setting `data_collection: "deny"` does not apply. The recording
   itself stays on the machine. Masks black out boxes in the outputs only: the frames you read are not masked. Tell
-  the user this before the first run if the recording may show private data.
+  the user this before the first run if the recording may show private data (for example a signed-in email).
 - **`--brain openrouter` (the default):** ShipReel calls models through OpenRouter with `data_collection: "deny"`.
   It needs `LLM_API_KEY` (and the model variables) in `<shipreel-clone>/.env`, which the user sets; never read or
   print that file.
@@ -74,8 +77,11 @@ little free memory it runs in one browser tab and is 2–3× slower (doctor's `m
 ## Make a kit
 
 1. **Agree on the kit.** The notes file, the recording or screenshots, the formats, the link, the output folder,
-   and the facts: each sentence of the notes (or of the chat) with a number or comparison the user wants in the kit
-   goes in a `--fact`, word for word. Render only when the user asked for a video, carousel, card or GIF in this
+   and the facts: the notes' sentences with a number or comparison are facts already; a number or comparison the
+   user tells you in the chat, and the notes do not hold, goes in a `--fact`, word for word (or ask them to add it to
+   the notes). The run's stderr says `Facts the kit may state: <n>` and the `brief` request lists them. To show a
+   fact the user wants on screen, put it in a scene line: a changelog video (16:9, two or more key moments) shows no
+   claim, only scene lines. Render only when the user asked for a video, carousel, card or GIF in this
    conversation; if they asked only for posts, a changelog entry or a newsletter blurb, pass only `--copy`,
    `--changelog` or `--newsletter` (no render runs).
 2. **Run it** with `--brain agent --autopilot --json` (and `--stills` when there is a video). `--autopilot` skips
@@ -97,7 +103,7 @@ little free memory it runs in one browser tab and is 2–3× slower (doctor's `m
 
 | `status` (exit code) | What to do |
 |---|---|
-| `answer_needed` (5) | Answer every file in `pending[]` (next section), then run `continue.command` with `<shipreel-clone>` as the working directory, e.g. `cd "<shipreel-clone>" && <continue.command>`. It is your command with `--from <step>` set (`continue.argv` is the same as an array). Repeat until another status. A kit takes about 4–5 rounds |
+| `answer_needed` (5) | Answer every file in `pending[]` (next section), then run the newest `continue.command` with `<shipreel-clone>` as the working directory, e.g. `cd "<shipreel-clone>" && <continue.command>`. It is your command with `--from <step>` set (`continue.argv` is the same as an array). Repeat until another status. A kit takes about 4–5 rounds. pnpm also prints `ELIFECYCLE Command failed with exit code 5` on stderr: that is this status, not a failure |
 | `done` (0) | Open `contactSheet` (one image of each scene's key still) and look at it: every line fully shown, the footage showing what its caption says. Then report `files[]` (absolute paths), every `flags[]` entry with `red: true` and every `skipped[]` post, and say what looks wrong on the sheet. Only text can be changed (below): footage and framing cannot, so report a scene whose footage misses its caption; do not re-run hoping for another cut |
 | `red_flags` (3, or 1 on a resumed run) | Stop. Tell the user each `flags[]` entry: the `text`, where it is (`output`, `field`) and the `reason` (an unbacked number, comparison or competitor name). Ask them to reword it, or to state the fact so you can pass it with `--fact`. Never work around it |
 | `bad_input` (2) | Arguments, an input file, the environment or a saved step file is wrong; `message` names it. Fix the command, or tell the user |
@@ -128,9 +134,10 @@ Answer every pending request before continuing. Never edit a request file.
 - **Render only on request.** A video, carousel, card or GIF render runs only when the user asked for one in this
   conversation; never start one on your own to "check" something.
 - **No made-up claims.** A number, percentage, comparison ("faster", "2×", "best") or customer name reaches the
-  kit only through `--fact`; the notes alone are not enough. Pass each such sentence the user wrote in the notes or
-  told you, word for word, when they want it in the kit; never invent one or make it stronger, and never put one in
-  an answer that is not among the request's facts. Never name a competitor.
+  kit only from the user: the notes (each of their sentences with one is a fact, listed in the `brief` request), a
+  `--fact` with a sentence the user told you, word for word, or a number the user types in `cli edit`. A number
+  is matched by value ("100,000" also backs "100k"); a comparison only as the user worded it. Never invent one or
+  make it stronger, and never put one in an answer that is not among the request's facts. Never name a competitor.
 - **Never get past a check by hand.** Do not edit `steps/*.json` to remove `flags`, add to `userProvidedFacts` or
   slip a line past a check, and do not rename, delete or rewrite files in `handoff/` other than the answers you
   write (or the files a ShipReel message tells you to delete). A red flag goes to the user.
@@ -138,22 +145,42 @@ Answer every pending request before continuing. Never edit a request file.
 
 ## Changing a line after the result
 
-When the user wants different wording in the video or carousel (the claim, the call to action or a scene's line):
+When the user wants different wording in the video or carousel (the claim, the call to action or a scene's
+line), or a post that opens with another of its hooks, use `cli edit`. Never edit `steps/brief.json` by hand.
 
-1. Open `<out>/steps/brief.json`. Its `data` holds the current text at the top level: `claim`, `cta.label`, and
-   each scene's lines in `sceneText.scenes[]` (`captions`, `subtitle`, `eyebrow`, each keyed by locale, e.g.
-   `"en"`). Leave `versions`, `flags` and `userProvidedFacts` alone.
-2. Change only the line the user asked for. Keep a scene line within its `limits.<field>.<locale>` (characters,
-   spaces not counted): nothing shortens a hand-edited line, so a longer one renders too long to read in time and
-   carries a `length` flag.
-3. Run the same kit command with `--from storyboard` (no other change). The guardrails check the file again: a
-   number or comparison that no `--fact` backs stops the run as `red_flags`; a broken file stops it as `bad_input`.
-   The storyboard is rebuilt in code and the kit renders again; a question whose inputs changed (the posts, after
-   a new claim) is asked again with `answer_needed`. Answer it as before.
+1. **List the lines:** `pnpm -s -C "<shipreel-clone>" cli edit --kit /abs/kit --json`. `lines[]` holds each line
+   you can change, in the kit's first locale: `field` (`claim`, `cta`, or `caption` with its `sceneId`), its `text`
+   and its `limit` (characters, spaces not counted; a claim also has at most 10 words, or 15 characters in
+   Chinese). A `limit` of `null` means no frame shows the line (a changelog video has no claim scene). Only each
+   scene's main line can change: a subtitle, a chapter's description or an eyebrow cannot, so tell the user if they
+   ask for one. `hooks[]` holds each post's 3 hooks: `n` (1–3), the `chosen` one, and `red` for one that cannot be
+   chosen. Listing saves and renders nothing (`status` `done`, `changed: false`).
+2. **Change only what the user asked for:**
 
-The posts, the changelog entry and the newsletter blurb are plain text files in the kit; ShipReel does not check a
-hand edit of them. To have a post written again instead, ask the user first, then delete the copy answer file
-(`handoff/copy-<n>.answer.json`) and run the kit with `--from copy`: you get the copy request again.
+   ```bash
+   pnpm -s -C "<shipreel-clone>" cli edit --kit /abs/project/kits/export-csv \
+     --caption showcase-2="Filters stay on" --json
+   ```
+
+   `--claim "<text>"`, `--cta "<text>"` (the button text), `--caption <sceneId>="<text>"` (repeatable),
+   `--hook <platform>=<n>` (that post is written again, opening with hook n). Quote each text as one shell
+   argument. The edit uses the brain the kit was made with (`--brain` overrides it); a number the user typed in the
+   new line counts as theirs. A text edit renders the video again, which takes as long as the kit's render: run it
+   in the foreground with a long timeout.
+3. **Act on `status`** (schema: `pnpm -s -C "<shipreel-clone>" cli schema edit`):
+
+| `status` (exit code) | What to do |
+|---|---|
+| `done` (0) | With `changed: true` the text is saved as version `briefVersion` (`false`: it already read so). `files[]` were rendered or written again: a text edit renders the videos, carousel, cards and GIF again and leaves the posts as they are; a hook switch writes only that post. These are the current files; an older file with another hash in its name is the previous version, left in place (report the new one, and delete an old one only if the user asks). With `--stills` in the kit command `stills[]` and `contactSheet` are cut again: look at the sheet. `cost.json` now holds this edit's run |
+| `rejected` (2) | Nothing saved. `rejected[]` names the line and why: `over_limit` (with its `limit`), `empty` (only a showcase line can be emptied), `not_editable` (no such scene); `message` says it in words. Write a shorter line or ask the user |
+| `red_flags` (3) | Nothing saved: the new line has a comparison the notes do not word, or a competitor name (`flags[]`). Tell the user and ask for other wording |
+| `answer_needed` (5) | A kit with two locales needs the line translated (`translate` request), or a hook switch needs the post (`copy` request). Answer `pending[]` as above, then run `continue.command` (the same edit) from `<shipreel-clone>` |
+| `bad_input` (2), `failed` (1) | `message` names it (a kit folder made before `cli edit` has no `kit-args.json`: it says how to add one) |
+
+To have a post written again with the same hook, ask the user first, then delete its copy answer file
+(`handoff/copy-<n>.answer.json`) and run the kit command with `--from copy`: you get the copy request again. The
+posts, the changelog entry and the newsletter blurb are plain text files; ShipReel does not check a hand edit of
+them.
 
 ## Licences
 

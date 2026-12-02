@@ -11,6 +11,7 @@ import { INTENT_PROMPT_VERSION, IntentWireSchema } from './steps/intent.js';
 import { SHORTEN_PROMPT_VERSION, ShortenSchema } from './steps/shorten.js';
 import type { StoryboardInput } from './steps/storyboard.js';
 import { STORYBOARD_PROMPT_VERSION, storyboardResponseSchema } from './steps/storyboard.js';
+import { TRANSLATE_PROMPT_VERSION, translatedTextsSchema } from './steps/text-edits.js';
 
 // The answer schemas of the kit's handoff questions (T42, `pnpm cli schema answer.<name>`): what a request file's
 // `responseSchema` holds. Each wire shape is the same for every kit; what depends on the kit (which platforms, frame
@@ -61,7 +62,10 @@ const entry = (
   schema: z.ZodType,
 ): AnswerSchemaEntry => ({ schemaName, task, promptVersion, schema: toResponseSchema(schema) });
 
-/** Every question `pnpm cli kit --brain agent` can ask, in pipeline order. */
+/**
+ * Every question `pnpm cli kit --brain agent` can ask, in pipeline order, then the one `pnpm cli edit` adds: the P3
+ * translation of an edited line into a multi-locale kit's other locales (T44).
+ */
 export function handoffAnswerSchemas(): AnswerSchemaEntry[] {
   return [
     entry('thread_intent', 'intent', INTENT_PROMPT_VERSION, IntentWireSchema),
@@ -81,5 +85,6 @@ export function handoffAnswerSchemas(): AnswerSchemaEntry[] {
     ),
     entry('shortened_text', 'shorten', SHORTEN_PROMPT_VERSION, ShortenSchema),
     entry('release_copy', 'copy', COPY_PROMPT_VERSION, copyResponseSchema(copyInput, 'en')),
+    entry('translated_texts', 'translate', TRANSLATE_PROMPT_VERSION, translatedTextsSchema()),
   ];
 }

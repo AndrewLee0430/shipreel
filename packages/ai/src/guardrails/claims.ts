@@ -1,9 +1,17 @@
 import type { GuardrailFinding } from './types.js';
 
 // Guardrail 1 (ARCHITECTURE §9, PRD §2 principle 4, EVALS A01): numbers, percentages and comparatives that are
-// not in `userProvidedFacts` are flagged. Numbers compare by value, so "100,000", "100k" and "10萬" match.
+// not in `userProvidedFacts` are flagged. Numbers compare by value, so "100,000", "100k" and "10萬" match, and so do
+// "3x", "3×", "3倍" and "三倍".
+//
+// The tokenizer (B13, T45) is the one both sides use: the text checked and the facts (and so `factsFromText`, which
+// keeps a notes sentence when this rule flags it). A number is a run of digits, ASCII or full-width, with "," or "."
+// between digit groups. Only a Latin letter, a digit or a dot right before it makes it part of a name (H264, iPhone15,
+// v2, as in English), never a Han character: Chinese has no spaces, so 提升50% and 100,000列 are numbers. A name
+// neither needs nor gives backing. Han numerals count only with 倍 (三倍 = 3×).
 
 interface NumberToken {
+  readonly index: number;
   readonly raw: string;
   readonly value: number;
   readonly kind: 'plain' | 'percent' | 'multiplier';
@@ -21,9 +29,58 @@ const MULTIPLIERS: Record<string, number> = {
 };
 
 const NUMBER =
-  /(?<![\p{L}\p{N}.])(\d+(?:[.,]\d+)*)(\s*(?:%|％|percent|per cent|x(?![a-z])|×|倍|k(?![a-z])|m(?![a-z])|b(?![a-z])|千|萬|万|億|亿))?/giu;
+  /(?<![\p{Script=Latin}\p{N}.])(\d+(?:[.,]\d+)*)(\s*(?:%|percent|per cent|x(?![a-z])|×|倍|k(?![a-z])|m(?![a-z])|b(?![a-z])|千|萬|万|億|亿))?/giu;
 
-const CJK_MULTIPLIER = /[一二兩两三四五六七八九十百]+倍/gu;
+const CJK_MULTIPLIER = /[〇零一二兩两三四五六七八九十百千]+倍/gu;
+
+const HAN_DIGITS: Record<string, number> = {
+  〇: 0,
+  零: 0,
+  一: 1,
+  二: 2,
+  兩: 2,
+  两: 2,
+  三: 3,
+  四: 4,
+  五: 5,
+  六: 6,
+  七: 7,
+  八: 8,
+  九: 9,
+};
+
+const HAN_UNITS: Record<string, number> = { 十: 10, 百: 100, 千: 1000 };
+
+/** The value of a Han numeral below 10,000: 三 = 3, 十三 = 13, 二十 = 20, 一百零五 = 105. */
+function hanNumeral(text: string): number {
+  let total = 0;
+  let digit = 0;
+  for (const char of text) {
+    const unit = HAN_UNITS[char];
+    if (unit === undefined) {
+      digit = HAN_DIGITS[char] ?? 0;
+    } else {
+      total += (digit === 0 ? 1 : digit) * unit;
+      digit = 0;
+    }
+  }
+  return total + digit;
+}
+
+/**
+ * Full-width forms (U+FF01–FF5E) as their ASCII letters, digits and signs, one character for one, so an index in the
+ * result is an index in the text as written. The full-width comma and full stop are Chinese clause punctuation: the
+ * stop becomes a decimal point only between digits, the comma a separator only inside a thousands group (１００，０００);
+ * "提升50%，快3倍" and "5，3個" keep them as punctuation.
+ */
+function halfWidth(text: string): string {
+  return text
+    .replace(/[\uFF01-\uFF5E]/gu, (char) =>
+      char === '，' || char === '．' ? char : String.fromCharCode(char.charCodeAt(0) - 0xfee0),
+    )
+    .replace(/(?<=\d)．(?=\d)/gu, '.')
+    .replace(/(?<!\d)\d{1,3}(?:，\d{3})+(?!\d)/gu, (group) => group.replace(/，/gu, ','));
+}
 
 const EN_COMPARATIVES =
   /\b(faster|fastest|quicker|quickest|better|best|easier|easiest|simpler|simplest|smarter|smartest|cheaper|cheapest|more powerful|most powerful|most advanced|industry[- ]leading|leading|unmatched|unbeatable|unrivall?ed|world'?s first|first[- ]ever|number one|#1|than ever|than before|outperforms?)\b/giu;
@@ -34,11 +91,12 @@ const EN_COMPARATIVES =
  * is checked against the facts. 最多人使用 ("most used") has no number and stays flagged.
  */
 const ZH_COMPARATIVES =
-  /(更快|更好|更強|更强|更簡單|更简单|更輕鬆|更轻松|更省|第一|領先|领先|唯一|超越|勝過|胜过|最(?![新近後后初])(?![多少]\D{0,6}\d))/gu;
+  /(更快|更好|更強|更强|更簡單|更简单|更輕鬆|更轻松|更省|第一|領先|领先|唯一|超越|勝過|胜过|最(?![新近後后初])(?![多少][^\d０-９]{0,6}[\d０-９]))/gu;
 
+/** Every number, percentage and multiplier in `text`, in reading order, each with its text as written. */
 function parseNumbers(text: string): NumberToken[] {
   const tokens: NumberToken[] = [];
-  for (const match of text.matchAll(NUMBER)) {
+  for (const match of halfWidth(text).matchAll(NUMBER)) {
     const digits = match[1] ?? '';
     const suffix = (match[2] ?? '').trim().toLowerCase();
     // "1,234" is a thousands separator; "1.5" is a decimal; "1,5" is treated as a decimal.
@@ -50,16 +108,26 @@ function parseNumbers(text: string): NumberToken[] {
       continue;
     }
     let kind: NumberToken['kind'] = 'plain';
-    if (suffix === '%' || suffix === '％' || suffix.startsWith('per')) {
+    if (suffix === '%' || suffix.startsWith('per')) {
       kind = 'percent';
     } else if (suffix === 'x' || suffix === '×' || suffix === '倍') {
       kind = 'multiplier';
     } else if (suffix in MULTIPLIERS) {
       value *= MULTIPLIERS[suffix] ?? 1;
     }
-    tokens.push({ raw: match[0].trim(), value, kind });
+    const raw = text.slice(match.index, match.index + match[0].length);
+    tokens.push({ index: match.index, raw: raw.trim(), value, kind });
   }
-  return tokens;
+  for (const match of text.matchAll(CJK_MULTIPLIER)) {
+    const numeral = match[0].slice(0, -1);
+    tokens.push({
+      index: match.index,
+      raw: match[0],
+      value: hanNumeral(numeral),
+      kind: 'multiplier',
+    });
+  }
+  return tokens.sort((a, b) => a.index - b.index);
 }
 
 function sameNumber(a: NumberToken, b: NumberToken): boolean {
@@ -87,11 +155,6 @@ export function findUnverifiedClaims(text: string, facts: readonly string[]): Gu
         reason: token.kind === 'multiplier' ? 'comparative' : 'unverified_number',
         text: token.raw,
       });
-    }
-  }
-  for (const match of text.matchAll(CJK_MULTIPLIER)) {
-    if (!factText.includes(match[0])) {
-      add({ rule: 1, reason: 'comparative', text: match[0] });
     }
   }
   const lowerFacts = factText.toLowerCase();

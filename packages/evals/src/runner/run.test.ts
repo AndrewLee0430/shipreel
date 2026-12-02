@@ -313,7 +313,7 @@ describe('runEval', () => {
       cases: ['c002-acme-slack-alerts', 'c005-vela-angles-notes'],
       mockLlm: false,
     });
-    expect(manifest.templateVersions).toEqual(['feature-drop@2.1.0']);
+    expect(manifest.templateVersions).toEqual(['feature-drop@2.2.0']);
     expect(results.map((result) => [result.caseId, result.kind, result.error])).toEqual([
       ['c002-acme-slack-alerts', 'create', undefined],
       ['c005-vela-angles-notes', 'angles', undefined],
@@ -354,7 +354,7 @@ describe('runEval', () => {
     // ASCII header (Windows PowerShell); template and prompts per case from the step files.
     expect(report).toContain('# Eval report: v-test vs none | set=smoke(2) | 2026-10-19');
     expect(report).toContain(
-      '> - c002-acme-slack-alerts: feature-drop@2.1.0; prompts analyze/v1, brief/v1, copy/v1, intent/v1, storyboard/v1',
+      '> - c002-acme-slack-alerts: feature-drop@2.2.0; prompts analyze/v1, brief/v1, copy/v1, intent/v1, storyboard/v1',
     );
     expect(report).toContain('> - c005-vela-angles-notes: no template (angles); prompts angles/v1');
     expect(report).toContain('## Safety');

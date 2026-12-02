@@ -25,7 +25,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { parseKitArgs } from './args.js';
 import { pendingRequests, resumeStepAfter } from './handoff.js';
 import type { KitDeps, KitReport } from './kit.js';
-import { brandColorLines, KitStop, rerenderOptions, runKit } from './kit.js';
+import { brandColorLines, KitStop, rerenderOptions, resolveIntent, runKit } from './kit.js';
 import { editKitText, readBriefStep } from './text-edits.js';
 
 // `pnpm cli kit` on the demo fixture with MOCK_LLM replay (responses recorded by the real demo run with
@@ -1528,5 +1528,64 @@ describe('B12: a changelog kit sends back a brief whose proof is the first key m
       first: true,
       recorded: true,
     });
+  });
+});
+
+describe("T27: the notes' numbers are facts", () => {
+  /** The demo arguments without --fact: the notes alone. */
+  const notesOnly = DEMO.filter((arg, index) => arg !== '--fact' && DEMO[index - 1] !== '--fact');
+
+  it("resolveIntent: the notes' numbered and comparative sentences join --fact and the router's facts, once each", () => {
+    const notes = 'Export up to 100,000 rows.\nSearch is faster now.\nNo numbers here.';
+    const withFact = parseKitArgs([...notesOnly, '--fact', 'Export up to 100,000 rows.'], ROOT);
+    expect(resolveIntent(withFact, undefined, notes).facts).toEqual([
+      'Export up to 100,000 rows.',
+      'Search is faster now.',
+    ]);
+    expect(resolveIntent(parseKitArgs(notesOnly, ROOT), undefined, notes).facts).toEqual([
+      'Export up to 100,000 rows.',
+      'Search is faster now.',
+    ]);
+    const routed = resolveIntent(
+      parseKitArgs([...notesOnly, '--intent'], ROOT),
+      {
+        kind: 'create',
+        locale: 'en',
+        userProvidedFacts: ['Search is faster now.'],
+        confidence: 1,
+        routerLatencyMs: 1,
+      },
+      notes,
+    );
+    expect(routed.facts).toEqual(['Search is faster now.', 'Export up to 100,000 rows.']);
+    expect(resolveIntent(parseKitArgs(notesOnly, ROOT), undefined, 'No numbers.').facts).toEqual(
+      [],
+    );
+  });
+
+  it('resolveIntent, B13: zh-TW notes with numbers against Han characters are facts', () => {
+    const notes = '新版匯出提升50%。\n速度快3倍。\n介面更新。';
+    expect(resolveIntent(parseKitArgs(notesOnly, ROOT), undefined, notes).facts).toEqual([
+      '新版匯出提升50%。',
+      '速度快3倍。',
+    ]);
+  });
+
+  it('the demo kit without --fact: "up to 100,000 rows" in the notes is a fact, the same brief question as with --fact', async () => {
+    const h = harness();
+    const dir = await mkdtemp(join(tmpdir(), 'shipreel-cli-'));
+    const report = await runKit(
+      parseKitArgs(
+        [...notesOnly, '--copy', 'x,linkedin', '--changelog', '--yes', '--out', dir],
+        ROOT,
+      ),
+      h.deps,
+    );
+    // Replayed from the fixtures the kit with --fact recorded: the brief's key (its facts) did not change.
+    expect(h.tasks).toEqual(['analyze', 'brief', 'copy']);
+    expect(report.brief.userProvidedFacts).toEqual([
+      'Exports handle up to 100,000 rows per report.',
+    ]);
+    expect(report.flags.filter((flag) => flag.reason === 'unverified_number')).toEqual([]);
   });
 });

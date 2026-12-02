@@ -8,7 +8,13 @@ import { toStepOutput, withBriefVersion } from '@shipreel/schema';
 import { describe, expect, it } from 'vitest';
 
 import type { KitTextOptions } from './text-edits.js';
-import { editKitText, readBriefStep, switchHook } from './text-edits.js';
+import {
+  editKitText,
+  planKitTextEdit,
+  readBriefStep,
+  saveKitTextEdit,
+  switchHook,
+} from './text-edits.js';
 
 // T16: text edits and hook switches on a kit folder, as the web job and the results page make them.
 
@@ -167,5 +173,27 @@ describe('switchHook (D35, PRD F-4)', () => {
     expect(step.hooks.x?.chosen).toBe(2);
     expect(step.versions.at(-1)?.source).toBe('hook');
     expect((await readBriefStep(options.outDir)).step.hooks.x?.chosen).toBe(2);
+  });
+});
+
+describe('planKitTextEdit / saveKitTextEdit (T44: the CLI refuses before it saves)', () => {
+  it('planning writes nothing; saving the plan is the same as editKitText', async () => {
+    const options = await kitFolder();
+    const before = await readFile(join(options.outDir, 'steps', 'brief.json'), 'utf8');
+    const client = counting();
+    const plan = await planKitTextEdit(
+      options,
+      { claim: 'Every report exports to CSV' },
+      { client },
+    );
+    expect(plan.result.changed).toBe(true);
+    expect(plan.calls).toHaveLength(1);
+    expect(await readFile(join(options.outDir, 'steps', 'brief.json'), 'utf8')).toBe(before);
+    const outcome = await saveKitTextEdit(options, plan, { now }, 'results');
+    expect(outcome).toMatchObject({ changed: true, rejected: [], blockers: [] });
+    const { step, calls } = await readBriefStep(options.outDir);
+    expect(step.version).toBe(2);
+    expect(step.claim).toBe('Every report exports to CSV');
+    expect(calls.map((entry) => entry.task)).toEqual(['brief', 'translate']);
   });
 });
