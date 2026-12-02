@@ -243,7 +243,7 @@ export interface LlmModels {
   readonly cheap: string;
 }
 
-interface AiConfigBase {
+export interface AiConfigBase {
   readonly provider: 'openrouter';
   readonly storyboardCritic: boolean;
   readonly elevenLabsApiKey: string | undefined;
@@ -443,6 +443,14 @@ class EnvReader {
   }
 }
 
+function aiBase(r: EnvReader): AiConfigBase {
+  return {
+    provider: r.oneOf('LLM_PROVIDER', ['openrouter'], 'openrouter'),
+    storyboardCritic: r.boolean('STORYBOARD_CRITIC', false),
+    elevenLabsApiKey: r.optional('ELEVENLABS_API_KEY'),
+  };
+}
+
 const LOADERS: { readonly [K in ConfigArea]: (reader: EnvReader) => Config[K] } = {
   database: (r) => ({ url: r.url('DATABASE_URL', ['postgres:', 'postgresql:']) }),
 
@@ -473,11 +481,7 @@ const LOADERS: { readonly [K in ConfigArea]: (reader: EnvReader) => Config[K] } 
   }),
 
   ai: (r) => {
-    const base: AiConfigBase = {
-      provider: r.oneOf('LLM_PROVIDER', ['openrouter'], 'openrouter'),
-      storyboardCritic: r.boolean('STORYBOARD_CRITIC', false),
-      elevenLabsApiKey: r.optional('ELEVENLABS_API_KEY'),
-    };
+    const base = aiBase(r);
     if (r.boolean('MOCK_LLM', false)) {
       return {
         ...base,
@@ -549,4 +553,42 @@ export function loadConfig<const A extends readonly ConfigArea[]>(
   const entries = areas.map((area) => [area, LOADERS[area](reader)] as const);
   reader.assertValid();
   return Object.fromEntries(entries) as Pick<Config, A[number]>;
+}
+
+/**
+ * Who answers the AI steps of a CLI kit (D48, ARCHITECTURE v1.28 §9.3): OpenRouter (the default, with MOCK_LLM replay as
+ * before) or the user's own coding agent through handoff files.
+ */
+export type AiBrain = 'openrouter' | 'agent';
+
+export type BrainConfig =
+  | { readonly brain: 'openrouter'; readonly ai: AiConfig }
+  /** Handoff mode makes no model call: LLM_API_KEY, the model ids and MOCK_LLM are never read. */
+  | { readonly brain: 'agent'; readonly ai: AiConfigBase };
+
+/**
+ * The AI config for a brain. `openrouter` is `loadConfig(['ai'])`: it still fails fast naming a missing LLM_API_KEY or
+ * model id (unless MOCK_LLM=true); `agent` reads only the provider-independent settings.
+ */
+export function loadBrainConfig(brain: AiBrain, env: EnvSource = process.env): BrainConfig {
+  if (brain === 'openrouter') {
+    return { brain, ai: loadConfig(['ai'], env).ai };
+  }
+  const reader = new EnvReader(env);
+  const ai = aiBase(reader);
+  reader.assertValid();
+  return { brain, ai };
+}
+
+/**
+ * Whether each variable is set (non-empty after trimming), never its value (T42 `pnpm cli doctor`: it prints only
+ * set / missing). Unknown names are allowed; the answer is the same.
+ */
+export function envPresence(
+  names: readonly string[],
+  env: EnvSource = process.env,
+): Record<string, 'set' | 'missing'> {
+  return Object.fromEntries(
+    names.map((name) => [name, (env[name] ?? '').trim() === '' ? 'missing' : 'set']),
+  );
 }

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { BrandKitSchema, StyleParamsSchema } from './brand.js';
 import { HttpUrlSchema, IdSchema, NonEmptyTextSchema } from './primitives.js';
+import { FootageTimelineSchema } from './timeline.js';
 
 // Shapes produced by the ingest steps (ARCHITECTURE §5 `ingest.upload`, `ingest.url`, `ingest.reference`)
 // and shared by packages/media, packages/capture, apps/cli and later apps/worker.
@@ -136,3 +137,39 @@ export const ReferenceCaptureSchema = z.discriminatedUnion('status', [
   BlockedCaptureSchema,
 ]);
 export type ReferenceCapture = z.infer<typeof ReferenceCaptureSchema>;
+
+/** An upload after `ingest.upload`: its working copy and size (packages/media `IngestedAsset`). */
+export const IngestedAssetSchema = z.object({
+  id: IdSchema,
+  kind: AssetKindSchema,
+  path: z.string().min(1),
+  sourcePath: z.string().min(1),
+  width: z.int().positive(),
+  height: z.int().positive(),
+  /** 0 for screenshots. */
+  durationMs: z.number().min(0),
+});
+
+/** How the brand colors were read from the frames (packages/media `BrandAnalysis`). */
+export const BrandAnalysisSchema = z.object({
+  colors: z.array(z.string()),
+  theme: z.enum(['light', 'dark']),
+  confidence: z.enum(['high', 'low']),
+  reasons: z.array(z.string()),
+});
+
+/**
+ * `steps/ingest.upload.json` data (B9: a resumed run validates it instead of trusting the file). `brandAnalysis` and
+ * `timelines` are absent in step files from before Q1.
+ */
+export const IngestStepSchema = z.object({
+  assets: z.array(IngestedAssetSchema),
+  frames: z.array(FrameSchema),
+  brandKit: BrandKitSchema,
+  brandAnalysis: BrandAnalysisSchema.optional(),
+  timelines: z.record(z.string(), FootageTimelineSchema).optional(),
+  capture: UrlCaptureSchema.optional(),
+  reference: ReferenceCaptureSchema.optional(),
+  pageText: z.string().optional(),
+});
+export type IngestStep = z.infer<typeof IngestStepSchema>;

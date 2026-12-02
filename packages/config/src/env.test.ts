@@ -3,7 +3,14 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ConfigArea, EnvSource } from './env.js';
-import { CONFIG_AREAS, ENV_VARS, EnvError, loadConfig } from './env.js';
+import {
+  CONFIG_AREAS,
+  ENV_VARS,
+  EnvError,
+  envPresence,
+  loadBrainConfig,
+  loadConfig,
+} from './env.js';
 
 /** ARCHITECTURE §16, in order, plus R2_ENDPOINT (local MinIO; BACKLOG D2). */
 const ARCHITECTURE_16_VARS = [
@@ -206,6 +213,37 @@ describe('loadConfig: area rules', () => {
     expect(evals.judgeModel).toBeUndefined();
   });
 
+  it('loadBrainConfig("openrouter") needs the key and models; with them, or MOCK_LLM, it loads', () => {
+    expect(() => loadBrainConfig('openrouter', {})).toThrow(EnvError);
+    try {
+      loadBrainConfig('openrouter', {});
+    } catch (error) {
+      expect((error as EnvError).missing).toEqual([
+        'LLM_API_KEY',
+        'LLM_MODEL_VISION',
+        'LLM_MODEL_WRITER',
+        'LLM_MODEL_CHEAP',
+      ]);
+    }
+    const keyed = loadBrainConfig('openrouter', FULL_ENV);
+    expect(keyed.brain).toBe('openrouter');
+    expect(keyed.brain === 'openrouter' && keyed.ai.apiKey).toBe(FULL_ENV.LLM_API_KEY);
+    const mocked = loadBrainConfig('openrouter', { MOCK_LLM: 'true' });
+    expect(mocked.brain === 'openrouter' && mocked.ai.mock).toBe(true);
+  });
+
+  it('loadBrainConfig("agent") needs no key or model, with or without them set (D48)', () => {
+    expect(loadBrainConfig('agent', {})).toEqual({
+      brain: 'agent',
+      ai: { provider: 'openrouter', storyboardCritic: false, elevenLabsApiKey: undefined },
+    });
+    const keyed = loadBrainConfig('agent', FULL_ENV);
+    expect(keyed.brain).toBe('agent');
+    expect(keyed.ai).not.toHaveProperty('apiKey');
+    expect(keyed.ai).not.toHaveProperty('models');
+    expect(() => loadBrainConfig('agent', { LLM_PROVIDER: 'openai' })).toThrow(EnvError);
+  });
+
   it('accepts only openrouter as LLM_PROVIDER', () => {
     expect(loadConfig(['ai'], { ...FULL_ENV, LLM_PROVIDER: 'openrouter' }).ai.provider).toBe(
       'openrouter',
@@ -252,5 +290,20 @@ describe('loadConfig: area rules', () => {
     expect(loadConfig(['links'], { LINKS_DOMAIN: 'localhost:8787' }).links.domain).toBe(
       'localhost:8787',
     );
+  });
+});
+
+describe('envPresence (T42 doctor)', () => {
+  it('says set or missing, never the value; blank counts as missing', () => {
+    const presence = envPresence(['LLM_API_KEY', 'LLM_MODEL_WRITER', 'LLM_MODEL_CHEAP'], {
+      LLM_API_KEY: 'sk-secret-value',
+      LLM_MODEL_WRITER: '   ',
+    });
+    expect(presence).toEqual({
+      LLM_API_KEY: 'set',
+      LLM_MODEL_WRITER: 'missing',
+      LLM_MODEL_CHEAP: 'missing',
+    });
+    expect(JSON.stringify(presence)).not.toContain('secret');
   });
 });

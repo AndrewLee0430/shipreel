@@ -1,23 +1,26 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import type { LlmClient } from '@shipreel/ai';
+import type { CopyInput, LlmClient } from '@shipreel/ai';
 import {
   analyze,
+  askAlongside,
   brief as briefStep,
   copy as copyStep,
   editDistance,
   embeddedGif,
   embedGif,
   guardBrief,
+  guardSceneText,
+  guardStoryboardText,
   intent as intentStep,
   pickMusic,
   sceneText as sceneTextStep,
   seededRandom,
   storyboardFromText,
 } from '@shipreel/ai';
-import type { BriefInput, StoryboardInput } from '@shipreel/ai';
+import type { BriefInput, SceneGuardInput, StoryboardInput } from '@shipreel/ai';
 import type { MusicTrack } from '@shipreel/audio';
 import { musicTracks, resolveMusicTrack, sfxFor, stepMusicTrack } from '@shipreel/audio';
 import { pickTagline } from '@shipreel/capture';
@@ -40,7 +43,7 @@ import {
   withTransitions,
 } from '@shipreel/compositions';
 import type { BrandAnalysis, IngestedAsset, MediaTools } from '@shipreel/media';
-import { ingestUploads, prepareLogo } from '@shipreel/media';
+import { contactSheet, ingestUploads, prepareLogo } from '@shipreel/media';
 import type {
   AssetMasks,
   Box,
@@ -56,6 +59,7 @@ import type {
   ImageCardRatio,
   Intent,
   LlmCall,
+  Locale,
   MusicMood,
   OutputFlag,
   OutputSelection,
@@ -79,18 +83,24 @@ import {
   AssetMasksSchema,
   BoxSchema,
   briefOf,
+  CopyStepSchema,
   dropSceneIndex,
   HookPlatformSchema,
   hasTextOutputs,
+  IngestStepSchema,
   inputLevel,
   IntentSchema,
   isTextOnlySelection,
   musicPlacement,
+  OutputFlagSchema,
   ownSiteText,
   parseBriefStep,
+  ProductUnderstandingSchema,
   RED_FLAG_REASONS,
+  RenderedFileSchema,
   settledFrameAt,
   SHARP_RECORDING_WIDTH,
+  stepOutputSchema,
   StoryboardSchema,
   textOutputKey,
   toStepOutput,
@@ -118,16 +128,21 @@ import { generatedVersion } from './text-edits.js';
 export class KitStop extends Error {
   override readonly name = 'KitStop';
   readonly exitCode: number;
+  /** The red flags that stopped the run (exit 3 under --yes, exit 1 on a resumed autopilot run), for `--json`. */
+  readonly flags: readonly (BriefFlag | OutputFlag)[];
 
-  constructor(message: string, exitCode: number) {
+  constructor(message: string, exitCode: number, flags: readonly (BriefFlag | OutputFlag)[] = []) {
     super(message);
     this.exitCode = exitCode;
+    this.flags = flags;
   }
 }
 
 export interface KitDeps {
   readonly client: LlmClient;
   readonly mockLlm: boolean;
+  /** Who answers the AI steps (D48): OpenRouter (default) or the user's agent through handoff files (cost.json). */
+  readonly brain?: 'openrouter' | 'agent';
   readonly render: RenderKitDeps;
   readonly tools: MediaTools;
   readonly confirm: (question: string) => Promise<boolean>;
@@ -166,10 +181,38 @@ export interface PreviewStill {
   readonly path: string;
 }
 
+/** A deliverable with what it is (T42 `--json`). */
+export interface KitFile {
+  /** Absolute path. */
+  readonly path: string;
+  readonly kind: RenderedFile['kind'] | TextOutput['kind'] | 'newsletter_html';
+  /** Videos, covers, carousel pages and image cards; a GIF keeps the source aspect. */
+  readonly ratio?: Ratio;
+  readonly locale: Locale;
+  /** Posts only. */
+  readonly platform?: CopyPlatform;
+}
+
+/** One key still cut from a rendered video (T42 `--stills`): a settled frame late in each scene, lines fully shown. */
+export interface KeyStill {
+  /** Absolute path under `<out>/stills/`. */
+  readonly path: string;
+  readonly ratio: Ratio;
+  readonly locale: Locale;
+  readonly sceneId: string;
+  /** The frame in the rendered video (30 fps). */
+  readonly frame: number;
+}
+
 export interface KitReport {
   readonly outDir: string;
   /** Deliverables, relative to `outDir`. */
   readonly files: readonly string[];
+  /** The same deliverables with their kind, ratio, locale and platform (T42). */
+  readonly deliverables: readonly KitFile[];
+  /** Key stills of the rendered videos and their contact sheet, with `--stills` (T42). */
+  readonly keyStills: readonly KeyStill[];
+  readonly contactSheet?: string;
   readonly flags: readonly OutputFlag[];
   readonly cost: KitCost;
   /** The 4 key stills rendered before the storyboard confirmation, when they were (PRD F-5). */
@@ -538,6 +581,7 @@ const COST_ORDER = [
   'preview',
   'render',
   'copy',
+  'stills',
 ];
 
 function inStepOrder<T>(record: Readonly<Record<string, T>>): Record<string, T> {
@@ -562,6 +606,9 @@ interface IngestData {
 }
 
 const msFor = (frames: number): number => Math.round((frames / VIDEO_FPS) * 1000);
+
+/** `--stills` cuts each scene this many frames before its end (0.4 s), after its reveal and before the next cut. */
+const STILL_TAIL_FRAMES = 12;
 
 /** Claim start and video length in ms, for aligning the music's drop. */
 function musicTimes(storyboard: Storyboard): { claimStartMs: number; videoMs: number } {
@@ -693,6 +740,30 @@ function blocking(flags: readonly (BriefFlag | OutputFlag)[]): (BriefFlag | Outp
   return flags.filter((flag) => RED_FLAG_REASONS.has(flag.reason));
 }
 
+const StepEnvelopeSchema = stepOutputSchema(z.unknown());
+const StoryboardStepFlagsSchema = z.object({ flags: z.array(OutputFlagSchema).optional() });
+
+const issueList = (error: z.ZodError): string =>
+  error.issues
+    .map(
+      (issue) => `${issue.path.length === 0 ? '(root)' : issue.path.join('.')}: ${issue.message}`,
+    )
+    .join('; ');
+
+/** A saved step's data through its schema (B9); exit code 2 names the file and the field. */
+function validStep<T>(step: string, schema: z.ZodType<T>, data: unknown): T {
+  const parsed = schema.safeParse(data);
+  if (!parsed.success) {
+    throw new KitStop(`steps/${step}.json is not valid: ${issueList(parsed.error)}`, 2);
+  }
+  return parsed.data;
+}
+
+/** Red flags on lines a kit uses: every red flag but a hook's (a flagged hook is never used, D35). */
+function usedRed(flags: readonly (BriefFlag | OutputFlag)[]): (BriefFlag | OutputFlag)[] {
+  return blocking(flags).filter((flag) => !flag.field.startsWith('hooks.'));
+}
+
 export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitReport> {
   const started = performance.now();
   const createdAt = deps.now().toISOString();
@@ -742,8 +813,24 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
         2,
       );
     }
-    const envelope = JSON.parse(raw) as { data: unknown; usage?: { llmCalls?: LlmCall[] } };
-    return { data: envelope.data, calls: envelope.usage?.llmCalls ?? [] };
+    // B9: a saved step is checked like any input; a broken file stops the run naming the file and the field.
+    let json: unknown;
+    try {
+      json = JSON.parse(raw);
+    } catch (error) {
+      throw new KitStop(
+        `steps/${step}.json is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+        2,
+      );
+    }
+    const envelope = StepEnvelopeSchema.safeParse(json);
+    if (!envelope.success) {
+      throw new KitStop(
+        `steps/${step}.json is not a valid step file: ${issueList(envelope.error)}`,
+        2,
+      );
+    }
+    return { data: envelope.data.data, calls: [...envelope.data.usage.llmCalls] };
   };
   /** Runs a step, or loads its saved JSON when the run resumes from a later step. */
   const step = async <T>(
@@ -796,9 +883,10 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
           [
             `Stopped: ${String(red.length)} red-flagged claim(s) need a human (PRD F-4). --yes never confirms them.`,
             ...flagLines(red),
-            `Fix or delete each claim and its flag in ${edit}, or add the fact with --fact, then re-run with --from ${resumeFrom}.`,
+            `Fix each claim in ${edit} (the guardrails check the file again on a resume), or add the fact with --fact, then re-run with --from ${resumeFrom}.`,
           ].join('\n'),
           3,
+          red,
         );
       }
       return;
@@ -808,6 +896,39 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
         `Stopped. To change it, edit ${edit} and re-run with --from ${resumeFrom}.`,
         0,
       );
+    }
+  };
+
+  /**
+   * B9: red flags found again on a resumed step file. Autopilot fails the step, as a fresh run does on unbacked text
+   * (D36; a flagged hook is never used, D35); --yes stops with exit 3; a terminal run asks, unless a gate shows them
+   * next.
+   */
+  const resumeCheck = async (
+    file: string,
+    flags: readonly (BriefFlag | OutputFlag)[],
+    gateFollows: boolean,
+  ): Promise<void> => {
+    const red = options.autopilot ? usedRed(flags) : blocking(flags);
+    if (red.length === 0 || (gateFollows && !options.autopilot)) {
+      return;
+    }
+    const lines = [
+      `Stopped: ${file} has ${String(red.length)} red-flagged line(s) (PRD principle 4; the guardrails ran again on the saved file).`,
+      ...flagLines(red),
+      `Fix each line in ${file}, or add the fact with --fact, then re-run with --from ${options.from ?? ''}.`,
+    ];
+    if (options.autopilot) {
+      throw new KitStop(lines.join('\n'), 1, red);
+    }
+    if (options.yes) {
+      throw new KitStop(lines.join('\n'), 3, red);
+    }
+    for (const line of flagLines(red)) {
+      deps.log(line);
+    }
+    if (!(await ask(`Continue with ${String(red.length)} red-flagged line(s) from ${file}?`))) {
+      throw new KitStop(`Stopped. Fix ${file} and re-run with --from ${options.from ?? ''}.`, 0);
     }
   };
 
@@ -842,7 +963,7 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
         await save('intent', result.data, { llmCalls: result.calls });
         return result;
       },
-      (data) => IntentSchema.parse(data),
+      (data) => validStep('intent', IntentSchema, data),
     );
     if (parsedIntent.kind !== 'create') {
       deps.log(
@@ -919,7 +1040,7 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
       await save('ingest.upload', data);
       return { data };
     },
-    (data) => data as IngestData,
+    (data) => validStep('ingest.upload', IngestStepSchema, data),
   );
 
   let brandKit: BrandKit =
@@ -977,7 +1098,7 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
       await save('analyze', result.data, { llmCalls: result.calls });
       return result;
     },
-    (data) => data as ProductUnderstanding,
+    (data) => validStep('analyze', ProductUnderstandingSchema, data),
   );
 
   // A reused storyboard replaces both with its own (B5, see below).
@@ -1012,6 +1133,8 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
     ...(effective.toneHints.length === 0 ? {} : { toneHints: effective.toneHints }),
     ...(options.angle === undefined ? {} : { angle: options.angle }),
     ...strict,
+    // B12: a changelog storyboard ends on the proof moment, so the brief's answer must pick one it can end on.
+    ...(template === 'changelog' && !textOnly ? { changelogProof: true } : {}),
     ...(options.competitorUrls.length === 0 ? {} : { competitorUrls: options.competitorUrls }),
     ...(ctaUrl === undefined ? {} : { ctaUrl }),
     ...(referenceText === undefined ? {} : { referenceText }),
@@ -1057,6 +1180,59 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
     ...(options.autopilot ? { strictFacts: true } : {}),
     ...(options.autopilot && briefPhase && previewing ? { flagAfterRetries: true } : {}),
   });
+  /** The copy step's input; the GIF's name only changes what is embedded after the call, never the question. */
+  const copyInput = (current: Brief, gifPath?: string): CopyInput => ({
+    kitId: options.kitId,
+    brief: current,
+    updateText,
+    platforms: selection.copyPlatforms,
+    changelog: selection.changelog,
+    newsletter: selection.newsletter,
+    locales: selection.locales,
+    mode,
+    ...(effective.toneHints.length === 0 ? {} : { toneHints: effective.toneHints }),
+    ...(options.angle === undefined ? {} : { angle: options.angle }),
+    ...(ctaUrl === undefined ? {} : { ctaUrl }),
+    ...(referenceText === undefined ? {} : { referenceText }),
+    ...(gifPath === undefined ? {} : { gifPath }),
+    ...(options.competitorUrls.length === 0 ? {} : { competitorUrls: options.competitorUrls }),
+  });
+  /**
+   * Handoff mode (T42): the posts need only the brief, so their questions (and their shortens) are written in the same
+   * round as the scene text's, not after the render. Only where nothing can change the brief in between (no UI hooks).
+   */
+  const askCopyEarly =
+    deps.brain === 'agent' &&
+    hasTextOutputs(selection) &&
+    deps.preview === undefined &&
+    deps.reviewBrief === undefined;
+  const withCopyAsked = <T>(current: Brief, main: () => Promise<T>): Promise<T> =>
+    askCopyEarly
+      ? askAlongside(main, () => copyStep(copyInput(current), { client: deps.client }))
+      : main();
+  // B9: a resumed kit's text is checked again, never trusted: the brief with its guardrails (the saved facts include
+  // the numbers a user typed in, D36) and the scene lines with theirs, own-site tagline rule included.
+  const ownSite = changelogInput(ingest, createdAt).ownSiteText;
+  const sceneGuardInput = (current: Brief): SceneGuardInput => ({
+    brief: current,
+    ...(options.competitorUrls.length === 0 ? {} : { competitorUrls: options.competitorUrls }),
+    ...(referenceText === undefined ? {} : { referenceText }),
+    ...(ownSite === undefined ? {} : { ownSiteText: ownSite }),
+  });
+  const recheckText = (saved: BriefStep): BriefStep => {
+    const guarded = guardBrief(
+      { ...briefOf(saved), flags: [] },
+      {
+        ...briefInput,
+        userProvidedFacts: [...new Set([...effective.facts, ...saved.userProvidedFacts])],
+      },
+    );
+    const text =
+      saved.sceneText === undefined
+        ? undefined
+        : guardSceneText(saved.sceneText, sceneGuardInput(guarded));
+    return { ...saved, ...guarded, ...(text === undefined ? {} : { sceneText: text }) };
+  };
   // The brief phase writes the brief and, for a kit with footage, the scene text (T16): the 20 s preview shows both.
   let kitText = await step<BriefStep>(
     'brief',
@@ -1065,9 +1241,9 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
       const calls = [...result.calls];
       let text: SceneText | undefined;
       if (!textOnly) {
-        const written = await sceneTextStep(storyboardInput(result.data, true), {
-          client: deps.client,
-        });
+        const written = await withCopyAsked(result.data, () =>
+          sceneTextStep(storyboardInput(result.data, true), { client: deps.client }),
+        );
         text = written.data;
         calls.push(...written.calls);
       }
@@ -1084,8 +1260,9 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
       return { data, calls };
     },
     (data) => {
+      let saved: BriefStep;
       try {
-        return parseBriefStep(data, createdAt);
+        saved = parseBriefStep(data, createdAt);
       } catch (error) {
         const issues =
           error instanceof z.ZodError
@@ -1093,9 +1270,15 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
             : String(error);
         throw new KitStop(`steps/brief.json is not a valid brief: ${issues}`, 2);
       }
+      return recheckText(saved);
     },
   );
   let brief = briefOf(kitText);
+  const briefResumed = fromIndex > STEP_ORDER.indexOf('brief');
+  if (briefResumed && options.from !== 'storyboard') {
+    // The posts use the claim and CTA (the storyboard, when reused, is checked on its own below).
+    await resumeCheck(join('steps', 'brief.json'), brief.flags, false);
+  }
   /** Saves a new version of the kit's text (P1), keeping the brief step's calls (B3). */
   const saveText = async (next: {
     readonly brief: Brief;
@@ -1154,6 +1337,10 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
         ...(kitText.sceneText === undefined ? {} : { sceneText: kitText.sceneText }),
         source: 'results',
       });
+    }
+    if (briefResumed) {
+      // After a UI's edit (above), the text the storyboard will be built from.
+      await resumeCheck(briefPath, [...brief.flags, ...(kitText.sceneText?.flags ?? [])], false);
     }
     await gate(briefLines(brief), brief.flags, '', briefPath, textOnly ? 'copy' : 'storyboard');
   } else if (deps.reviewBrief !== undefined && fromIndex <= STEP_ORDER.indexOf('storyboard')) {
@@ -1222,7 +1409,9 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
           text.variant === mode &&
           text.locales.join() === selection.locales.join();
         if (text === undefined || !fits) {
-          const written = await sceneTextStep(storyboardInput(brief), { client: deps.client });
+          const written = await withCopyAsked(brief, () =>
+            sceneTextStep(storyboardInput(brief), { client: deps.client }),
+          );
           text = written.data;
           calls.push(...written.calls);
           await saveText({ brief, sceneText: text, source: 'generated' });
@@ -1250,8 +1439,8 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
         return { data, calls };
       },
       (data) => {
-        const saved = data as { storyboard: unknown; flags?: OutputFlag[] };
-        const parsed = StoryboardSchema.safeParse(saved.storyboard);
+        const saved = validStep('storyboard', StoryboardStepFlagsSchema, data);
+        const parsed = StoryboardSchema.safeParse((data as { storyboard?: unknown }).storyboard);
         if (!parsed.success) {
           throw new KitStop(
             `steps/storyboard.json is not a valid storyboard: ${parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join('; ')}`,
@@ -1267,9 +1456,13 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
           major(parsed.data.templateVersion) === major(current)
             ? { ...parsed.data, templateVersion: current }
             : parsed.data;
-        return { storyboard, flags: saved.flags ?? [] };
+        // B9: the saved lines are checked again; only their `length` flags are carried over.
+        return guardStoryboardText(storyboard, saved.flags ?? [], sceneGuardInput(brief));
       },
     );
+    if (fromIndex > STEP_ORDER.indexOf('storyboard')) {
+      await resumeCheck(join('steps', 'storyboard.json'), board.flags, options.from === 'render');
+    }
     // The storyboard's own template from here on (B5): `templateFor` on a narrower re-render selection (a 9:16-only
     // `--from render`) names another one, while the videos render the saved storyboard's.
     template = templateName(board.storyboard.templateId);
@@ -1461,7 +1654,10 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
       await runRender();
       runRender = undefined;
       const [videos, derived] = await Promise.all([load('render'), load('media.derive')]);
-      rendered.push(...(videos.data as RenderedFile[]), ...(derived.data as RenderedFile[]));
+      rendered.push(
+        ...validStep('render', z.array(RenderedFileSchema), videos.data),
+        ...validStep('media.derive', z.array(RenderedFileSchema), derived.data),
+      );
       const gif = rendered.find((file) => file.kind === 'gif');
       gifName = gif === undefined ? undefined : basename(gif.path);
     } else {
@@ -1482,11 +1678,12 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
       return undefined;
     }
     try {
-      const saved = await load('copy');
-      return { data: saved.data as CopyData, calls: saved.calls };
+      await readFile(join(stepsDir, 'copy.json'));
     } catch {
       return undefined;
     }
+    const saved = await load('copy');
+    return { data: validStep('copy', CopyStepSchema, saved.data), calls: saved.calls };
   };
   let textBytes = 0;
   const textFiles: string[] = [];
@@ -1496,27 +1693,7 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
     ? step<CopyData>(
         'copy',
         async () => {
-          const result = await copyStep(
-            {
-              kitId: options.kitId,
-              brief,
-              updateText,
-              platforms: selection.copyPlatforms,
-              changelog: selection.changelog,
-              newsletter: selection.newsletter,
-              locales: selection.locales,
-              mode,
-              ...(effective.toneHints.length === 0 ? {} : { toneHints: effective.toneHints }),
-              ...(options.angle === undefined ? {} : { angle: options.angle }),
-              ...(ctaUrl === undefined ? {} : { ctaUrl }),
-              ...(referenceText === undefined ? {} : { referenceText }),
-              ...(gifName === undefined ? {} : { gifPath: gifName }),
-              ...(options.competitorUrls.length === 0
-                ? {}
-                : { competitorUrls: options.competitorUrls }),
-            },
-            { client: deps.client },
-          );
+          const result = await copyStep(copyInput(brief, gifName), { client: deps.client });
           fresh = result.data.outputs;
           copyCalls = result.calls;
           const before = await savedCopy();
@@ -1525,7 +1702,7 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
           await save('copy', data, { llmCalls: result.calls });
           return { data, calls: result.calls };
         },
-        (data) => data as CopyData,
+        (data) => validStep('copy', CopyStepSchema, data),
       )
     : Promise.resolve(undefined);
   const rendering = runRender?.() ?? Promise.resolve(null);
@@ -1574,20 +1751,85 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
     flags.push(...kitCopy.flags);
   }
   const skipped: readonly SkippedPost[] = kitCopy?.skipped ?? [];
+  const textDeliverables: KitFile[] = [];
   for (const output of toWrite) {
-    const files: [string, string][] =
+    const files: [string, string, KitFile['kind']][] =
       output.kind === 'social'
-        ? [[textFileName(output), `${output.text}\n`]]
+        ? [[textFileName(output), `${output.text}\n`, 'social']]
         : output.kind === 'changelog'
-          ? [[textFileName(output), `${output.markdown}\n`]]
+          ? [[textFileName(output), `${output.markdown}\n`, 'changelog']]
           : [
-              [textFileName(output), `${output.markdown}\n`],
-              [textFileName(output, 'html'), `${output.html}\n`],
+              [textFileName(output), `${output.markdown}\n`, 'newsletter'],
+              [textFileName(output, 'html'), `${output.html}\n`, 'newsletter_html'],
             ];
-    for (const [name, content] of files) {
+    for (const [name, content, kind] of files) {
       await writeFile(join(options.outDir, name), content);
       textBytes += Buffer.byteLength(content);
       textFiles.push(name);
+      textDeliverables.push({
+        path: join(options.outDir, name),
+        kind,
+        locale: output.locale,
+        ...(output.kind === 'social' ? { platform: output.platform } : {}),
+      });
+    }
+  }
+
+  // Key stills (T42 `--stills`): cut from each rendered video where every scene's lines are fully shown, plus one
+  // contact sheet, so an agent can look at the kit without a terminal or a player. Render-time files, no LLM call.
+  const keyStills: KeyStill[] = [];
+  let sheet: string | undefined;
+  if (options.stills === true) {
+    const videos = rendered.filter((file) => file.kind === 'video');
+    if (videos.length === 0) {
+      deps.log('  --stills: this run has no video, so no key stills.');
+    } else {
+      deps.log('▶ stills');
+      const t0 = performance.now();
+      const stillsDir = join(options.outDir, 'stills');
+      await rm(stillsDir, { recursive: true, force: true });
+      await mkdir(stillsDir, { recursive: true });
+      for (const video of videos) {
+        const { ratio, locale } = video.spec;
+        const times = ratio === undefined ? undefined : sceneTimes?.[ratio];
+        if (ratio === undefined || times === undefined) {
+          continue;
+        }
+        for (const [index, scene] of times.entries()) {
+          // Late in the scene: `shownFrame` can come before a slow text reveal (read-along) or a crossfade ends (the
+          // T42 live check); the scene's last frames, before the next transition, show it settled.
+          const frame = Math.max(
+            scene.shownFrame,
+            scene.from + scene.durationInFrames - STILL_TAIL_FRAMES,
+          );
+          const path = join(
+            stillsDir,
+            `${ratio.replace(':', 'x')}-${locale}-${String(index + 1).padStart(2, '0')}-${scene.sceneId}.png`,
+          );
+          await deps.render.extractStill(
+            join(options.outDir, basename(video.path)),
+            msFor(frame),
+            path,
+          );
+          keyStills.push({ path, ratio, locale, sceneId: scene.sceneId, frame });
+        }
+      }
+      if (keyStills.length > 0) {
+        const tallest = Math.max(
+          ...keyStills.map((still) => {
+            const [w = 16, h = 9] = still.ratio.split(':').map(Number);
+            return h / w;
+          }),
+        );
+        sheet = await contactSheet(
+          keyStills.map((still) => still.path),
+          join(stillsDir, 'contact-sheet.png'),
+          { cellAspect: tallest, cellWidth: tallest > 1 ? 270 : 480 },
+          deps.tools,
+        );
+        deps.log(`  ${String(keyStills.length)} key stills and a contact sheet: ${sheet}`);
+      }
+      timings.stills = { seconds: (performance.now() - t0) / 1000, reused: false };
     }
   }
 
@@ -1595,6 +1837,7 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
     kitId: options.kitId,
     createdAt,
     mockLlm: deps.mockLlm,
+    brain: deps.brain ?? 'openrouter',
     template: `${template}@${templateVersion}`,
     plan: options.plan,
     selection,
@@ -1609,6 +1852,17 @@ export async function runKit(options: KitOptions, deps: KitDeps): Promise<KitRep
   return {
     outDir: options.outDir,
     files: [...rendered.map((file) => basename(file.path)), ...textFiles],
+    deliverables: [
+      ...rendered.map((file): KitFile => ({
+        path: join(options.outDir, basename(file.path)),
+        kind: file.kind,
+        locale: file.spec.locale,
+        ...(file.spec.ratio === undefined ? {} : { ratio: file.spec.ratio }),
+      })),
+      ...textDeliverables,
+    ],
+    keyStills,
+    ...(sheet === undefined ? {} : { contactSheet: sheet }),
     flags,
     cost,
     stills,

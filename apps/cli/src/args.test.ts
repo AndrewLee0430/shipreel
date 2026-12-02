@@ -158,6 +158,15 @@ describe('URLs without a scheme', () => {
   });
 });
 
+describe('parseKitArgs --brain (D48)', () => {
+  it('defaults to openrouter, takes agent, and rejects anything else', () => {
+    const base = ['--update', 'u.md', '--recording', 'r.mp4'];
+    expect(parseKitArgs(base, cwd).brain).toBe('openrouter');
+    expect(parseKitArgs([...base, '--brain', 'agent'], cwd).brain).toBe('agent');
+    expect(() => parseKitArgs([...base, '--brain', 'gpt'], cwd)).toThrow(/--brain/);
+  });
+});
+
 describe('parseResearchArgs', () => {
   it('needs a product URL, allows at most 3 competitors and defaults the output folder to the host', () => {
     expect(parseResearchArgs(['--url', 'vela.example'], cwd)).toEqual({

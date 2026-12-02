@@ -32,6 +32,9 @@ import {
 } from '@shipreel/schema';
 import type { z } from 'zod';
 
+import type { SkillAgent, SkillTarget } from './skill.js';
+import { SKILL_AGENTS } from './skill.js';
+
 // Command-line arguments → validated options. Pure: no file reads; paths are resolved against `cwd`.
 
 export class ArgsError extends Error {
@@ -128,7 +131,19 @@ export interface KitOptions {
   readonly from?: ResumeStep;
   /** Save LLM responses as MOCK_LLM fixtures (real runs only). */
   readonly record: boolean;
+  /**
+   * Who answers the AI steps (`--brain`, D48): OpenRouter (default; MOCK_LLM replays as before) or the user's own agent
+   * through request / answer files in `<out>/handoff/` (ARCHITECTURE §9.3; no LLM_API_KEY). Absent: openrouter.
+   */
+  readonly brain?: Brain;
+  /** One JSON result on stdout, every log line on stderr (T42 `--json`; its schema: `pnpm cli schema result`). */
+  readonly json?: boolean;
+  /** Key stills of each rendered video and one contact sheet in `<out>/stills/` (T42 `--stills`). */
+  readonly stills?: boolean;
 }
+
+export const BRAINS = ['openrouter', 'agent'] as const;
+export type Brain = (typeof BRAINS)[number];
 
 export interface ResearchOptions {
   readonly kitId: string;
@@ -156,12 +171,16 @@ export interface MatrixOptions {
   readonly ratios: readonly Ratio[];
 }
 
-export const USAGE = `ShipReel concierge CLI (Phase 0)
+export const USAGE = `ShipReel CLI: a release kit from a screen recording and your notes, on this machine
 
 Usage:
   pnpm cli kit --update <notes.md> [--recording <file>]... [--screenshot <file>]... [options]
   pnpm cli matrix --kit <kit dir>... [--out <dir>] [--plan free] [--templates a,b] [--ratios 16:9,9:16,4:5]
   pnpm cli research --url <product url> [--notes <file>] [--competitor <url>]... [--reference <url>] [--locale en|zh-TW] [--out <dir>]
+  pnpm cli doctor [--brain openrouter|agent] [--json]   (can this machine make a kit? set / missing, never values)
+  pnpm cli schema <name> | --list   (JSON Schema of a handoff answer, a step file, the --json result or doctor)
+  pnpm cli skill install (--claude | --codex | --all) (--project <dir> | --user) [--force]
+                         (copy skills/shipreel into the agent's skills folder, this clone's path written in)
   pnpm cli disk [--prune [--yes]]   (also: pnpm disk)
   pnpm cli experiment competitors [--url <product url>]...   (S7-W4 experiment: live calls, writes evals/experiments/competitor-discovery.md)
 
@@ -200,12 +219,23 @@ kit run control:
                          come from the flags (UX3: chips are authoritative)
   --music <mood>         upbeat | calm | none: the library pool the storyboard picks from (default: every track);
                          with --from render, one step livelier | calmer than the saved track, or silent
-  --autopilot            Render directly (PRD v1.8 principle 3): no confirmation, no stills; flags are reported
+  --autopilot            Render directly (PRD v1.8 principle 3): no confirmation and no preview stills before the
+                         render (--stills still writes key stills after it); flags are reported
   --out <dir>            Output folder (default out/<kit id>)
   --kit-id <id>          Kit id (default: the update file name)
   --yes, -y              Pre-confirm the brief and storyboard; red-flagged claims still stop the run
   --from <step>          Reuse saved steps before <step>: ingest.upload | analyze | brief | storyboard | render | copy
   --record               Save LLM responses as MOCK_LLM fixtures (with MOCK_LLM=false)
+  --brain <brain>        openrouter (default; MOCK_LLM=true replays fixtures) | agent: no model call and no
+                         LLM_API_KEY; each AI step writes <out>/handoff/<task>-<n>.request.json for your own coding
+                         agent, the run stops with exit code 5, the agent writes <task>-<n>.answer.json and re-runs
+                         the printed command. Answers pass the same schemas and guardrails; the frames and text go
+                         to your agent's model provider (ARCHITECTURE §9.3)
+  --json                 Print one JSON result on stdout (logs go to stderr): status, exitCode, files, pending
+                         requests and the continue command on exit 5, flags, stills, cost (pnpm cli schema result).
+                         Use pnpm -s cli, or node apps/cli/dist/main.js, so pnpm adds nothing to stdout
+  --stills               After the render: the key stills of each video (every scene with its lines fully shown)
+                         and one contact sheet in <out>/stills/; no terminal needed
 
 research (PRD F-4 Research mode: a Launch angles report; URLs without a scheme get https://):
   --url <url>            Product URL (captured with the ordinary rules, blocked pages are skipped); without it
@@ -220,6 +250,17 @@ research (PRD F-4 Research mode: a Launch angles report; URLs without a scheme g
   --out <dir>            Output folder (default out/research-<host>)
   --kit-id <id>          Id for the report (default research-<host>)
   --record               Save LLM responses as MOCK_LLM fixtures (with MOCK_LLM=false)
+
+exit codes: 0 done or declined · 1 failure · 2 bad arguments or input · 3 red flags under --yes · 4 OpenRouter
+  credit limit · 5 answer needed (--brain agent: answer the request files, then re-run)
+
+skill install (the agent skill, skills/shipreel/SKILL.md):
+  --claude               Claude Code: <project>/.claude/skills/shipreel or ~/.claude/skills/shipreel
+  --codex                Codex: <project>/.agents/skills/shipreel or ~/.agents/skills/shipreel
+  --all                  Every agent above
+  --project <dir>        Install into that project folder; --user: into your home folder (every project)
+  --force                Replace a folder that holds something else (another skill, an older copy); without it
+                         such a folder stops the install (exit 1) and nothing is written
 
 disk (P0-4: where the disk goes):
   --prune                Delete stale Remotion / ShipReel temp folders (older than 1 day), older bundles, the webpack
@@ -338,6 +379,9 @@ export function parseKitArgs(argv: readonly string[], cwd: string): KitOptions {
         autopilot: { type: 'boolean' },
         intent: { type: 'boolean' },
         record: { type: 'boolean' },
+        brain: { type: 'string' },
+        json: { type: 'boolean' },
+        stills: { type: 'boolean' },
       },
     }),
   );
@@ -473,7 +517,110 @@ export function parseKitArgs(argv: readonly string[], cwd: string): KitOptions {
       ? {}
       : { from: oneOf(values.from, RESUME_STEPS, 'analyze', '--from') }),
     record: values.record ?? false,
+    brain: oneOf(values.brain, BRAINS, 'openrouter', '--brain'),
+    ...(values.json === true ? { json: true } : {}),
+    ...(values.stills === true ? { stills: true } : {}),
   };
+}
+
+export interface DoctorOptions {
+  readonly brain: Brain;
+  readonly json: boolean;
+}
+
+export function parseDoctorArgs(argv: readonly string[]): DoctorOptions {
+  const { values, positionals } = guarded(() =>
+    parseArgs({
+      args: [...argv],
+      allowPositionals: true,
+      options: { json: { type: 'boolean' }, brain: { type: 'string' } },
+    }),
+  );
+  if (positionals.length > 0) {
+    throw new ArgsError(`Unexpected argument: ${positionals.join(' ')}`);
+  }
+  return {
+    brain: oneOf(values.brain, BRAINS, 'openrouter', '--brain'),
+    json: values.json === true,
+  };
+}
+
+export interface SkillOptions {
+  readonly agents: readonly SkillAgent[];
+  readonly target: SkillTarget;
+  readonly force: boolean;
+}
+
+/** `pnpm cli skill install …` (T43). */
+export function parseSkillArgs(argv: readonly string[], cwd: string): SkillOptions {
+  const { values, positionals } = guarded(() =>
+    parseArgs({
+      args: [...argv],
+      allowPositionals: true,
+      options: {
+        claude: { type: 'boolean' },
+        codex: { type: 'boolean' },
+        cursor: { type: 'boolean' },
+        all: { type: 'boolean' },
+        project: { type: 'string' },
+        user: { type: 'boolean' },
+        force: { type: 'boolean' },
+      },
+    }),
+  );
+  const [action, ...extra] = positionals;
+  if (action !== 'install' || extra.length > 0) {
+    throw new ArgsError(
+      action === undefined || action === 'install'
+        ? `Unexpected argument: ${extra.join(' ')}`
+        : `Unknown skill action "${action}"; the one action is: pnpm cli skill install`,
+    );
+  }
+  if (values.cursor === true) {
+    throw new ArgsError(
+      '--cursor: not offered. Its skills folder could not be confirmed in the Cursor docs (they redirect to another product); copy skills/shipreel by hand into the folder your Cursor version documents',
+    );
+  }
+  const agents: SkillAgent[] =
+    values.all === true
+      ? [...SKILL_AGENTS]
+      : SKILL_AGENTS.filter((agent) => values[agent] === true);
+  if (agents.length === 0) {
+    throw new ArgsError('Name the agent: --claude, --codex or --all');
+  }
+  if ((values.project === undefined) === (values.user !== true)) {
+    throw new ArgsError(
+      'Choose where: --project <dir> (that project only) or --user (your home folder, every project)',
+    );
+  }
+  return {
+    agents,
+    target:
+      values.project === undefined
+        ? { kind: 'user' }
+        : { kind: 'project', dir: resolve(cwd, values.project) },
+    force: values.force === true,
+  };
+}
+
+export interface SchemaOptions {
+  /** Absent with `--list`. */
+  readonly name?: string;
+  readonly list: boolean;
+}
+
+export function parseSchemaArgs(argv: readonly string[]): SchemaOptions {
+  const { values, positionals } = guarded(() =>
+    parseArgs({ args: [...argv], allowPositionals: true, options: { list: { type: 'boolean' } } }),
+  );
+  if (positionals.length > 1) {
+    throw new ArgsError(`Unexpected argument: ${positionals.slice(1).join(' ')}`);
+  }
+  const [name] = positionals;
+  if (name === undefined && values.list !== true) {
+    throw new ArgsError('pnpm cli schema <name> prints one schema; --list names them all');
+  }
+  return { ...(name === undefined ? {} : { name }), list: values.list === true };
 }
 
 /** `--music` picks the pool for a new storyboard; with `--from render` it changes the saved track (UX3.1). */

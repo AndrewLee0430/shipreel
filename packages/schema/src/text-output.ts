@@ -62,3 +62,12 @@ export const SkippedPostSchema = z.object({
   reason: z.literal('no_safe_hook'),
 });
 export type SkippedPost = z.infer<typeof SkippedPostSchema>;
+
+/** `steps/copy.json` data: the kit's text outputs, their flags and the posts not written (D35). */
+export const CopyStepSchema = z.object({
+  outputs: z.array(TextOutputSchema),
+  flags: z.array(OutputFlagSchema),
+  /** Absent in copy steps saved before D35. */
+  skipped: z.array(SkippedPostSchema).optional(),
+});
+export type CopyStep = z.infer<typeof CopyStepSchema>;

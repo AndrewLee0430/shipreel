@@ -1,3 +1,5 @@
+import { access } from 'node:fs/promises';
+
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { chromium } from 'playwright';
 
@@ -17,6 +19,19 @@ export interface GuardedContext {
   readonly context: BrowserContext;
   /** URLs the guard refused during this context's lifetime. */
   readonly refused: string[];
+}
+
+/**
+ * Whether Playwright's Chromium is installed (T42 `pnpm cli doctor`): its executable exists. Launches nothing. Only
+ * `--url` and `--reference` captures need it.
+ */
+export async function chromiumInstalled(): Promise<boolean> {
+  try {
+    await access(chromium.executablePath());
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function launchBrowser(): Promise<Browser> {

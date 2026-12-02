@@ -58,6 +58,7 @@ export function createReplayClient(options: {
         latencyMs: 0,
         attempts: 1,
         mocked: true,
+        source: 'mock',
       };
       options.onCall?.(call);
       return { data: validated.data, call };

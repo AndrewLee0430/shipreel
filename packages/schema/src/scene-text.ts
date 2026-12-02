@@ -136,6 +136,9 @@ const BriefStepExtrasSchema = z.object({
   versions: z.array(BriefVersionSchema).optional(),
 });
 
+/** `steps/brief.json` data as `parseBriefStep` accepts it (T42 `pnpm cli schema step.brief`). */
+export const BriefStepFileSchema = z.intersection(BriefSchema, BriefStepExtrasSchema);
+
 /**
  * Reads `steps/brief.json` data. A file saved before T16 holds a plain Brief: it becomes version 1 with no scene
  * text (`createdAt` stands in for its version's time).

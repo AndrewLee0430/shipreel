@@ -48,6 +48,26 @@ export function chooseRenderSettings(resources: SystemResources): RenderSettings
   };
 }
 
+/**
+ * The least free memory at which `chooseRenderSettings` gives `tabs` concurrent tabs, given enough CPUs (T43: doctor
+ * warns below the two-tab mark). Found by bisection on the function itself, so the two never disagree.
+ */
+export function freeMemoryForTabs(tabs: number): number {
+  const enough = (bytes: number): boolean =>
+    chooseRenderSettings({ freeMemoryBytes: bytes, cpuCount: tabs * 2 }).concurrency >= tabs;
+  let low = 0;
+  let high = 1024 * GiB;
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (enough(middle)) {
+      high = middle;
+    } else {
+      low = middle;
+    }
+  }
+  return high;
+}
+
 /** Widest output frame at a resolution (16:9): footage wider than this is never shown 1:1. */
 export function footageMaxWidth(resolution: Resolution): number {
   return Math.max(

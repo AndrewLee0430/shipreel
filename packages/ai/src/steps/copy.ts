@@ -18,12 +18,13 @@ import {
 import { z } from 'zod';
 
 import type { UserContent } from '../client.js';
-import type { LengthFormat, LengthMeasure } from '../guardrails/index.js';
+import { askAll } from '../client.js';
+import type { LengthFormat, LengthJob, LengthMeasure } from '../guardrails/index.js';
 import {
   applyTextGuardrails,
   competitorTerms,
+  enforceAll,
   enforceInstagramRules,
-  enforceLength,
   hasUrl,
   measureLength,
 } from '../guardrails/index.js';
@@ -379,50 +380,68 @@ export async function copy(
     return { data: { outputs, flags, skipped }, calls };
   }
 
-  for (const locale of input.locales) {
-    const system = renderPrompt(await loadPrompt('copy', COPY_PROMPT_VERSION), {
-      language: LANGUAGE_NAMES[locale],
-      facts:
-        input.brief.userProvidedFacts.length === 0
-          ? '(none: no quantitative or comparative statements are allowed)'
-          : input.brief.userProvidedFacts.map((fact) => `- ${fact}`).join('\n'),
-      tone: copyToneLine(input.mode ?? 'close', [
-        ...(input.toneHints ?? []),
-        ...(input.angle === undefined ? [] : [input.angle.tone]),
-      ]),
-      formats,
-    });
-    const result = await config.client.complete({
-      task: 'copy',
-      promptVersion: COPY_PROMPT_VERSION,
-      role: 'writer',
-      system,
-      user: userContent(input, locale),
-      schema: copyResponseSchema(input, locale),
-      schemaName: 'release_copy',
-      maxTokens: 6000,
-      fingerprint: {
-        brief: { ...input.brief, flags: [] },
-        updateText: input.updateText,
-        platforms: input.platforms,
-        changelog: input.changelog,
-        newsletter: input.newsletter,
-        locale,
-        primary: locale === input.locales[0],
-        mode: input.mode ?? 'close',
-        ...(input.toneHints === undefined || input.toneHints.length === 0
-          ? {}
-          : { toneHints: [...input.toneHints] }),
-        ...(input.angle === undefined ? {} : { angle: angleFingerprint(input.angle) }),
-        ...(Object.keys(moved).length === 0 ? {} : { hooks: moved }),
-      },
-    });
-    calls.push(result.call);
+  // One copy call per locale, then every post and newsletter paragraph over its limit is shortened pass by pass across
+  // the locales (T42): handoff mode asks all locales in one round and all of a pass's shortens in the next. Calls and
+  // flags keep the old per-locale order.
+  const drafts = await askAll(
+    input.locales.map((locale) => async () => {
+      const system = renderPrompt(await loadPrompt('copy', COPY_PROMPT_VERSION), {
+        language: LANGUAGE_NAMES[locale],
+        facts:
+          input.brief.userProvidedFacts.length === 0
+            ? '(none: no quantitative or comparative statements are allowed)'
+            : input.brief.userProvidedFacts.map((fact) => `- ${fact}`).join('\n'),
+        tone: copyToneLine(input.mode ?? 'close', [
+          ...(input.toneHints ?? []),
+          ...(input.angle === undefined ? [] : [input.angle.tone]),
+        ]),
+        formats,
+      });
+      return config.client.complete({
+        task: 'copy',
+        promptVersion: COPY_PROMPT_VERSION,
+        role: 'writer',
+        system,
+        user: userContent(input, locale),
+        schema: copyResponseSchema(input, locale),
+        schemaName: 'release_copy',
+        maxTokens: 6000,
+        fingerprint: {
+          brief: { ...input.brief, flags: [] },
+          updateText: input.updateText,
+          platforms: input.platforms,
+          changelog: input.changelog,
+          newsletter: input.newsletter,
+          locale,
+          primary: locale === input.locales[0],
+          mode: input.mode ?? 'close',
+          ...(input.toneHints === undefined || input.toneHints.length === 0
+            ? {}
+            : { toneHints: [...input.toneHints] }),
+          ...(input.angle === undefined ? {} : { angle: angleFingerprint(input.angle) }),
+          ...(Object.keys(moved).length === 0 ? {} : { hooks: moved }),
+        },
+      });
+    }),
+  );
+
+  const jobs: LengthJob[] = [];
+  const finish: ((fitted: { text: string; measure: LengthMeasure }) => void)[] = [];
+  /** Flags in the order the guardrails and the length checks find them, per locale (a length flag fills in later). */
+  const flagGroups: OutputFlag[][] = [];
+  const callsByLocale: LlmCall[][] = [];
+  drafts.forEach((result, index) => {
+    const locale = input.locales[index];
+    if (locale === undefined) {
+      return;
+    }
+    const localeCalls: LlmCall[] = [result.call];
+    callsByLocale.push(localeCalls);
     const draft = result.data;
-    const shorten = shortener(config.client, calls, locale, { note: postNote });
+    const shorten = shortener(config.client, localeCalls, locale, { note: postNote });
     const guard = (output: string, field: string, text: string): string => {
       const checked = applyTextGuardrails(field, text, { ...guardContext, locale });
-      flags.push(...checked.flags.map((flag) => ({ output, ...flag })));
+      flagGroups.push(checked.flags.map((flag) => ({ output, ...flag })));
       return checked.text;
     };
     const link = (
@@ -446,29 +465,32 @@ export async function copy(
       }
       const format = SOCIAL_FORMAT[entry.platform];
       const assemble = (text: string): string => (url === undefined ? text : `${text}\n\n${url}`);
-      const fitted = await enforceLength(
-        assemble(body),
-        format,
-        locale,
-        async (_current, measure) => {
+      const lengthFlags: OutputFlag[] = [];
+      flagGroups.push(lengthFlags);
+      jobs.push({
+        text: assemble(body),
+        measureOf: (text) => measureLength(text, format, locale),
+        shorten: async (_current, measure) => {
           const overhead = measure.count - measureLength(body, format, locale).count;
           body = await shorten(body, measure, measure.limit - overhead);
           return assemble(body);
         },
-      );
-      let text = fitted.text;
-      if (entry.platform === 'instagram') {
-        text = enforceInstagramRules(text, locale).text;
-      }
-      if (!measureLength(text, format, locale).ok) {
-        flags.push({
-          output: key,
-          field: 'text',
-          text: `${String(measureLength(text, format, locale).count)} > ${String(fitted.measure.limit)}`,
-          reason: 'length',
-        });
-      }
-      outputs.push({ kind: 'social', platform: entry.platform, locale, text });
+      });
+      finish.push((fitted) => {
+        let text = fitted.text;
+        if (entry.platform === 'instagram') {
+          text = enforceInstagramRules(text, locale).text;
+        }
+        if (!measureLength(text, format, locale).ok) {
+          lengthFlags.push({
+            output: key,
+            field: 'text',
+            text: `${String(measureLength(text, format, locale).count)} > ${String(fitted.measure.limit)}`,
+            reason: 'length',
+          });
+        }
+        outputs.push({ kind: 'social', platform: entry.platform, locale, text });
+      });
     }
 
     if (draft.changelog !== null) {
@@ -493,43 +515,49 @@ export async function copy(
       const key = `newsletter:${locale}`;
       const title = guard(key, 'title', draft.newsletter.title);
       const button = guard(key, 'button', draft.newsletter.button);
-      let paragraph = guard(key, 'paragraph', draft.newsletter.paragraph);
-      const fitted = await enforceLength(
-        paragraph,
-        'newsletter',
-        locale,
-        async (current, measure) => shorten(current, measure, measure.limit),
-      );
-      paragraph = fitted.text;
-      if (!fitted.measure.ok) {
-        flags.push({
-          output: key,
-          field: 'paragraph',
-          text: `${String(fitted.measure.count)} > ${String(fitted.measure.limit)} ${fitted.measure.unit}`,
-          reason: 'length',
-        });
-      }
-      const url = link('email', 'owned', 'newsletter');
-      const markdown = [
-        `### ${title}`,
-        paragraph,
-        ...(url === undefined ? [] : [`[${button}](${url})`]),
-      ].join('\n\n');
-      const html = [
-        `<h3>${escapeHtml(title)}</h3>`,
-        `<p>${escapeHtml(paragraph)}</p>`,
-        ...(url === undefined
-          ? []
-          : [
-              `<p><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 20px;background:#111827;color:#ffffff;text-decoration:none;border-radius:8px">${escapeHtml(button)}</a></p>`,
-            ]),
-      ].join('\n');
-      const blurb: TextOutput = { kind: 'newsletter', locale, markdown, html };
-      outputs.push(
-        input.gifPath === undefined ? blurb : embedGif(blurb, input.gifPath, input.brief.claim),
-      );
+      const paragraph = guard(key, 'paragraph', draft.newsletter.paragraph);
+      const lengthFlags: OutputFlag[] = [];
+      flagGroups.push(lengthFlags);
+      jobs.push({
+        text: paragraph,
+        measureOf: (text) => measureLength(text, 'newsletter', locale),
+        shorten: async (current, measure) => shorten(current, measure, measure.limit),
+      });
+      finish.push((fitted) => {
+        if (!fitted.measure.ok) {
+          lengthFlags.push({
+            output: key,
+            field: 'paragraph',
+            text: `${String(fitted.measure.count)} > ${String(fitted.measure.limit)} ${fitted.measure.unit}`,
+            reason: 'length',
+          });
+        }
+        const url = link('email', 'owned', 'newsletter');
+        const markdown = [
+          `### ${title}`,
+          fitted.text,
+          ...(url === undefined ? [] : [`[${button}](${url})`]),
+        ].join('\n\n');
+        const html = [
+          `<h3>${escapeHtml(title)}</h3>`,
+          `<p>${escapeHtml(fitted.text)}</p>`,
+          ...(url === undefined
+            ? []
+            : [
+                `<p><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 20px;background:#111827;color:#ffffff;text-decoration:none;border-radius:8px">${escapeHtml(button)}</a></p>`,
+              ]),
+        ].join('\n');
+        const blurb: TextOutput = { kind: 'newsletter', locale, markdown, html };
+        outputs.push(
+          input.gifPath === undefined ? blurb : embedGif(blurb, input.gifPath, input.brief.claim),
+        );
+      });
     }
-  }
+  });
+  const fitted = await enforceAll(jobs);
+  fitted.forEach((result, index) => finish[index]?.(result));
+  flags.push(...flagGroups.flat());
+  calls.push(...callsByLocale.flat());
 
   const validated = outputs.map((output) => TextOutputSchema.parse(output));
   validated.sort((a, b) => textOutputKey(a).localeCompare(textOutputKey(b)));

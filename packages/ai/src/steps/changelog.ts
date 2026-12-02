@@ -1,4 +1,5 @@
 import type {
+  KeyMoment,
   Locale,
   OutputFlag,
   Scene,
@@ -133,20 +134,49 @@ function needs(texts: readonly Localized[], locales: readonly Locale[]): number 
 export const changelogPromptVersion = (input: StoryboardInput): ChangelogPromptVersion =>
   input.storyboardPrompt ?? CHANGELOG_PROMPT_VERSION;
 
-/** Index of the key moment that is the brief's proof moment (same asset, nearest time), if any. */
-export function proofMomentIndex(input: StoryboardInput): number | undefined {
-  const proof = input.brief.proofMoment;
-  if (proof === undefined) {
-    return undefined;
-  }
+/** Index of the key moment nearest `proof` on the same asset, if any (how v3 finds the brief's proof moment). */
+function nearestMomentIndex(
+  moments: readonly KeyMoment[],
+  proof: Pick<KeyMoment, 'assetId' | 'atMs'>,
+): number | undefined {
   let best: { index: number; distance: number } | undefined;
-  input.understanding.keyMoments.forEach((moment, index) => {
+  moments.forEach((moment, index) => {
     const distance = Math.abs(moment.atMs - proof.atMs);
     if (moment.assetId === proof.assetId && (best === undefined || distance < best.distance)) {
       best = { index, distance };
     }
   });
   return best?.index;
+}
+
+/** Index of the key moment that is the brief's proof moment (same asset, nearest time), if any. */
+export function proofMomentIndex(input: StoryboardInput): number | undefined {
+  const proof = input.brief.proofMoment;
+  return proof === undefined
+    ? undefined
+    : nearestMomentIndex(input.understanding.keyMoments, proof);
+}
+
+/**
+ * Whether a v3 changelog storyboard can exist for this proof moment (BACKLOG B12), by the checks of
+ * `changelogResponseSchema`: with ≥ 2 key moments it needs ≥ 2 chapters, the proof is a moment of the last chapter,
+ * so another moment plays before it, and footage plays forward (a moment may not be earlier than the moment placed
+ * before it on the same asset). So some other key moment must be on another asset or no later than the proof.
+ * True when there is no proof to place (fewer than 2 moments, or no moment on the proof's asset).
+ */
+export function changelogProofFits(
+  moments: readonly KeyMoment[],
+  proof: Pick<KeyMoment, 'assetId' | 'atMs'>,
+): boolean {
+  const index = moments.length < 2 ? undefined : nearestMomentIndex(moments, proof);
+  const found = index === undefined ? undefined : moments[index];
+  return (
+    found === undefined ||
+    moments.some(
+      (moment, other) =>
+        other !== index && (moment.assetId !== found.assetId || moment.atMs <= found.atMs),
+    )
+  );
 }
 
 /**

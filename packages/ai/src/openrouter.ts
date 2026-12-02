@@ -209,6 +209,7 @@ export function createOpenRouterClient(options: OpenRouterOptions): LlmClient {
           latencyMs: Date.now() - started,
           attempts: attempt,
           mocked: false,
+          source: 'openrouter',
         };
         options.onCall?.(call);
         if (options.recordDir !== undefined) {

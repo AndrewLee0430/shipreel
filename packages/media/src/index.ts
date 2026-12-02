@@ -1,6 +1,7 @@
 export * from './analysis.js';
 export * from './brand.js';
 export * from './clip.js';
+export * from './contact-sheet.js';
 export * from './derive.js';
 export * from './exec.js';
 export * from './frames.js';

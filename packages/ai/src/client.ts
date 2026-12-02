@@ -2,7 +2,7 @@ import type { LlmCall, LlmRole } from '@shipreel/schema';
 import type { z } from 'zod';
 
 // The gateway contract (ARCHITECTURE §9). Steps depend on this interface only; the OpenRouter client and the
-// MOCK_LLM replay client both implement it.
+// MOCK_LLM replay client and the handoff client (ARCHITECTURE §9.3) implement it.
 
 export type AiErrorCode =
   | 'http_error'
@@ -10,7 +10,9 @@ export type AiErrorCode =
   | 'invalid_output'
   | 'credit_limit'
   | 'mock_fixture_missing'
-  | 'missing_model';
+  | 'missing_model'
+  /** Handoff mode (D48): a question was written for the user's agent; the CLI stops with exit code 5. */
+  | 'answer_needed';
 
 export class AiError extends Error {
   override readonly name = 'AiError';
@@ -69,4 +71,60 @@ export interface LlmResult<T> {
 
 export interface LlmClient {
   complete<T>(request: LlmRequest<T>): Promise<LlmResult<T>>;
+}
+
+const isAnswerNeeded = (error: unknown): error is AiError =>
+  error instanceof AiError && error.code === 'answer_needed';
+
+/**
+ * Independent questions of one step, in order (T42): an `answer_needed` from one (handoff mode, D48) does not stop
+ * the others, so every request file is written before the run stops, and one `answer_needed` then names them all.
+ * Any other error stops at once. With OpenRouter or MOCK replay this is the same loop as before: one call after
+ * another, in the same order.
+ */
+export async function askAll<T>(jobs: readonly (() => Promise<T>)[]): Promise<T[]> {
+  const results: T[] = [];
+  const waiting: string[] = [];
+  for (const job of jobs) {
+    try {
+      results.push(await job());
+    } catch (error) {
+      if (!isAnswerNeeded(error)) {
+        throw error;
+      }
+      waiting.push(error.message);
+    }
+  }
+  if (waiting.length > 0) {
+    throw new AiError('answer_needed', waiting.join('\n'));
+  }
+  return results;
+}
+
+/**
+ * `main`, with `side` asked first (T42: handoff mode asks the posts while the scene text waits). A question `side`
+ * leaves open stops the run only together with one of `main`'s; when `main` is answered the run goes on and asks
+ * `side` again where it belongs.
+ */
+export async function askAlongside<T>(
+  main: () => Promise<T>,
+  side: () => Promise<unknown>,
+): Promise<T> {
+  let open: AiError | undefined;
+  try {
+    await side();
+  } catch (error) {
+    if (!isAnswerNeeded(error)) {
+      throw error;
+    }
+    open = error;
+  }
+  try {
+    return await main();
+  } catch (error) {
+    if (open !== undefined && isAnswerNeeded(error)) {
+      throw new AiError('answer_needed', `${error.message}\n${open.message}`);
+    }
+    throw error;
+  }
 }

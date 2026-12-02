@@ -1,4 +1,10 @@
-import type { LlmCall, OutputSelection, PlanId, RenderedFile } from '@shipreel/schema';
+import type {
+  LlmCall,
+  LlmCallSource,
+  OutputSelection,
+  PlanId,
+  RenderedFile,
+} from '@shipreel/schema';
 
 // cost.json (CLAUDE.md: record actual cost per kit — tokens, render seconds, storage). Phase 0 renders on the
 // founder's machine, so render compute costs nothing in USD (ARCHITECTURE §14.1); only LLM calls are paid.
@@ -20,6 +26,11 @@ export interface KitCost {
   readonly kitId: string;
   readonly createdAt: string;
   readonly mockLlm: boolean;
+  /**
+   * Who answered the AI steps (D48). A kit made in handoff mode (`agent`) is never quoted in EVALS.md numbers
+   * (ARCHITECTURE §9.3).
+   */
+  readonly brain: 'openrouter' | 'agent';
   readonly template: string;
   readonly plan: PlanId;
   readonly selection: OutputSelection;
@@ -32,6 +43,8 @@ export interface KitCost {
   readonly llm: LlmTotals & {
     readonly models: readonly string[];
     readonly byStep: Readonly<Record<string, LlmTotals>>;
+    /** Calls per answer source; agent answers carry no tokens or USD. Calls logged before T41 count as `unknown`. */
+    readonly bySource: Readonly<Partial<Record<LlmCallSource | 'unknown', number>>>;
   };
   readonly render: {
     /** Sum of per-file render and encode seconds (reused files count 0). */
@@ -64,6 +77,7 @@ export function buildCost(options: {
   kitId: string;
   createdAt: string;
   mockLlm: boolean;
+  brain?: 'openrouter' | 'agent';
   template: string;
   plan: PlanId;
   selection: OutputSelection;
@@ -82,6 +96,7 @@ export function buildCost(options: {
     kitId: options.kitId,
     createdAt: options.createdAt,
     mockLlm: options.mockLlm,
+    brain: options.brain ?? 'openrouter',
     template: options.template,
     plan: options.plan,
     selection: options.selection,
@@ -99,6 +114,14 @@ export function buildCost(options: {
       models: [...new Set(allCalls.map((call) => call.model))],
       byStep: Object.fromEntries(
         Object.entries(options.callsByStep).map(([step, calls]) => [step, llmTotals(calls)]),
+      ),
+      bySource: allCalls.reduce<Partial<Record<LlmCallSource | 'unknown', number>>>(
+        (counts, call) => {
+          const source = call.source ?? 'unknown';
+          counts[source] = (counts[source] ?? 0) + 1;
+          return counts;
+        },
+        {},
       ),
     },
     render: {

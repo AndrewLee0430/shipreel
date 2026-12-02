@@ -40,17 +40,21 @@ model calls ([`evals/PUBLIC_RECORD.md`](../evals/PUBLIC_RECORD.md), section c).
 | `packages/config` | The only place that reads environment variables; fails fast naming a missing one |
 | `packages/capture` | Website capture: SSRF guard, robots.txt, blocked-page detection, brand colours, logo, tagline |
 | `packages/media` | ffprobe and ffmpeg: validation, frames, screen timeline, masks, GIF, logo clean-up |
-| `packages/ai` | The model gateway (OpenRouter only), versioned prompts, the `analyze`, `brief`, `storyboard` and `copy` steps, the guardrails |
+| `packages/ai` | The model gateway (OpenRouter, or handoff files for your coding agent), versioned prompts, the `analyze`, `brief`, `storyboard` and `copy` steps, the guardrails |
 | `packages/compositions` | Remotion templates (feature-drop, improvements, integration, changelog), the shot library, layout checks |
 | `packages/audio` | The CC0 music and sound-effect library with beat data, and the ffmpeg mix |
 | `packages/evals` | The eval runner, checks, LLM judges and the local review pages |
 | `apps/cli` | The CLI: a thin wrapper that calls the pipeline functions in order |
 | `apps/web`, `packages/db` | A local web app and its database layer, built before the project became a CLI; frozen, not developed further |
 
-Models are set by environment variables and reached only through OpenRouter, with `data_collection: "deny"` on
-every request: a vision model for `analyze`, a writer model for the brief, scenes and posts, a cheap model for
-routing, translation and shortening, and a judge model (a different family from the writer) used only by the evals.
+By default, models are set by environment variables and reached only through OpenRouter, with
+`data_collection: "deny"` on every request: a vision model for `analyze`, a writer model for the brief, scenes and
+posts, a cheap model for routing, translation and shortening, and a judge model (a different family from the
+writer) used only by the evals.
 Recordings stay on your machine; the models receive extracted frames, screenshots, the notes and captured page text.
+With `--brain agent` ShipReel calls no model: each question goes to a file that the user's own coding agent
+answers, through the same schemas and guardrails, so the frames and text go to that agent's model provider instead
+([`skills/shipreel/SKILL.md`](../skills/shipreel/SKILL.md)).
 
 ## Principles
 

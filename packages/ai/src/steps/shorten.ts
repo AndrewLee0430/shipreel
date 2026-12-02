@@ -11,7 +11,7 @@ import { loadPrompt, renderPrompt } from '../prompts.js';
 
 export const SHORTEN_PROMPT_VERSION = 'v1';
 
-const ShortenSchema = z.object({ text: z.string().min(1) });
+export const ShortenSchema = z.object({ text: z.string().min(1) });
 
 export interface ShortenerOptions {
   /** The prompt's note on how the text is counted, e.g. "currently 38 characters, spaces not counted". */

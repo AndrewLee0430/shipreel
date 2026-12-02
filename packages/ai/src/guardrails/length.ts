@@ -1,6 +1,8 @@
 import type { Locale } from '@shipreel/schema';
 import { countCharacters } from '@shipreel/schema';
 
+import { askAll } from '../client.js';
+
 // Guardrail 3 (ARCHITECTURE §9; PRD F-7, F-8; EVALS A03): per-format length limits. Over the limit, the
 // text goes to LLM_MODEL_CHEAP to shorten and is checked again, at most `maxPasses` times.
 
@@ -103,6 +105,48 @@ export async function enforceLength(
     shorten,
     maxPasses,
   );
+}
+
+/** One text of a batch for `enforceAll`. */
+export interface LengthJob {
+  readonly text: string;
+  readonly measureOf: (text: string) => LengthMeasure;
+  readonly shorten: Shortener;
+}
+
+/**
+ * `enforceMeasure` on independent texts, pass by pass (T42): every text over its limit gets its first shorten before
+ * any gets a second, through `askAll`, so handoff mode writes one pass's questions together and stops once. The
+ * passes, the limits and the results per text are those of `enforceMeasure`.
+ */
+export async function enforceAll(
+  jobs: readonly LengthJob[],
+  maxPasses = 2,
+): Promise<{ text: string; measure: LengthMeasure; passes: number }[]> {
+  const state = jobs.map((job) => ({
+    text: job.text,
+    measure: job.measureOf(job.text),
+    passes: 0,
+  }));
+  for (let pass = 0; pass < maxPasses; pass += 1) {
+    const over = state.flatMap((entry, index) => (entry.measure.ok ? [] : [index]));
+    if (over.length === 0) {
+      break;
+    }
+    await askAll(
+      over.map((index) => async () => {
+        const job = jobs[index];
+        const entry = state[index];
+        if (job === undefined || entry === undefined) {
+          return;
+        }
+        entry.text = await job.shorten(entry.text, entry.measure);
+        entry.measure = job.measureOf(entry.text);
+        entry.passes += 1;
+      }),
+    );
+  }
+  return state;
 }
 
 /** `enforceLength` with any measure: a scene line against its frozen reading limit (S7-W1.2). */

@@ -49,7 +49,7 @@ import type { LengthMeasure } from '../guardrails/index.js';
 import {
   applyTextGuardrails,
   competitorTerms,
-  enforceMeasure,
+  enforceAll,
   findUnverifiedClaims,
 } from '../guardrails/index.js';
 import { LANGUAGE_NAMES, loadPrompt, renderPrompt } from '../prompts.js';
@@ -595,27 +595,39 @@ export async function fitSceneLines(
 ): Promise<{ scenes: SceneTextScene[]; calls: LlmCall[] }> {
   const calls: LlmCall[] = [];
   const fitted = new Map<string, string>();
-  for (const { scene, field, locale, text } of limitedLines(scenes)) {
+  // Every over-limit line is shortened pass by pass (T42): handoff mode asks all of a pass's lines in one round.
+  const lines = limitedLines(scenes).flatMap(({ scene, field, locale, text }) => {
     const measureOf = (current: string): LengthMeasure => {
       const reading = measureReading(current, scene.durationFrames, locale);
       return { count: reading.length, limit: reading.limit, unit: 'characters', ok: reading.ok };
     };
     if (measureOf(text).ok || briefsOwn(scene, field, locale, primary)) {
-      continue;
+      return [];
     }
     const shorten = shortener(client, calls, locale, {
       note: (measure) => `currently ${String(measure.count)}; spaces are not counted`,
       line: 'scene-line',
     });
-    const result = await enforceMeasure(text, measureOf, async (current, measure) => {
-      const target = Math.max(1, Math.floor(measure.limit * SHORTEN_TARGET_SHARE));
-      const shorter = await shorten(current, measure, target);
-      return shorter === '' ? current : shorter;
-    });
-    if (result.text !== text) {
-      fitted.set(sceneLineField(scene.id, field, locale), result.text);
+    return [
+      {
+        key: sceneLineField(scene.id, field, locale),
+        text,
+        measureOf,
+        shorten: async (current: string, measure: LengthMeasure) => {
+          const target = Math.max(1, Math.floor(measure.limit * SHORTEN_TARGET_SHARE));
+          const shorter = await shorten(current, measure, target);
+          return shorter === '' ? current : shorter;
+        },
+      },
+    ];
+  });
+  const results = await enforceAll(lines);
+  lines.forEach((line, index) => {
+    const result = results[index];
+    if (result !== undefined && result.text !== line.text) {
+      fitted.set(line.key, result.text);
     }
-  }
+  });
   if (fitted.size === 0) {
     return { scenes: [...scenes], calls };
   }

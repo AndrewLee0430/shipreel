@@ -25,6 +25,9 @@ export type StepName = z.infer<typeof StepNameSchema>;
 export const LlmRoleSchema = z.enum(['vision', 'writer', 'cheap', 'judge']);
 export type LlmRole = z.infer<typeof LlmRoleSchema>;
 
+export const LlmCallSourceSchema = z.enum(['openrouter', 'mock', 'agent']);
+export type LlmCallSource = z.infer<typeof LlmCallSourceSchema>;
+
 /** One LLM call as logged by the gateway (ARCHITECTURE §9: model, prompt version, tokens, USD, latency). */
 export const LlmCallSchema = z.object({
   task: z.string().min(1),
@@ -39,6 +42,11 @@ export const LlmCallSchema = z.object({
   attempts: z.int().min(1),
   /** True when replayed from a recorded fixture (MOCK_LLM). */
   mocked: z.boolean(),
+  /**
+   * Who answered (D48): OpenRouter, a recorded fixture, or the user's own agent in handoff mode (ARCHITECTURE §9.3;
+   * no tokens or USD). Absent in step files saved before T41.
+   */
+  source: LlmCallSourceSchema.optional(),
 });
 export type LlmCall = z.infer<typeof LlmCallSchema>;
 

@@ -1,11 +1,13 @@
-import { cp, mkdtemp, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { LlmClient, LlmRequest, LlmResult } from '@shipreel/ai';
+import type { HandoffRequest } from '@shipreel/ai';
 import {
   AiError,
+  createHandoffClient,
   createReplayClient,
   DEFAULT_FIXTURES_DIR,
   findSimplifiedChinese,
@@ -21,6 +23,7 @@ import { briefOf, previewBlockers, RenderRunSchema } from '@shipreel/schema';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { parseKitArgs } from './args.js';
+import { pendingRequests, resumeStepAfter } from './handoff.js';
 import type { KitDeps, KitReport } from './kit.js';
 import { brandColorLines, KitStop, rerenderOptions, runKit } from './kit.js';
 import { editKitText, readBriefStep } from './text-edits.js';
@@ -386,6 +389,20 @@ describe('pnpm cli kit (MOCK_LLM)', () => {
   });
 });
 
+/** Rewrites steps/brief.json's claim (top level and current version) and clears every saved flag. */
+async function handEditClaim(dir: string, claim: string): Promise<void> {
+  const briefPath = join(dir, 'steps', 'brief.json');
+  const envelope = JSON.parse(await readFile(briefPath, 'utf8')) as {
+    data: { claim: string; flags: unknown[]; sceneText?: { flags: unknown[] } };
+  };
+  envelope.data.claim = claim;
+  envelope.data.flags = [];
+  if (envelope.data.sceneText !== undefined) {
+    envelope.data.sceneText.flags = [];
+  }
+  await writeFile(briefPath, JSON.stringify(envelope));
+}
+
 describe('confirm before render (PRD §2 principle 3)', () => {
   it('stops before the storyboard when the brief is declined', async () => {
     const declined = harness(false);
@@ -401,16 +418,12 @@ describe('confirm before render (PRD §2 principle 3)', () => {
     expect(await deliverables(dir)).toEqual([]);
   });
 
-  it('never pre-confirms red-flagged claims with --yes', async () => {
+  it('never pre-confirms red-flagged claims with --yes, even when the file holds no flag (B9)', async () => {
     const flagged = harness();
     const dir = await mkdtemp(join(tmpdir(), 'shipreel-cli-'));
     await cp(join(out, 'steps'), join(dir, 'steps'), { recursive: true });
-    const briefPath = join(dir, 'steps', 'brief.json');
-    const envelope = JSON.parse(await readFile(briefPath, 'utf8')) as {
-      data: { flags: unknown[] };
-    };
-    envelope.data.flags.push({ field: 'claim', text: '2x faster', reason: 'comparative' });
-    await writeFile(briefPath, JSON.stringify(envelope));
+    // A hand edit: the claim states an unbacked comparison and the file says nothing about it.
+    await handEditClaim(dir, 'Exports run 2x faster');
     const run = runKit(
       parseKitArgs([...DEMO, ...FULL, '--yes', '--out', dir, '--from', 'storyboard'], ROOT),
       flagged.deps,
@@ -1300,5 +1313,220 @@ describe('D36: scene text still unbacked after the strict-facts retries', () => 
       ['scenes.chapter-1.captions.en', '3x'],
       ['scenes.chapter-1.captions.en', 'faster'],
     ]);
+  });
+});
+
+describe('B9: resumed steps are validated and re-checked', () => {
+  it('a hand-edited unbacked number in brief.json fails --from storyboard under --autopilot', async () => {
+    const h = harness();
+    const dir = await mkdtemp(join(tmpdir(), 'shipreel-cli-'));
+    await cp(join(out, 'steps'), join(dir, 'steps'), { recursive: true });
+    await handEditClaim(dir, 'Export 250,000 rows in one click');
+    const run = runKit(
+      parseKitArgs([...DEMO, ...FULL, '--autopilot', '--out', dir, '--from', 'storyboard'], ROOT),
+      h.deps,
+    );
+    await expect(run).rejects.toMatchObject({ name: 'KitStop', exitCode: 1 });
+    await expect(run).rejects.toThrow(/250,000/);
+    expect(h.tasks).toEqual([]);
+    expect(h.renders).toEqual([]);
+  });
+
+  it('the same edit exits 3 under --yes, and a --from render resume re-checks the storyboard lines too', async () => {
+    const h = harness();
+    const dir = await mkdtemp(join(tmpdir(), 'shipreel-cli-'));
+    await cp(join(out, 'steps'), join(dir, 'steps'), { recursive: true });
+    await handEditClaim(dir, 'Export 250,000 rows in one click');
+    await expect(
+      runKit(
+        parseKitArgs([...DEMO, ...FULL, '--yes', '--out', dir, '--from', 'storyboard'], ROOT),
+        h.deps,
+      ),
+    ).rejects.toMatchObject({ name: 'KitStop', exitCode: 3 });
+
+    const again = await mkdtemp(join(tmpdir(), 'shipreel-cli-'));
+    await cp(join(out, 'steps'), join(again, 'steps'), { recursive: true });
+    const boardPath = join(again, 'steps', 'storyboard.json');
+    const board = JSON.parse(await readFile(boardPath, 'utf8')) as {
+      data: {
+        storyboard: { scenes: { id: string; captions: Record<string, string> }[] };
+        flags: unknown[];
+      };
+    };
+    const scene = board.data.storyboard.scenes.find((candidate) => candidate.id === 'chapter-1');
+    if (scene === undefined) {
+      throw new Error('the demo storyboard has no chapter-1');
+    }
+    scene.captions.en = 'Exports 3x faster';
+    board.data.flags = [];
+    await writeFile(boardPath, JSON.stringify(board));
+    const run = runKit(
+      parseKitArgs([...DEMO, ...FULL, '--autopilot', '--out', again, '--from', 'render'], ROOT),
+      h.deps,
+    );
+    await expect(run).rejects.toMatchObject({ name: 'KitStop', exitCode: 1 });
+    await expect(run).rejects.toThrow(/storyboard\.json/);
+    expect(h.renders).toEqual([]);
+  });
+
+  it('a malformed analyze.json exits 2 naming the file and the field; broken JSON too', async () => {
+    const h = harness();
+    const dir = await mkdtemp(join(tmpdir(), 'shipreel-cli-'));
+    await cp(join(out, 'steps'), join(dir, 'steps'), { recursive: true });
+    const analyzePath = join(dir, 'steps', 'analyze.json');
+    const envelope = JSON.parse(await readFile(analyzePath, 'utf8')) as {
+      data: { keyMoments: unknown };
+    };
+    envelope.data.keyMoments = 'three of them';
+    await writeFile(analyzePath, JSON.stringify(envelope));
+    const run = runKit(
+      parseKitArgs([...DEMO, ...FULL, '--yes', '--out', dir, '--from', 'brief'], ROOT),
+      h.deps,
+    );
+    await expect(run).rejects.toMatchObject({ name: 'KitStop', exitCode: 2 });
+    await expect(run).rejects.toThrow(/steps\/analyze\.json.*keyMoments/);
+
+    await writeFile(analyzePath, '{ "step": "analyze", ');
+    await expect(
+      runKit(
+        parseKitArgs([...DEMO, ...FULL, '--yes', '--out', dir, '--from', 'brief'], ROOT),
+        h.deps,
+      ),
+    ).rejects.toThrow(/steps\/analyze\.json is not valid JSON/);
+    expect(h.tasks).toEqual([]);
+  });
+
+  it('an untouched resume keeps the saved flags as they were', async () => {
+    const h = harness();
+    const dir = await mkdtemp(join(tmpdir(), 'shipreel-cli-'));
+    await cp(join(out, 'steps'), join(dir, 'steps'), { recursive: true });
+    const report = await runKit(
+      parseKitArgs([...DEMO, ...FULL, '--yes', '--out', dir, '--from', 'render'], ROOT),
+      h.deps,
+    );
+    expect(report.brief.flags).toEqual(first.brief.flags);
+    expect([...report.files].sort()).toEqual([...first.files].sort());
+  });
+});
+
+describe('--brain agent: handoff mode (D48, ARCHITECTURE §9.3)', () => {
+  it('replays the demo through answers built from the MOCK fixtures and makes the same files', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'shipreel-cli-'));
+    const handoff = join(dir, 'handoff');
+    const h = harness();
+    const args = [...DEMO, ...FULL, '--yes', '--out', dir, '--brain', 'agent'];
+    let from: ReturnType<typeof parseKitArgs>['from'];
+    const rounds: string[][] = [];
+    let report: KitReport | undefined;
+    for (let round = 0; round < 10 && report === undefined; round += 1) {
+      const started = Date.now();
+      const options = parseKitArgs(
+        [...args, ...(from === undefined ? [] : ['--from', from])],
+        ROOT,
+      );
+      expect(options.brain).toBe('agent');
+      try {
+        report = await runKit(options, {
+          ...h.deps,
+          client: createHandoffClient({ dir: handoff }),
+          mockLlm: false,
+          brain: 'agent',
+        });
+      } catch (error) {
+        expect(error).toMatchObject({ name: 'AiError', code: 'answer_needed' });
+        const pending = await pendingRequests(handoff);
+        rounds.push(pending.map((path) => path.slice(handoff.length + 1)));
+        // The agent's part: answer each request (here with the recorded model reply for the same fingerprint).
+        for (const path of pending) {
+          const request = JSON.parse(await readFile(path, 'utf8')) as HandoffRequest;
+          const fixture = JSON.parse(
+            await readFile(
+              join(
+                DEFAULT_FIXTURES_DIR,
+                request.task,
+                request.promptVersion,
+                `${request.role}-${request.fingerprint}.json`,
+              ),
+              'utf8',
+            ),
+          ) as { response: unknown };
+          await writeFile(
+            join(handoff, request.answerFile),
+            JSON.stringify({ fingerprint: request.fingerprint, answer: fixture.response }),
+          );
+        }
+        from = await resumeStepAfter(join(dir, 'steps'), started, options.from);
+      }
+    }
+    // T42: the posts need only the brief, so copy is asked with the scene text (4 rounds, T41 had 5).
+    expect(rounds).toEqual([
+      ['analyze-1.request.json'],
+      ['brief-1.request.json'],
+      ['copy-1.request.json', 'storyboard-1.request.json'],
+      ['shorten-1.request.json'],
+    ]);
+    expect([...(report?.files ?? [])].sort()).toEqual([...first.files].sort());
+    expect((await deliverables(dir)).filter((name) => name !== 'handoff')).toEqual(
+      await deliverables(out),
+    );
+    const cost = JSON.parse(await readFile(join(dir, 'cost.json'), 'utf8')) as typeof first.cost;
+    expect(cost.brain).toBe('agent');
+    expect(cost.usd.total).toBe(0);
+    expect(cost.llm.bySource).toEqual({ agent: 5 });
+  });
+});
+
+describe('B12: a changelog kit sends back a brief whose proof is the first key moment', () => {
+  /** Runs the demo up to the brief and checks its answer schema with the recorded brief, proof moved to moment 0. */
+  async function briefVerdict(args: string[]) {
+    const h = harness();
+    let verdict: { first: boolean; recorded: boolean; message?: string } | undefined;
+    const client: LlmClient = {
+      complete: async <T>(request: LlmRequest<T>): Promise<LlmResult<T>> => {
+        if (request.task !== 'brief') {
+          return h.deps.client.complete(request);
+        }
+        const path = fixturePath(
+          DEFAULT_FIXTURES_DIR,
+          request.task,
+          request.promptVersion,
+          request.role,
+          request.fingerprint,
+        );
+        const fixture = JSON.parse(await readFile(path, 'utf8')) as {
+          response: Record<string, unknown>;
+        };
+        const first = request.schema.safeParse({ ...fixture.response, proofMomentIndex: 0 });
+        verdict = {
+          first: first.success,
+          recorded: request.schema.safeParse(fixture.response).success,
+          ...(first.error === undefined ? {} : { message: first.error.issues[0]?.message }),
+        };
+        throw new AiError('invalid_output', 'stop after the brief');
+      },
+    };
+    const dir = await mkdtemp(join(tmpdir(), 'shipreel-cli-b12-'));
+    try {
+      await runKit(parseKitArgs([...DEMO, ...args, '--yes', '--out', dir], ROOT), {
+        ...h.deps,
+        client,
+      }).catch(() => undefined);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+    return verdict;
+  }
+
+  it('16:9 (changelog): proof 0 is invalid with the rule; the recorded brief passes', async () => {
+    const verdict = await briefVerdict(['--video', '16:9', '--copy', 'x,linkedin']);
+    expect(verdict).toMatchObject({ first: false, recorded: true });
+    expect(verdict?.message).toMatch(/changelog template.*ends on the proof moment/);
+  });
+
+  it('9:16 only (feature-drop): the same brief passes', async () => {
+    expect(await briefVerdict(['--video', '9:16', '--copy', 'x,linkedin'])).toEqual({
+      first: true,
+      recorded: true,
+    });
   });
 });

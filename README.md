@@ -69,7 +69,8 @@ Requirements:
 - ffmpeg and ffprobe on your `PATH`
 - Internet access for the install. On its first render, Remotion downloads Chrome Headless Shell (about 120 MB,
   once).
-- For a real run: one [OpenRouter](https://openrouter.ai) API key. The demo below needs no key.
+- For a real run: one [OpenRouter](https://openrouter.ai) API key, or a coding agent that answers the AI steps
+  itself ([below](#use-it-from-your-coding-agent)). The demo below needs neither.
 
 ```bash
 git clone https://github.com/AndrewLee0430/shipreel.git
@@ -114,6 +115,23 @@ your website with `--url` also needs `CAPTURE_USER_AGENT` in `.env` and a one-ti
 
 Checks: `pnpm typecheck`, `pnpm lint` and `pnpm test:unit` (the unit tests; `pnpm test` adds real renders and takes
 about 11 minutes).
+
+## Use it from your coding agent
+
+ShipReel ships an agent skill, [`skills/shipreel/SKILL.md`](skills/shipreel/SKILL.md), for Claude Code and Codex.
+Install it into a project, or into your home folder for every project:
+
+```bash
+pnpm cli skill install --claude --project /path/to/your/project   # --codex or --all; --user instead of --project
+```
+
+Then ask your agent for a release kit from your recording and notes. With `--brain agent` the agent answers
+ShipReel's AI steps itself, so no OpenRouter key is needed; the extracted frames, the screenshots and the notes then
+go to your agent's model provider under its terms (OpenRouter's `data_collection: "deny"` does not apply). The agent
+drives the CLI only through its JSON output (`--json`, `pnpm cli doctor`, `pnpm cli schema`, `--stills`); every
+answer passes the same schemas and guardrails as a model's reply. The skill tells it to render only when you ask
+and to state no number or comparison your notes do not back. The video still renders on your machine with Remotion
+(see the licence note above).
 
 ## Where to read more
 

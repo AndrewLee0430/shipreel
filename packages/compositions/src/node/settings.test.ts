@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   chooseRenderSettings,
   footageMaxWidth,
+  freeMemoryForTabs,
   isCompositorFrameError,
   renderCopyPlan,
 } from './settings.js';
@@ -38,6 +39,20 @@ describe('chooseRenderSettings', () => {
       offthreadVideoCacheSizeInBytes: 256 * MiB,
     });
     expect(chooseRenderSettings({ freeMemoryBytes: 0, cpuCount: 0 }).concurrency).toBe(1);
+  });
+});
+
+describe('freeMemoryForTabs', () => {
+  it('is the exact free memory where a second (and a third) tab starts', () => {
+    const two = freeMemoryForTabs(2);
+    // About 2.33 GiB: a 1 GiB reserve, a quarter for the frame cache, 400 MB per tab (T42.1's measured slow renders).
+    expect(two / GiB).toBeCloseTo(2.33, 2);
+    expect(chooseRenderSettings({ freeMemoryBytes: two, cpuCount: 8 }).concurrency).toBe(2);
+    expect(chooseRenderSettings({ freeMemoryBytes: two - 1, cpuCount: 8 }).concurrency).toBe(1);
+    const three = freeMemoryForTabs(3);
+    expect(three).toBeGreaterThan(two);
+    expect(chooseRenderSettings({ freeMemoryBytes: three, cpuCount: 8 }).concurrency).toBe(3);
+    expect(chooseRenderSettings({ freeMemoryBytes: three - 1, cpuCount: 8 }).concurrency).toBe(2);
   });
 });
 

@@ -3,6 +3,7 @@ import type {
   AngleUse,
   Brief,
   HookPlatform,
+  KeyMoment,
   Locale,
   ProductUnderstanding,
   StyleMode,
@@ -20,6 +21,7 @@ import type { UserContent } from '../client.js';
 import { AiError } from '../client.js';
 import { applyTextGuardrails, competitorTerms, findUnverifiedClaims } from '../guardrails/index.js';
 import { LANGUAGE_NAMES, loadPrompt, renderPrompt } from '../prompts.js';
+import { changelogProofFits } from './changelog.js';
 import type { StepConfig, StepResult } from './common.js';
 
 // `brief` (ARCHITECTURE §5 step 3, PRD F-4): the writer model drafts the brief and 3 hooks per selected
@@ -65,6 +67,12 @@ export interface BriefInput {
    * claim), the hook is option 1 of every platform, the tone joins the tone line. Guardrails check all of it.
    */
   readonly angle?: AnglePrefill;
+  /**
+   * The kit's storyboard is a changelog (storyboard v3, BACKLOG B12): a proof moment no changelog storyboard can end
+   * on (`changelogProofFits`) is an invalid answer, retried with the reason like any other. The prompt and the
+   * fingerprint stay the same: the question does not change, only the check of its answer.
+   */
+  readonly changelogProof?: boolean;
 }
 
 export interface BriefResult extends StepResult<Brief> {
@@ -112,6 +120,19 @@ const TONE: Record<StyleMode, string> = {
   creative: 'bolder and more playful, but still strictly factual.',
 };
 
+/** Why a proof moment cannot end a changelog video, and which key moments can (B12). */
+function changelogProofMessage(moments: readonly KeyMoment[], index: number): string {
+  const fits = moments.flatMap((moment, other) =>
+    other !== index && changelogProofFits(moments, moment) ? [String(other)] : [],
+  );
+  return (
+    `proofMomentIndex ${String(index)} cannot be the proof moment: this kit's video uses the changelog template, ` +
+    'which shows the key moments in recording order and ends on the proof moment, after at least one other key ' +
+    `moment, and key moment ${String(index)} is the earliest of its recording. ` +
+    `Pick a later key moment as the proof: ${fits.length === 0 ? '(none)' : fits.join(', ')}`
+  );
+}
+
 /** What the model writes, transformed into the canonical Brief (flags are added afterwards). */
 export function briefResponseSchema(input: BriefInput) {
   return z
@@ -132,6 +153,14 @@ export function briefResponseSchema(input: BriefInput) {
           ctx.addIssue({
             code: 'custom',
             message: `proofMomentIndex must be 0–${String(moments.length - 1)} or null`,
+            path: ['proofMomentIndex'],
+          });
+          return z.NEVER;
+        }
+        if (input.changelogProof === true && !changelogProofFits(moments, proofMoment)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: changelogProofMessage(moments, wire.proofMomentIndex),
             path: ['proofMomentIndex'],
           });
           return z.NEVER;
