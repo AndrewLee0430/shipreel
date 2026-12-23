@@ -40,6 +40,8 @@ packages/compositions/render-diffs/
 !fixtures/**/*.mov
 !fixtures/**/*.webm
 !fixtures/**/*.gif
+# The README's demo GIF
+!**/docs/demo.gif
 
 # Demo kits from pnpm cli: only the README is committed
 /demo/*

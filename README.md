@@ -4,9 +4,9 @@
 16:9, 9:16 and 4:5, a carousel (PNG and PDF), an image card, a GIF, posts for each platform, a changelog entry and a
 newsletter blurb.
 
-<!-- DEMO: the founder adds a GIF or MP4 (under 5 MB) of a kit made from the founder's own product here. -->
+[![ShipReel demo: a release video for Acme Analytics, a made-up product](docs/demo.gif)](https://www.andrewlee.dev/lab/shipreel/)
 
-> **Demo:** _video to be added._
+Made from a 15-second silent recording. [Watch the full video with sound.](https://www.andrewlee.dev/lab/shipreel/)
 
 ```mermaid
 flowchart LR
@@ -24,6 +24,8 @@ flowchart LR
 Language models only write structured text (JSON). Every pixel comes from your recording or screenshots and is laid
 out by code, so the same storyboard always renders the same video. Deterministic guardrails flag numbers,
 comparisons and competitor names that your notes do not back, and they check every line against its length limit.
+
+Known gap: numbers written in Chinese characters and some Chinese comparisons are not caught yet.
 
 ## Measured, not promised
 
